@@ -290,6 +290,11 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     </div>
 
     <div class="card">
+      <div class="h3row"><h3>Aboneliklerin</h3><button class="link" id="addSub2">+ Ekle</button></div>
+      <div class="rows" id="ozetSubs"></div>
+    </div>
+
+    <div class="card">
       <div class="h3row"><h3>Paran nereye gitti?</h3><span class="muted num" id="totalSpent"></span></div>
       <div id="catBars"></div>
     </div>
@@ -642,6 +647,22 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     }).join('') : `<div class="empty"><div class="e">🌿</div>Bu ay henüz harcama yok.<br>Ortadaki <b>+</b> ile ekleyebilirsin.</div>`;
     $$('#catBars i').forEach(i => grow(i, +i.dataset.w));
 
+    // abonelikler
+    const subs = subsIn(mo.key).sort((a, b) => (a.day || 1) - (b.day || 1));
+    const subTot = subs.reduce((a, x) => a + x.amount, 0);
+    const subH = subs.filter(x => x.source === 'hesap').reduce((a, x) => a + x.amount, 0);
+    const lastDay = daysIn(cur.y, cur.m);
+    $('#ozetSubs').innerHTML = subs.length ? subs.map((x, j) => {
+      const day = Math.min(x.day || 1, lastDay);
+      const paid = !isNow() || day <= now.getDate();
+      return `<div class="item" data-id="sub:${x.id}" style="--j:${j}"><div class="ic">🔁</div>
+        <div class="mid"><div class="t">${esc(x.name)}</div>
+        <div class="s"><span class="dot" style="background:var(--${x.source})"></span>${x.source === 'kart' ? 'Kart' : 'Hesap'} · her ayın ${day}. günü${isNow() ? (paid ? ' · ödendi' : ' · yakında') : ''}</div></div>
+        <div class="amt num">${tl(x.amount)}</div></div>`;
+    }).join('') + `<div class="field" style="padding-bottom:0"><div class="k">Aylık toplam<small>Hesaptan ${tl(subH)} · Karttan ${tl(subTot - subH)} · Yılda ${tl0(subTot * 12)}</small></div><b class="num" style="font-size:18px">${tl(subTot)}</b></div>`
+      : `<div class="empty"><div class="e">🔁</div>Abonelik eklemedin.<br>Spotify, Netflix, iCloud gibi her ay ödediklerini ekle.</div>`;
+    bindItems($('#ozetSubs'));
+
     const rec = sortTx([...mo.all]).slice(0, 5);
     $('#recent').innerHTML = rec.length ? rec.map(itemHTML).join('') : `<div class="empty">Kayıt yok.</div>`;
     bindItems($('#recent'));
@@ -762,7 +783,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const act = db.subs.filter(s => !s.end || s.end >= ymKey(now.getFullYear(), now.getMonth()));
     const tot = act.reduce((a, s) => a + s.amount, 0);
     $('#subs').innerHTML = act.length ? act.map((s, j) => `<div class="item" data-id="sub:${s.id}" style="--j:${j}"><div class="ic">🔁</div>
-      <div class="mid"><div class="t">${esc(s.name)}</div><div class="s"><span class="dot" style="background:var(--${s.source})"></span>${s.source === 'kart' ? 'Kart' : 'Hesap'} · her ayın ${s.day}'i</div></div>
+      <div class="mid"><div class="t">${esc(s.name)}</div><div class="s"><span class="dot" style="background:var(--${s.source})"></span>${s.source === 'kart' ? 'Kart' : 'Hesap'} · her ayın ${s.day}. günü</div></div>
       <div class="amt num">${tl(s.amount)}</div></div>`).join('') + `<div class="field"><span class="muted">Aylık toplam</span><b class="num">${tl(tot)}</b></div>`
       : `<div class="empty">Abonelik yok. Spotify, Netflix, iCloud gibi her ay ödediklerini ekle; her ay kendiliğinden hesaba katılır.</div>`;
     bindItems($('#subs'));
@@ -771,7 +792,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   [['#pAllow', 'allowance'], ['#pCard', 'cardLimit'], ['#pTarget', 'target'], ['#pStart', 'startSavings']].forEach(([id, k]) => {
     $(id).onchange = () => { const v = parseAmt($(id).value); if (isNaN(v) || v < 0) { toast('Geçerli bir tutar yaz'); renderPlan(); return; } db[k] = v; save(); toast('Kaydedildi'); };
   });
-  $('#addSub').onclick = () => openSub();
+  $('#addSub').onclick = $('#addSub2').onclick = () => openSub();
 
   // ---------- Alt sayfalar ----------
   let openSheet = null;
