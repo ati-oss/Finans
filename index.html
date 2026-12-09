@@ -124,7 +124,9 @@ p.lead { margin: 0 0 18px; color: var(--ink-2); }
 .item .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--track); display: grid; place-items: center; font-size: 19px; flex: none; }
 .item .ic.logo { background: var(--bc); color: #fff; font-weight: 800; font-size: 17px; overflow: hidden; }
 .item .ic.logo > * { grid-area: 1 / 1; }
-.item .ic.logo img { width: 40px; height: 40px; padding: 7px; box-sizing: border-box; background: #fff; object-fit: contain; }
+.item .ic.logo img { width: 32px; height: 32px; object-fit: contain; }
+.item .ic.logo.ok { background: transparent; }
+.item .ic.logo.ok span { visibility: hidden; }
 .item .mid { flex: 1; min-width: 0; }
 .item .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item .s { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
@@ -515,7 +517,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const b = BRANDS.find(([k]) => n.includes(k));
     const color = b ? b[2] : PALETTE[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length];
     const letter = esc((String(name || '?').trim()[0] || '?').toLocaleUpperCase('tr'));
-    const img = b ? `<img src="https://www.google.com/s2/favicons?domain=${b[1]}&sz=64" alt="" loading="lazy" onerror="this.remove()">` : '';
+    const img = b ? `<img src="https://www.google.com/s2/favicons?domain=${b[1]}&sz=64" alt="" loading="lazy" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">` : '';
     return `<div class="ic logo" style="--bc:${color}"><span>${letter}</span>${img}</div>`;
   }
   const GOAL_EMOJI = ['🎯', '✈️', '🎧', '💻', '📱', '🎟️', '👟', '🛟'];
