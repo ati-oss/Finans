@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bütçem</title>
+<meta name="theme-color" content="#1b64be">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bütçem">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11,11,11,0.10);
+  --accent: #1b64be;
+  --series-1: #257de0;   /* gelir */
+  --series-2: #f47230;   /* gider */
+  --seq: #257de0;
+  --good: #0aac23;
+  --warning: #fbb315;
+  --critical: #dc3c3d;
+  --good-text: #006c10;
+  --bad-text: #c42b2c;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface-1: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255,255,255,0.10);
+    --accent: #338ced;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --seq: #338ced;
+    --good-text: #53c556;
+    --bad-text: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--page); color: var(--text-primary);
+  font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+header {
+  position: sticky; top: 0; z-index: 5; background: var(--page);
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.wrap { max-width: 860px; margin: 0 auto; }
+.toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-size: 22px; margin: 0; }
+.month { display: flex; align-items: center; gap: 4px; }
+.month span { min-width: 120px; text-align: center; font-weight: 600; }
+button {
+  font: inherit; color: inherit; background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; cursor: pointer;
+  min-height: 40px;
+}
+button.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+button.danger { color: var(--bad-text); }
+button.icon { padding: 6px 12px; font-size: 20px; line-height: 1; }
+nav.tabs { display: flex; gap: 6px; margin-top: 10px; }
+nav.tabs button { flex: 1; }
+nav.tabs button[aria-selected="true"] { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
+main { padding: 16px; }
+section.view { display: none; }
+section.view.active { display: block; }
+.card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 14px;
+}
+.card h2 { font-size: 17px; margin: 0 0 4px; }
+.card .sub { color: var(--text-secondary); font-size: 14px; margin: 0 0 12px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.tile .lbl { color: var(--text-secondary); font-size: 14px; display: flex; align-items: center; gap: 6px; }
+.tile .val { font-size: 22px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; word-break: break-word; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.pos { color: var(--good-text); } .neg { color: var(--bad-text); }
+@media (max-width: 520px) { .tiles { grid-template-columns: 1fr; } .tile .val { font-size: 20px; } }
+
+/* bütçe çubukları */
+.meter { margin: 12px 0; }
+.meter .top { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; }
+.meter .top .amt { color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meter .bar { height: 10px; border-radius: 5px; background: var(--grid); margin-top: 6px; overflow: hidden; }
+.meter .fill { height: 100%; border-radius: 5px; }
+.meter .status { font-size: 13px; margin-top: 4px; color: var(--text-secondary); }
+
+/* kategori çubukları */
+.hbar { display: grid; grid-template-columns: minmax(90px, 30%) 1fr auto; align-items: center; gap: 10px; margin: 8px 0; font-size: 15px; }
+.hbar .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hbar .track { height: 14px; }
+.hbar .b { height: 100%; background: var(--seq); border-radius: 0 4px 4px 0; min-width: 2px; }
+.hbar .v { font-variant-numeric: tabular-nums; color: var(--text-primary); white-space: nowrap; }
+
+/* trend grafiği */
+.legend { display: flex; gap: 16px; font-size: 14px; color: var(--text-secondary); margin-bottom: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--text-secondary); font-size: 12px; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 10px; font-size: 13px; box-shadow: 0 4px 16px rgba(0,0,0,.15);
+  white-space: nowrap; display: none; z-index: 2;
+}
+.tip b { display: block; margin-bottom: 2px; }
+.tip .row { display: flex; align-items: center; gap: 6px; }
+details { margin-top: 10px; font-size: 14px; }
+summary { color: var(--text-secondary); cursor: pointer; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--grid); }
+th:first-child, td:first-child { text-align: left; }
+
+/* işlemler */
+.daygroup h3 { font-size: 14px; color: var(--text-secondary); margin: 16px 0 6px; font-weight: 600; }
+.tx { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 12px; margin-bottom: 6px; cursor: pointer; }
+.tx .mid { flex: 1; min-width: 0; }
+.tx .cat { font-weight: 600; }
+.tx .note { color: var(--text-secondary); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tx .amt { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.empty { color: var(--text-secondary); text-align: center; padding: 30px 10px; }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.filters select, .filters input { flex: 1; min-width: 140px; }
+
+/* formlar */
+label { display: block; font-size: 14px; color: var(--text-secondary); margin: 10px 0 4px; }
+input, select, textarea {
+  font: inherit; font-size: 16px; color: var(--text-primary); background: var(--page);
+  border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; width: 100%; min-height: 44px;
+}
+.seg { display: flex; gap: 6px; }
+.seg button { flex: 1; }
+.seg button.on-gider { background: var(--series-2); color: #fff; border-color: transparent; font-weight: 600; }
+.seg button.on-gelir { background: var(--series-1); color: #fff; border-color: transparent; font-weight: 600; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; }
+.catrow { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.catrow .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.catrow input { width: 140px; flex: none; }
+.catrow button { flex: none; }
+
+dialog {
+  border: none; border-radius: 18px; padding: 20px; width: min(480px, calc(100vw - 24px));
+  background: var(--surface-1); color: var(--text-primary);
+}
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog h2 { margin: 0 0 6px; font-size: 19px; }
+
+.fab {
+  position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom));
+  width: 60px; height: 60px; border-radius: 50%; font-size: 32px; line-height: 1; padding: 0;
+  background: var(--accent); color: #fff; border: none; box-shadow: 0 6px 18px rgba(0,0,0,.25); z-index: 6;
+}
+.toast {
+  position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  background: var(--text-primary); color: var(--page); padding: 10px 16px; border-radius: 10px;
+  font-size: 15px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20;
+}
+.toast.show { opacity: 1; }
+.muted { color: var(--text-secondary); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="toprow">
+      <h1>Bütçem</h1>
+      <div class="month">
+        <button class="icon" id="prevM" aria-label="Önceki ay">‹</button>
+        <span id="monthLbl"></span>
+        <button class="icon" id="nextM" aria-label="Sonraki ay">›</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-v="ozet" aria-selected="true">Özet</button>
+      <button role="tab" data-v="islem">İşlemler</button>
+      <button role="tab" data-v="butce">Bütçe</button>
+      <button role="tab" data-v="ayar">Ayarlar</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ÖZET -->
+  <section class="view active" id="v-ozet">
+    <div class="tiles">
+      <div class="tile"><div class="lbl"><span class="dot" style="background:var(--series-1)"></span>Gelir</div><div class="val" id="tGelir"></div></div>
+      <div class="tile"><div class="lbl"><span class="dot" style="background:var(--series-2)"></span>Gider</div><div class="val" id="tGider"></div></div>
+      <div class="tile"><div class="lbl">Kalan</div><div class="val" id="tKalan"></div></div>
+    </div>
+
+    <div class="card" id="budgetCard">
+      <h2>Bütçe durumu</h2>
+      <p class="sub">Bu ay her kategoride ne kadar harcadığınız, koyduğunuz sınıra göre.</p>
+      <div id="meters"></div>
+    </div>
+
+    <div class="card">
+      <h2>Giderler kategoriye göre</h2>
+      <p class="sub" id="catSub"></p>
+      <div id="catBars"></div>
+    </div>
+
+    <div class="card">
+      <h2>Son 6 ay</h2>
+      <p class="sub">Aylık gelir ve gider. Ayrıntı için bir aya dokunun.</p>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--series-1)"></span>Gelir</span>
+        <span><span class="dot" style="background:var(--series-2)"></span>Gider</span>
+      </div>
+      <div class="chart" id="trend"><div class="tip" id="tip"></div></div>
+      <details><summary>Tablo olarak göster</summary><div id="trendTable"></div></details>
+    </div>
+  </section>
+
+  <!-- İŞLEMLER -->
+  <section class="view" id="v-islem">
+    <div class="filters">
+      <select id="fType"><option value="">Tümü</option><option value="gider">Giderler</option><option value="gelir">Gelirler</option></select>
+      <input id="fSearch" type="search" placeholder="Ara (kategori, not)">
+    </div>
+    <div id="txList"></div>
+  </section>
+
+  <!-- BÜTÇE -->
+  <section class="view" id="v-butce">
+    <div class="card">
+      <h2>Aylık bütçe sınırları</h2>
+      <p class="sub">Her gider kategorisi için aylık en fazla ne kadar harcamak istediğinizi yazın. Boş bırakılan kategoride sınır yoktur.</p>
+      <div id="limitRows"></div>
+    </div>
+    <div class="card">
+      <h2>Kategoriler</h2>
+      <p class="sub">Kendi kategorilerinizi ekleyin ya da kullanmadıklarınızı silin.</p>
+      <div class="seg" style="margin-bottom:8px">
+        <button id="cgGider" class="on-gider">Gider</button>
+        <button id="cgGelir">Gelir</button>
+      </div>
+      <div id="catRows"></div>
+      <div class="catrow">
+        <input id="newCat" placeholder="Yeni kategori adı" style="flex:1;width:auto">
+        <button class="primary" id="addCat">Ekle</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section class="view" id="v-ayar">
+    <div class="card">
+      <h2>Verileriniz nerede?</h2>
+      <p class="sub" style="margin:0">Tüm kayıtlar yalnızca bu cihazda, bu tarayıcının içinde saklanır. Hiçbir sunucuya gönderilmez, başkası göremez. Bu yüzden ara sıra yedek almanız iyi olur.</p>
+    </div>
+    <div class="card">
+      <h2>Yedekleme</h2>
+      <p class="sub">Yedek dosyasını iCloud Drive'a kaydedebilir, başka bir cihazda geri yükleyebilirsiniz.</p>
+      <div class="actions" style="justify-content:flex-start">
+        <button class="primary" id="exportBtn">Yedek al</button>
+        <button id="importBtn">Yedeği geri yükle</button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <p class="muted" id="lastBackup"></p>
+    </div>
+    <div class="card">
+      <h2>Tüm verileri sil</h2>
+      <p class="sub">Bütün işlemler, kategoriler ve sınırlar silinir. Geri alınamaz.</p>
+      <button class="danger" id="wipeBtn">Her şeyi sil</button>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab" aria-label="Yeni işlem ekle">+</button>
+
+<dialog id="txDlg">
+  <form method="dialog" id="txForm">
+    <h2 id="txTitle">Yeni işlem</h2>
+    <div class="seg" style="margin-top:10px">
+      <button type="button" data-t="gider" id="tGiderBtn">Gider</button>
+      <button type="button" data-t="gelir" id="tGelirBtn">Gelir</button>
+    </div>
+    <label for="fAmt">Tutar (₺)</label>
+    <input id="fAmt" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+    <div class="row2">
+      <div><label for="fCat">Kategori</label><select id="fCat"></select></div>
+      <div><label for="fDate">Tarih</label><input id="fDate" type="date" required></div>
+    </div>
+    <label for="fNote">Not (isteğe bağlı)</label>
+    <input id="fNote" autocomplete="off" placeholder="ör. market alışverişi">
+    <div class="actions">
+      <button type="button" class="danger" id="delTx" hidden>Sil</button>
+      <span style="flex:1"></span>
+      <button type="button" id="cancelTx">Vazgeç</button>
+      <button type="submit" class="primary">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const KEY = 'butcem-v1';
+  const DEFAULTS = {
+    tx: [],
+    categories: {
+      gider: ['Market', 'Kira', 'Faturalar', 'Ulaşım', 'Yeme-içme', 'Sağlık', 'Giyim', 'Eğlence', 'Diğer'],
+      gelir: ['Maaş', 'Ek gelir', 'Diğer']
+    },
+    limits: {},
+    lastBackup: null
+  };
+  let db;
+  try { db = JSON.parse(localStorage.getItem(KEY)) || structuredClone(DEFAULTS); }
+  catch { db = structuredClone(DEFAULTS); }
+  db.categories ||= structuredClone(DEFAULTS.categories);
+  db.limits ||= {}; db.tx ||= [];
+  const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+
+  // Kalıcı depolama iste (tarayıcı izin verirse veriler kendiliğinden silinmez)
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const tl = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' });
+  const tl0 = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
+  const short = v => v >= 1e6 ? (v/1e6).toLocaleString('tr-TR',{maximumFractionDigits:1})+' Mn' :
+                     v >= 1e3 ? (v/1e3).toLocaleString('tr-TR',{maximumFractionDigits:1})+' B' : Math.round(v).toString();
+  const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const pad = n => String(n).padStart(2, '0');
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+  const ym = (y, m) => `${y}-${pad(m+1)}`;
+  const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); };
+  const parseAmt = s => { s = String(s).trim().replace(/\s|₺/g, ''); if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); const v = Number(s); return isFinite(v) ? Math.round(v*100)/100 : NaN; };
+
+  const now = new Date();
+  let cur = { y: now.getFullYear(), m: now.getMonth() };
+  let view = 'ozet';
+
+  const monthTx = (y, m) => { const k = ym(y, m); return db.tx.filter(t => t.date.startsWith(k)); };
+  const sum = (arr, type) => arr.filter(t => t.type === type).reduce((a, t) => a + t.amount, 0);
+
+  // ---------- Görünümler ----------
+  function render() {
+    $('#monthLbl').textContent = `${AYLAR[cur.m]} ${cur.y}`;
+    if (view === 'ozet') renderOzet();
+    if (view === 'islem') renderList();
+    if (view === 'butce') renderButce();
+    if (view === 'ayar') renderAyar();
+  }
+
+  function renderOzet() {
+    const tx = monthTx(cur.y, cur.m);
+    const g = sum(tx, 'gelir'), c = sum(tx, 'gider'), k = g - c;
+    $('#tGelir').textContent = tl.format(g);
+    $('#tGider').textContent = tl.format(c);
+    const kEl = $('#tKalan'); kEl.textContent = tl.format(k); kEl.className = 'val ' + (k < 0 ? 'neg' : k > 0 ? 'pos' : '');
+
+    // kategori toplamları
+    const byCat = {};
+    tx.filter(t => t.type === 'gider').forEach(t => byCat[t.category] = (byCat[t.category] || 0) + t.amount);
+
+    // bütçe çubukları
+    const lim = Object.entries(db.limits).filter(([cat, v]) => v > 0 && db.categories.gider.includes(cat));
+    const meters = $('#meters');
+    if (!lim.length) {
+      meters.innerHTML = `<p class="muted">Henüz bütçe sınırı yok. <a href="#" id="goLim">Bütçe</a> sekmesinden kategorilere aylık sınır koyabilirsiniz.</p>`;
+      $('#goLim').onclick = e => { e.preventDefault(); setView('butce'); };
+    } else {
+      meters.innerHTML = lim.map(([cat, limit]) => {
+        const spent = byCat[cat] || 0, r = spent / limit;
+        const [col, icon, txt] = r > 1 ? ['var(--critical)', '⛔', `Sınır ${tl.format(spent - limit)} aşıldı`]
+          : r >= 0.8 ? ['var(--warning)', '⚠️', `Sınıra yaklaşıldı, ${tl.format(limit - spent)} kaldı`]
+          : ['var(--good)', '✅', `${tl.format(limit - spent)} kaldı`];
+        return `<div class="meter"><div class="top"><span>${esc(cat)}</span><span class="amt">${tl0.format(spent)} / ${tl0.format(limit)}</span></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r*100)}" aria-label="${esc(cat)} bütçesi">
+          <div class="fill" style="width:${Math.min(100, r*100)}%;background:${col}"></div></div>
+          <div class="status">${icon} ${txt}</div></div>`;
+      }).join('');
+    }
+
+    // kategoriye göre giderler (tek seri → tek renk, büyükten küçüğe)
+    const cats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    const max = cats.length ? cats[0][1] : 0;
+    $('#catSub').textContent = c ? `Bu ay toplam ${tl.format(c)} harcandı.` : '';
+    $('#catBars').innerHTML = cats.length ? cats.map(([cat, v]) =>
+      `<div class="hbar"><span class="name">${esc(cat)}</span><div class="track"><div class="b" style="width:${v/max*100}%"></div></div>
+       <span class="v">${tl0.format(v)} <span class="muted">%${Math.round(v/c*100)}</span></span></div>`).join('')
+      : `<p class="muted">Bu ay gider kaydı yok.</p>`;
+
+    renderTrend();
+  }
+
+  function renderTrend() {
+    const months = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(cur.y, cur.m - i, 1);
+      const tx = monthTx(d.getFullYear(), d.getMonth());
+      months.push({ y: d.getFullYear(), m: d.getMonth(), gelir: sum(tx, 'gelir'), gider: sum(tx, 'gider') });
+    }
+    const W = 600, H = 240, L = 48, R = 8, T = 10, B = 28;
+    const pw = W - L - R, ph = H - T - B;
+    const maxV = Math.max(1, ...months.flatMap(m => [m.gelir, m.gider]));
+    // güzel tik aralığı
+    const raw = maxV / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= raw);
+    const top = step * Math.ceil(maxV / step);
+    const y = v => T + ph - v / top * ph;
+    const gw = pw / 6, bw = Math.min(28, (gw - 18) / 2);
+    const bar = (x, v, color) => {
+      if (v <= 0) return '';
+      const h = Math.max(1, ph - (y(v) - T)), yy = T + ph - h, r = Math.min(4, h, bw / 2);
+      return `<path fill="${color}" d="M${x},${T+ph} V${yy+r} Q${x},${yy} ${x+r},${yy} H${x+bw-r} Q${x+bw},${yy} ${x+bw},${yy+r} V${T+ph} Z"/>`;
+    };
+    let s = '';
+    for (let v = 0; v <= top + 1e-9; v += step) {
+      s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? 'var(--axis)' : 'var(--grid)'}" stroke-width="1"/>`;
+      s += `<text x="${L-6}" y="${y(v)+4}" text-anchor="end">${short(v)}</text>`;
+    }
+    months.forEach((mo, i) => {
+      const cx = L + gw * i + gw / 2, x1 = cx - bw - 1, x2 = cx + 1;
+      const isCur = mo.y === cur.y && mo.m === cur.m;
+      s += bar(x1, mo.gelir, 'var(--series-1)') + bar(x2, mo.gider, 'var(--series-2)');
+      s += `<text x="${cx}" y="${H-8}" text-anchor="middle" style="${isCur ? 'fill:var(--text-primary);font-weight:600' : ''}">${AYLAR[mo.m].slice(0,3)}</text>`;
+      s += `<rect class="hit" data-i="${i}" x="${L + gw*i}" y="${T}" width="${gw}" height="${ph + B}" fill="transparent"/>`;
+    });
+    const box = $('#trend'), tip = $('#tip');
+    box.querySelector('svg')?.remove();
+    box.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Son 6 ayın gelir ve gider grafiği">${s}</svg>`);
+    const svg = box.querySelector('svg');
+    const show = (i, ev) => {
+      const mo = months[i], net = mo.gelir - mo.gider;
+      tip.innerHTML = `<b>${AYLAR[mo.m]} ${mo.y}</b>
+        <div class="row"><span class="dot" style="background:var(--series-1)"></span>Gelir: ${tl.format(mo.gelir)}</div>
+        <div class="row"><span class="dot" style="background:var(--series-2)"></span>Gider: ${tl.format(mo.gider)}</div>
+        <div class="row">Fark: <span class="${net < 0 ? 'neg' : 'pos'}">${tl.format(net)}</span></div>`;
+      tip.style.display = 'block';
+      const rect = box.getBoundingClientRect(), scale = rect.width / W;
+      const cx = (L + gw * i + gw / 2) * scale;
+      let left = cx - tip.offsetWidth / 2;
+      left = Math.max(0, Math.min(rect.width - tip.offsetWidth, left));
+      tip.style.left = left + 'px'; tip.style.top = '-8px';
+      svg.querySelectorAll('.hit').forEach(h => h.setAttribute('fill', h.dataset.i == i ? 'rgba(127,127,127,.08)' : 'transparent'));
+    };
+    const hide = () => { tip.style.display = 'none'; svg.querySelectorAll('.hit').forEach(h => h.setAttribute('fill', 'transparent')); };
+    svg.querySelectorAll('.hit').forEach(h => {
+      h.addEventListener('pointerenter', e => show(+h.dataset.i, e));
+      h.addEventListener('pointerdown', e => show(+h.dataset.i, e));
+    });
+    svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+    document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) hide(); }, { once: true });
+
+    $('#trendTable').innerHTML = `<table><thead><tr><th>Ay</th><th>Gelir</th><th>Gider</th><th>Fark</th></tr></thead><tbody>${
+      months.map(mo => `<tr><td>${AYLAR[mo.m]} ${mo.y}</td><td>${tl0.format(mo.gelir)}</td><td>${tl0.format(mo.gider)}</td><td class="${mo.gelir-mo.gider<0?'neg':''}">${tl0.format(mo.gelir-mo.gider)}</td></tr>`).join('')
+    }</tbody></table>`;
+  }
+
+  function renderList() {
+    const ft = $('#fType').value, q = $('#fSearch').value.trim().toLocaleLowerCase('tr');
+    const tx = monthTx(cur.y, cur.m)
+      .filter(t => !ft || t.type === ft)
+      .filter(t => !q || (t.category + ' ' + (t.note || '')).toLocaleLowerCase('tr').includes(q))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.created - a.created);
+    const el = $('#txList');
+    if (!tx.length) { el.innerHTML = `<div class="empty">Bu ay için kayıt yok.<br>Eklemek için sağ alttaki <b>+</b> düğmesine dokunun.</div>`; return; }
+    const groups = {};
+    tx.forEach(t => (groups[t.date] ||= []).push(t));
+    el.innerHTML = Object.entries(groups).map(([d, items]) => {
+      const dt = new Date(d + 'T12:00:00');
+      const lbl = dt.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+      return `<div class="daygroup"><h3>${lbl}</h3>${items.map(t => `
+        <div class="tx" data-id="${t.id}" role="button" tabindex="0">
+          <span class="dot" style="background:var(--series-${t.type === 'gelir' ? 1 : 2})"></span>
+          <div class="mid"><div class="cat">${esc(t.category)}</div>${t.note ? `<div class="note">${esc(t.note)}</div>` : ''}</div>
+          <div class="amt ${t.type === 'gelir' ? 'pos' : ''}">${t.type === 'gelir' ? '+' : '−'}${tl.format(t.amount)}</div>
+        </div>`).join('')}</div>`;
+    }).join('');
+    el.querySelectorAll('.tx').forEach(n => n.onclick = () => openTx(db.tx.find(t => t.id === n.dataset.id)));
+  }
+
+  let catGroup = 'gider';
+  function renderButce() {
+    $('#limitRows').innerHTML = db.categories.gider.map(c => `
+      <div class="catrow"><span class="n">${esc(c)}</span>
+      <input inputmode="decimal" data-cat="${esc(c)}" placeholder="Sınır yok" value="${db.limits[c] ? String(db.limits[c]).replace('.', ',') : ''}"></div>`).join('');
+    $('#limitRows').querySelectorAll('input').forEach(inp => inp.onchange = () => {
+      const v = parseAmt(inp.value);
+      if (!inp.value.trim()) delete db.limits[inp.dataset.cat];
+      else if (isNaN(v) || v < 0) { toast('Geçerli bir tutar yazın'); return; }
+      else db.limits[inp.dataset.cat] = v;
+      save(); toast('Sınır kaydedildi');
+    });
+    $('#cgGider').className = catGroup === 'gider' ? 'on-gider' : '';
+    $('#cgGelir').className = catGroup === 'gelir' ? 'on-gelir' : '';
+    $('#catRows').innerHTML = db.categories[catGroup].map((c, i) => `
+      <div class="catrow"><span class="n">${esc(c)}</span><button class="danger" data-i="${i}">Sil</button></div>`).join('');
+    $('#catRows').querySelectorAll('button').forEach(b => b.onclick = () => {
+      const name = db.categories[catGroup][b.dataset.i];
+      const used = db.tx.some(t => t.type === catGroup && t.category === name);
+      if (!confirm(`"${name}" kategorisi silinsin mi?` + (used ? '\nBu kategorideki eski kayıtlar silinmez.' : ''))) return;
+      db.categories[catGroup].splice(b.dataset.i, 1);
+      delete db.limits[name];
+      save(); renderButce();
+    });
+  }
+  $('#cgGider').onclick = () => { catGroup = 'gider'; renderButce(); };
+  $('#cgGelir').onclick = () => { catGroup = 'gelir'; renderButce(); };
+  $('#addCat').onclick = () => {
+    const n = $('#newCat').value.trim();
+    if (!n) return;
+    if (db.categories[catGroup].some(c => c.toLocaleLowerCase('tr') === n.toLocaleLowerCase('tr'))) { toast('Bu kategori zaten var'); return; }
+    db.categories[catGroup].push(n); $('#newCat').value = '';
+    save(); renderButce(); toast('Kategori eklendi');
+  };
+
+  function renderAyar() {
+    $('#lastBackup').textContent = db.lastBackup
+      ? `Son yedek: ${new Date(db.lastBackup).toLocaleString('tr-TR')}`
+      : 'Henüz yedek alınmadı.';
+  }
+
+  // ---------- İşlem formu ----------
+  let editing = null, fType = 'gider';
+  function setFType(t) {
+    fType = t;
+    $('#tGiderBtn').className = t === 'gider' ? 'on-gider' : '';
+    $('#tGelirBtn').className = t === 'gelir' ? 'on-gelir' : '';
+    const cats = [...db.categories[t]];
+    if (editing && editing.type === t && !cats.includes(editing.category)) cats.push(editing.category);
+    $('#fCat').innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join('');
+  }
+  function openTx(t) {
+    editing = t || null;
+    $('#txTitle').textContent = t ? 'İşlemi düzenle' : 'Yeni işlem';
+    setFType(t ? t.type : 'gider');
+    $('#fAmt').value = t ? String(t.amount).replace('.', ',') : '';
+    $('#fCat').value = t ? t.category : db.categories[fType][0] || '';
+    const isCurMonth = cur.y === now.getFullYear() && cur.m === now.getMonth();
+    $('#fDate').value = t ? t.date : (isCurMonth ? today() : `${ym(cur.y, cur.m)}-01`);
+    $('#fNote').value = t ? t.note || '' : '';
+    $('#delTx').hidden = !t;
+    $('#txDlg').showModal();
+    if (!t) setTimeout(() => $('#fAmt').focus(), 50);
+  }
+  $('#tGiderBtn').onclick = () => setFType('gider');
+  $('#tGelirBtn').onclick = () => setFType('gelir');
+  $('#cancelTx').onclick = () => $('#txDlg').close();
+  $('#delTx').onclick = () => {
+    if (!confirm('Bu işlem silinsin mi?')) return;
+    db.tx = db.tx.filter(x => x.id !== editing.id); save();
+    $('#txDlg').close(); render(); toast('İşlem silindi');
+  };
+  $('#txForm').onsubmit = e => {
+    e.preventDefault();
+    const amount = parseAmt($('#fAmt').value);
+    if (isNaN(amount) || amount <= 0) { toast('Geçerli bir tutar yazın'); return; }
+    if (!$('#fCat').value) { toast('Önce bir kategori ekleyin'); return; }
+    const rec = { type: fType, amount, category: $('#fCat').value, date: $('#fDate').value || today(), note: $('#fNote').value.trim() };
+    if (editing) Object.assign(editing, rec);
+    else db.tx.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()), created: Date.now(), ...rec });
+    save(); $('#txDlg').close();
+    const [yy, mm] = rec.date.split('-').map(Number);
+    cur = { y: yy, m: mm - 1 };
+    render(); toast(editing ? 'Güncellendi' : 'Kaydedildi');
+  };
+  $('#fab').onclick = () => openTx();
+
+  // ---------- Yedek ----------
+  $('#exportBtn').onclick = async () => {
+    db.lastBackup = Date.now(); save();
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const name = `butcem-yedek-${today()}.json`;
+    const file = new File([blob], name, { type: 'application/json' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Bütçem yedeği' }); renderAyar(); return; }
+    } catch (err) { if (err.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000); renderAyar();
+  };
+  $('#importBtn').onclick = () => $('#importFile').click();
+  $('#importFile').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!Array.isArray(d.tx) || !d.categories) throw 0;
+      if (!confirm(`Yedekte ${d.tx.length} işlem var. Şu anki verilerin yerine geçsin mi?`)) return;
+      db = { ...structuredClone(DEFAULTS), ...d }; save(); render(); toast('Yedek geri yüklendi');
+    } catch { alert('Bu dosya geçerli bir Bütçem yedeği değil.'); }
+    e.target.value = '';
+  };
+  $('#wipeBtn').onclick = () => {
+    if (!confirm('Tüm veriler silinsin mi? Bu işlem geri alınamaz.')) return;
+    if (!confirm('Emin misiniz? Yedeğiniz yoksa her şey kaybolur.')) return;
+    db = structuredClone(DEFAULTS); save(); render(); toast('Tüm veriler silindi');
+  };
+
+  // ---------- Gezinme ----------
+  function setView(v) {
+    view = v;
+    document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === v));
+    document.querySelectorAll('section.view').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
+    render(); window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => setView(b.dataset.v));
+  $('#prevM').onclick = () => { cur = cur.m === 0 ? { y: cur.y - 1, m: 11 } : { y: cur.y, m: cur.m - 1 }; render(); };
+  $('#nextM').onclick = () => { cur = cur.m === 11 ? { y: cur.y + 1, m: 0 } : { y: cur.y, m: cur.m + 1 }; render(); };
+  $('#fType').onchange = renderList;
+  $('#fSearch').oninput = renderList;
+  window.addEventListener('resize', () => view === 'ozet' && renderTrend());
+
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
