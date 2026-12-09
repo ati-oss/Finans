@@ -1,0 +1,3 @@
+# Finans
+
+Kişisel finans projesi.
