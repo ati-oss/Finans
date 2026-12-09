@@ -300,7 +300,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 
     <div class="pair">
       <div class="card pocket">
-        <div class="lbl"><span class="dot" style="background:var(--hesap)"></span>Banka hesabı</div>
+        <div class="lbl"><span class="dot" style="background:var(--hesap)"></span>Banka hesabı<button class="link" id="fixBal" style="margin-left:auto">Düzelt</button></div>
         <div class="val num" id="hesapSpent"></div>
         <div class="small num" id="hesapOf"></div>
         <div class="bar"><i id="hesapBar" style="background:var(--hesap)"></i></div>
@@ -427,6 +427,18 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     <button class="btn danger" id="txDel" hidden>Sil</button><span class="grow"></span>
     <button class="btn" data-close>Vazgeç</button>
     <button class="btn brand" id="txSave">Kaydet</button>
+  </div>
+</div>
+
+<!-- Bakiye düzeltme -->
+<div class="sheet" id="sBal" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h3>Hesabında şu an ne kadar var?</h3>
+  <p class="muted" style="margin:0 0 6px" id="balInfo"></p>
+  <div class="amount"><input id="balAmt" class="num" inputmode="decimal" placeholder="₺0" autocomplete="off"></div>
+  <div class="acts"><span class="grow"></span>
+    <button class="btn" data-close>Vazgeç</button>
+    <button class="btn brand" id="balSave">Kaydet</button>
   </div>
 </div>
 
@@ -1062,6 +1074,31 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) (dx > 0 ? $('#prevM') : $('#nextM')).click();
   });
+
+  // Hesap bakiyesini düzelt: bu dönemin kalanı verilen tutara eşit olsun diye fark kadar kayıt ekle
+  function setBalance(target) {
+    const mo = month(...curPeriod()), diff = Math.round((mo.left - target) * 100) / 100;
+    if (Math.abs(diff) < 0.005) return 0;
+    db.tx.push({ id: uid(), kind: diff > 0 ? 'gider' : 'gelir', amount: Math.abs(diff), source: 'hesap',
+      cat: diff > 0 ? 'diger' : 'gelir', date: todayStr(), note: 'Bakiye düzeltmesi', created: Date.now() });
+    save(); return diff;
+  }
+  $('#fixBal').onclick = e => {
+    e.stopPropagation();
+    const mo = month(...curPeriod());
+    $('#balInfo').textContent = `Uygulamaya göre bu dönem kalan: ${tl(mo.left)}. Gerçek tutarı yaz, aradaki fark "Bakiye düzeltmesi" olarak kaydedilir.`;
+    $('#balAmt').value = ''; show('#sBal'); setTimeout(() => $('#balAmt').focus(), 300);
+  };
+  $('#balSave').onclick = () => {
+    const v = parseAmt($('#balAmt').value);
+    if (isNaN(v)) { toast('Tutarı yaz'); return; }
+    const d = setBalance(v); hide(); render();
+    toast(d ? `${tl(Math.abs(d))} ${d > 0 ? 'harcama' : 'gelir'} olarak düzeltildi` : 'Zaten doğruydu');
+  };
+  // 9 Aralık 2026'da söylenen bakiye: bu dönem içindeyse bir kez uygula
+  if (!localStorage.getItem('filiz-bal-2026-12-09') && db.setup && ymKey(...curPeriod()) === '2026-11') {
+    setBalance(5578); localStorage.setItem('filiz-bal-2026-12-09', '1');
+  }
 
   // Mailden bulunan abonelikleri bir kez ekle (aynı adda olan varsa atla)
   const MAIL_SUBS = 'filiz-mail-subs-1';
