@@ -242,6 +242,20 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .chip { border: 1.5px solid transparent; background: var(--track); color: var(--ink); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .15s var(--ease), background .2s, border-color .2s; }
 .chip:active { transform: scale(.95); }
 .chip.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
+.imp-list { margin-top: 10px; }
+.imp-row { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--track); }
+.imp-row input[type=checkbox] { width: 20px; height: 20px; min-height: 0; padding: 0; accent-color: var(--brand); }
+.imp-row .d { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.imp-row .a { font-weight: 700; text-align: right; }
+.imp-row .a.in { color: var(--brand-ink); }
+.imp-row .meta { grid-column: 2 / 4; display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink-2); }
+.imp-row select { width: auto; min-height: 0; padding: 4px 8px; font-size: 14px; border-radius: 8px; }
+.imp-row .meta > :first-child { white-space: nowrap; }
+#sImp .acts { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); background: var(--card); margin: 12px -20px calc(-20px - env(safe-area-inset-bottom)); padding: 12px 20px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--track); }
+.imp-row.off .d, .imp-row.off .a { opacity: .45; }
+.imp-opt { display: flex; gap: 10px; align-items: center; font-size: 14px; margin-top: 10px; }
+.imp-opt .grow { flex: 1; }
+.imp-opt input { width: 20px; height: 20px; min-height: 0; padding: 0; accent-color: var(--brand); flex: none; }
 .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sheet .acts { display: flex; gap: 10px; margin-top: 20px; align-items: center; }
 .sheet .acts .grow { flex: 1; }
@@ -382,6 +396,13 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     </div>
 
     <div class="card">
+      <div class="h3row"><h3>Ekstre yükle</h3></div>
+      <p class="muted" style="margin:0 0 14px">Bankanın uygulamasından hesap hareketlerini ya da kart ekstresini Excel veya CSV olarak indir, buradan seç. Harcamalar okunur, sen seçip eklersin. Dosya bu cihazdan çıkmaz.</p>
+      <button class="btn primary sm" id="stmtBtn">Dosya seç</button>
+      <input type="file" id="stmtFile" accept=".xlsx,.xls,.csv,.txt,.ods,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+    </div>
+
+    <div class="card">
       <div class="h3row"><h3>Yedek</h3></div>
       <p class="muted" style="margin:0 0 14px">Verilerin sadece bu cihazda durur, kimse göremez. Ara sıra yedek alıp iCloud Drive'a kaydet.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -427,6 +448,22 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     <button class="btn danger" id="txDel" hidden>Sil</button><span class="grow"></span>
     <button class="btn" data-close>Vazgeç</button>
     <button class="btn brand" id="txSave">Kaydet</button>
+  </div>
+</div>
+
+<!-- Ekstre önizleme -->
+<div class="sheet" id="sImp" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <h3>Ekstreden ekle</h3>
+  <p class="muted" style="margin:0 0 10px" id="impInfo"></p>
+  <label class="l">Bu ekstre hangisinin?</label>
+  <div class="seg" id="impSource"><span class="pill"></span><button data-s="hesap">Banka hesabı</button><button data-s="kart">Kredi kartı</button></div>
+  <div class="imp-opt"><span class="grow muted" id="impDir"></span><button class="link" id="impFlip">Yönü çevir</button></div>
+  <label class="imp-opt" id="impAdjWrap" hidden><input type="checkbox" id="impAdj" checked><span id="impAdjTxt"></span></label>
+  <div class="imp-list" id="impList"></div>
+  <div class="acts"><span class="grow"></span>
+    <button class="btn" data-close>Vazgeç</button>
+    <button class="btn brand" id="impSave">Ekle</button>
   </div>
 </div>
 
@@ -493,6 +530,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 
 <div class="toast" id="toast"></div>
 
+<script src="ekstre.js"></script>
 <script>
 (() => {
   // ---------- Veri ----------
@@ -1046,6 +1084,112 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     } catch { alert('Bu dosya geçerli bir Filiz yedeği değil.'); }
     e.target.value = '';
   };
+  // ---------- Ekstre yükleme ----------
+  let imp = null; // { rows, source, flip }
+  const loadXLSX = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = 'lib/xlsx.full.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
+  });
+  async function readStatement(f) {
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (ext === 'pdf') throw new Error('PDF okunamıyor. Bankanın uygulamasından Excel (xls/xlsx) ya da CSV olarak indir.');
+    await loadXLSX();
+    let wb;
+    if (ext === 'csv' || ext === 'txt') {
+      const buf = await f.arrayBuffer();
+      let text; try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { text = new TextDecoder('windows-1254').decode(buf); }
+      wb = XLSX.read(text.replace(/^﻿/, ''), { type: 'string', raw: true });
+    } else wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array', cellDates: true });
+    let best = [];
+    wb.SheetNames.forEach(n => {
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' });
+      const got = Ekstre.parseRows(rows);
+      if (got.length > best.length) best = got;
+    });
+    return best;
+  }
+  const impKey = r => `${r.date}|${Math.abs(r.amount)}|${Ekstre.fold(r.desc)}`;
+  // Açıklama kayıtlı bir aboneliğe benziyorsa (Spotify, YouTube...) zaten her ay sayılıyor
+  const isSubDesc = d => {
+    const f = Ekstre.fold(d);
+    return db.subs.some(s => { const b = BRANDS.find(([k]) => Ekstre.fold(s.name).includes(k)); return b && f.includes(b[0]); });
+  };
+  $('#stmtBtn').onclick = () => $('#stmtFile').click();
+  $('#stmtFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    toast('Okunuyor…');
+    let rows;
+    try { rows = await readStatement(f); }
+    catch (err) { alert(err && /PDF/.test(err.message) ? err.message : 'Bu dosya okunamadı. Bankanın uygulamasından Excel ya da CSV olarak indirip tekrar dene.'); return; }
+    if (!rows.length) { alert('Dosyada tarih ve tutar içeren satır bulunamadı. Başka bir biçimde (Excel/CSV) indirip tekrar dene.'); return; }
+    const have = new Set(db.tx.filter(t => t.imp).map(t => t.imp));
+    const pos = rows.filter(r => r.amount > 0).length;
+    const flip = pos > rows.length - pos; // harcamalar artı görünüyorsa (kart ekstreleri)
+    imp = { source: flip ? 'kart' : 'hesap', flip, rows: rows.sort((a, b) => b.date.localeCompare(a.date)).map(r => {
+      const key = impKey(r);
+      return { ...r, key, dup: have.has(key), sub: isSubDesc(r.desc), cat: Ekstre.guessCat(r.desc), on: null };
+    }) };
+    show('#sImp'); paintImp(); requestAnimationFrame(() => seg($('#impSource'), 's', imp.source));
+  };
+  const impOut = r => (imp.flip ? -r.amount : r.amount) < 0; // para çıkışı mı?
+  const impOn = r => r.on ?? (impOut(r) && !r.dup && !r.sub);
+  // Bakiye düzeltmesi, o tarihe kadar girilmemiş harcamaları temsil eder. Ekstreden aynı döneme ait
+  // (düzeltme tarihinden önceki) hesap harcamaları eklenince düzeltmeden düşülür; kalan bakiye değişmez.
+  function impAdjPlan() {
+    if (imp.source !== 'hesap') return [];
+    const sel = imp.rows.filter(impOn);
+    return db.tx.filter(t => t.note === 'Bakiye düzeltmesi' && t.kind === 'gider').map(t => {
+      const ps = dstr(pStart(...periodOf(t.date)));
+      const cover = sel.filter(r => r.date >= ps && r.date <= t.date).reduce((a, r) => a + Math.abs(r.amount), 0);
+      return { t, cut: Math.min(t.amount, Math.round(cover * 100) / 100) };
+    }).filter(x => x.cut > 0);
+  }
+  const periodOf = ds => { const d = new Date(ds + 'T12:00:00'); const st = pStart(d.getFullYear(), d.getMonth());
+    return d >= st ? [d.getFullYear(), d.getMonth()] : (d.getMonth() === 0 ? [d.getFullYear() - 1, 11] : [d.getFullYear(), d.getMonth() - 1]); };
+  function paintImp() {
+    const opts = CATS.map(([k, e, n]) => `<option value="${k}">${e} ${n}</option>`).join('');
+    const first = imp.rows[imp.rows.length - 1].date, last = imp.rows[0].date;
+    const fd = d => new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
+    $('#impInfo').textContent = `${imp.rows.length} hareket bulundu (${fd(first)} – ${fd(last)}). İşaretli olanlar eklenecek. Kategoriyi değiştirmek için üstüne dokun.`;
+    $('#impDir').textContent = imp.flip ? 'Artı (+) tutarlar harcama sayılıyor.' : 'Eksi (−) tutarlar harcama sayılıyor.';
+    $('#impList').innerHTML = imp.rows.map((r, i) => {
+      const out = impOut(r), on = impOn(r);
+      const why = r.dup ? 'Zaten eklenmiş' : r.sub ? 'Abonelik, zaten sayılıyor' : !out ? 'Para girişi, eklenmez' : '';
+      return `<div class="imp-row ${on ? '' : 'off'}" data-i="${i}">
+        <input type="checkbox" aria-label="Ekle" ${on ? 'checked' : ''} ${out ? '' : 'disabled'}>
+        <span class="d">${esc(r.desc || 'Açıklamasız')}</span>
+        <span class="a num ${out ? '' : 'in'}">${out ? '−' : '+'}${tl(Math.abs(r.amount))}</span>
+        <span class="meta"><span>${new Date(r.date + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}</span>
+          ${out ? `<select aria-label="Kategori">${opts}</select>` : ''}${why ? `<span>${why}</span>` : ''}</span></div>`;
+    }).join('');
+    $$('#impList .imp-row').forEach(el => {
+      const r = imp.rows[+el.dataset.i], sel = el.querySelector('select'), cb = el.querySelector('input');
+      if (sel) { sel.value = r.cat; sel.onchange = () => { r.cat = sel.value; }; }
+      cb.onchange = () => { r.on = cb.checked; el.classList.toggle('off', !r.on); paintImpFoot(); };
+    });
+    paintImpFoot();
+  }
+  function paintImpFoot() {
+    const sel = imp.rows.filter(impOn), tot = sel.reduce((a, r) => a + Math.abs(r.amount), 0);
+    $('#impSave').textContent = sel.length ? `${sel.length} harcama ekle` : 'Ekle';
+    const plan = impAdjPlan(), was = plan.reduce((a, x) => a + x.t.amount, 0), cut = plan.reduce((a, x) => a + x.cut, 0);
+    $('#impAdjWrap').hidden = !plan.length;
+    if (plan.length) $('#impAdjTxt').textContent = `Bakiye düzeltmesinden düş (${tl(was)} → ${tl(Math.max(0, was - cut))}). Bu harcamalar zaten onun içindeydi, kalan bakiyen değişmez.`;
+  }
+  $$('#impSource button').forEach(b => b.onclick = () => { imp.source = b.dataset.s; seg($('#impSource'), 's', imp.source); paintImpFoot(); });
+  $('#impFlip').onclick = () => { imp.flip = !imp.flip; imp.rows.forEach(r => r.on = null); paintImp(); };
+  $('#impSave').onclick = () => {
+    const sel = imp.rows.filter(impOn);
+    if (!sel.length) { toast('Eklenecek harcama seçmedin'); return; }
+    if (!$('#impAdjWrap').hidden && $('#impAdj').checked) impAdjPlan().forEach(({ t, cut }) => {
+      t.amount = Math.round((t.amount - cut) * 100) / 100;
+      if (t.amount < 0.005) db.tx = db.tx.filter(x => x !== t);
+    });
+    const t0 = Date.now();
+    sel.forEach((r, i) => db.tx.push({ id: uid(), kind: 'gider', amount: Math.abs(r.amount), source: imp.source, cat: r.cat,
+      date: r.date, note: (r.desc || '').slice(0, 60), imp: r.key, created: t0 + i }));
+    save(); hide(); render(); toast(`${sel.length} harcama eklendi`);
+  };
+
   $('#wipeBtn').onclick = () => {
     if (!confirm('Tüm veriler silinsin mi? Geri alınamaz.')) return;
     if (!confirm('Emin misin? Yedeğin yoksa her şey kaybolur.')) return;
