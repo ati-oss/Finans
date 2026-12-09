@@ -320,11 +320,6 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       <div class="h3row"><h3>Paran nereye gitti?</h3><span class="muted num" id="totalSpent"></span></div>
       <div id="catBars"></div>
     </div>
-
-    <div class="card">
-      <div class="h3row"><h3>Son harcamalar</h3><button class="link" data-go="harcama">Tümü</button></div>
-      <div class="rows" id="recent"></div>
-    </div>
   </section>
 
   <!-- HARCAMALAR -->
@@ -743,9 +738,6 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       : `<div class="empty"><div class="e">🔁</div>Bu dönemde abonelik yok.<br>Spotify, Netflix, iCloud gibi her ay ödediklerini ekle.</div>`;
     bindItems($('#ozetSubs'));
 
-    const rec = sortTx([...mo.all]).slice(0, 5);
-    $('#recent').innerHTML = rec.length ? rec.map(itemHTML).join('') : `<div class="empty">Kayıt yok.</div>`;
-    bindItems($('#recent'));
   }
 
   // ---------- Harçlık dönemi kartı ----------
