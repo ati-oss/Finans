@@ -73,7 +73,7 @@ header { padding: calc(14px + env(safe-area-inset-top)) 0 6px; }
 .month { display: flex; align-items: center; gap: 2px; background: var(--card); border-radius: 999px; padding: 3px; box-shadow: var(--shadow); border: 1px solid var(--line); }
 .month button { width: 34px; height: 34px; border: 0; background: none; color: var(--ink-2); font-size: 18px; border-radius: 50%; cursor: pointer; }
 .month button:active { background: var(--track); }
-.month span { min-width: 104px; text-align: center; font-size: 15px; font-weight: 600; }
+.month span { min-width: 128px; text-align: center; font-size: 15px; font-weight: 600; }
 
 h2.title { font-size: 30px; letter-spacing: -0.03em; margin: 18px 0 4px; }
 p.lead { margin: 0 0 18px; color: var(--ink-2); }
@@ -109,6 +109,13 @@ p.lead { margin: 0 0 18px; color: var(--ink-2); }
 .pocket .val { font-size: 22px; font-weight: 700; margin: 6px 0 2px; letter-spacing: -0.02em; }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
 .bar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; margin-top: 10px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin-top: 16px; }
+.stat .k { font-size: 13px; color: var(--ink-2); }
+.stat .v { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
+.tl { margin-top: 4px; }
+.tl .lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+.tl .bar { margin-top: 5px; }
+.pace { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--track); font-size: 14px; line-height: 1.4; }
 .bar > i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width 1s var(--ease); }
 @media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
 
@@ -266,12 +273,24 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
           <div class="center"><b class="num" id="ringPct">0%</b><span>harcandı</span></div>
         </div>
         <div>
-          <div class="cap">Hesabında bu ay kalan</div>
+          <div class="cap">Hesabında bu dönem kalan</div>
           <div class="big num" id="heroLeft">₺0</div>
           <div class="muted num" id="heroOf"></div>
           <div class="daily" id="daily"></div>
         </div>
       </div>
+    </div>
+
+    <div class="card" id="periodCard">
+      <div class="h3row"><h3>Harçlık dönemi</h3><span class="muted num" id="pRange"></span></div>
+      <div class="tl">
+        <div class="lbl"><span>Geçen süre</span><span class="num" id="tlTimeTxt"></span></div>
+        <div class="bar"><i id="tlTime" style="background:var(--ink-3)"></i></div>
+        <div class="lbl"><span>Harcanan harçlık</span><span class="num" id="tlSpendTxt"></span></div>
+        <div class="bar"><i id="tlSpend" style="background:var(--hesap)"></i></div>
+      </div>
+      <div class="stats" id="pStats"></div>
+      <div class="pace" id="pace"></div>
     </div>
 
     <div class="pair">
@@ -326,9 +345,9 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     </div>
 
     <div class="card">
-      <div class="h3row"><h3>Aylara göre artan para</h3></div>
+      <div class="h3row"><h3>Dönemlere göre artan para</h3></div>
       <div class="chart" id="saveChart"></div>
-      <div class="detail" id="saveDetail">Ayrıntı için bir aya dokun.</div>
+      <div class="detail" id="saveDetail">Ayrıntı için bir döneme dokun.</div>
     </div>
 
     <div class="card">
@@ -350,6 +369,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       <div class="h3row"><h3>Aylık bütçe</h3></div>
       <div class="rows">
         <div class="field"><div class="k">Aylık harçlık<small>Ailenin hesabına gönderdiği</small></div><input class="num" inputmode="decimal" id="pAllow"></div>
+        <div class="field"><div class="k">Harçlık günü<small>Ayın kaçında hesabına yatıyor</small></div><input class="num" inputmode="numeric" id="pDay"></div>
         <div class="field"><div class="k">Kart harcama sınırı<small>Ayda kartla en fazla</small></div><input class="num" inputmode="decimal" id="pCard"></div>
         <div class="field"><div class="k">Birikim hedefi<small>Her ay harçlıktan kenara</small></div><input class="num" inputmode="decimal" id="pTarget"></div>
         <div class="field"><div class="k">Şu anki birikimin<small>Başlangıçta elinde olan</small></div><input class="num" inputmode="decimal" id="pStart"></div>
@@ -452,6 +472,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   <h3 style="text-align:center">Filiz'e hoş geldin 🌱</h3>
   <p class="muted" style="text-align:center;margin:0 0 6px">Birkaç bilgiyle başlayalım. Sonra Plan sekmesinden değiştirebilirsin.</p>
   <label class="l" for="suAllow">Aylık harçlığın (₺)</label><input id="suAllow" class="num" inputmode="decimal" value="10000">
+  <label class="l" for="suDay">Harçlık ayın kaçında yatıyor?</label><input id="suDay" class="num" inputmode="numeric" value="15">
   <label class="l" for="suCard">Kredi kartıyla aylık harcama sınırın (₺)</label><input id="suCard" class="num" inputmode="decimal" value="22500">
   <label class="l" for="suTarget">Her ay ne kadar biriktirmek istersin? (₺)</label><input id="suTarget" class="num" inputmode="decimal" value="1500">
   <label class="l" for="suStart">Şu an kenarda birikmiş paran (₺)</label><input id="suStart" class="num" inputmode="decimal" value="0">
@@ -480,13 +501,29 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
 
   const blank = () => ({
-    setup: false, allowance: 10000, cardLimit: 22500, target: 1500, startSavings: 0,
-    startMonth: ymKey(now.getFullYear(), now.getMonth()),
+    setup: false, payDay: 15, allowance: 10000, cardLimit: 22500, target: 1500, startSavings: 0,
+    startMonth: null,
     tx: [], subs: [], goals: [], withdrawals: [], lastBackup: null
   });
   let db;
   try { db = { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { db = blank(); }
   const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+
+  // ---------- Harçlık dönemi (ör. 15'inden ertesi ayın 14'üne) ----------
+  const dIn = (y, m) => new Date(y, m + 1, 0).getDate();
+  const dstr = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const nextYM = (y, m) => m === 11 ? [y + 1, 0] : [y, m + 1];
+  const pStart = (y, m) => new Date(y, m, Math.min(db.payDay || 1, dIn(y, m)));
+  const pEnd = (y, m) => { const n = pStart(...nextYM(y, m)); return new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1); };
+  const pDays = (y, m) => Math.round((pEnd(y, m) - pStart(y, m)) / 864e5) + 1;
+  const curPeriod = () => now.getDate() >= Math.min(db.payDay || 1, dIn(now.getFullYear(), now.getMonth()))
+    ? [now.getFullYear(), now.getMonth()] : (now.getMonth() === 0 ? [now.getFullYear() - 1, 11] : [now.getFullYear(), now.getMonth() - 1]);
+  const AYK = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  const dShort = d => `${d.getDate()} ${AYK[d.getMonth()]}`;
+  const pLabel = (y, m) => `${dShort(pStart(y, m))} – ${dShort(pEnd(y, m))}`;
+  const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  // Eski kayıtları yeni döneme taşı: başlangıç dönemi yoksa şimdiki dönemden başlat
+  if (!db.startMonth || db.startMonth > ymKey(...curPeriod())) db.startMonth = ymKey(...curPeriod());
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
 
   // ---------- Yardımcılar ----------
@@ -530,9 +567,16 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   // ---------- Hesaplamalar ----------
   const subsIn = key => db.subs.filter(s => s.start <= key && (!s.end || s.end >= key));
   function month(y, m) {
-    const key = ymKey(y, m);
-    const tx = db.tx.filter(t => t.date.startsWith(key));
-    const subs = subsIn(key).map(s => ({ id: 'sub:' + s.id, subId: s.id, kind: 'gider', amount: s.amount, source: s.source, cat: 'abonelik', note: s.name, date: `${key}-${pad(Math.min(s.day || 1, daysIn(y, m)))}` }));
+    const key = ymKey(y, m), ps = dstr(pStart(y, m)), pe = dstr(pEnd(y, m));
+    const tx = db.tx.filter(t => t.date >= ps && t.date <= pe);
+    const subs = [];
+    db.subs.forEach(s => {
+      let c = new Date(y, m, Math.min(s.day || 1, dIn(y, m)));
+      if (dstr(c) < ps) { const [ny, nm] = nextYM(y, m); c = new Date(ny, nm, Math.min(s.day || 1, dIn(ny, nm))); }
+      const ck = ymKey(c.getFullYear(), c.getMonth()), date = dstr(c);
+      if (date <= pe && s.start <= ck && (!s.end || s.end >= ck))
+        subs.push({ id: 'sub:' + s.id, subId: s.id, kind: 'gider', amount: s.amount, source: s.source, cat: 'abonelik', note: s.name, date });
+    });
     const all = [...tx, ...subs];
     const active = key >= db.startMonth;
     const extra = tx.filter(t => t.kind === 'gelir').reduce((a, t) => a + t.amount, 0);
@@ -544,7 +588,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   }
   const prevKey = (y, m) => m === 0 ? [y - 1, 11] : [y, m - 1];
   function completedMonths() {
-    const res = []; let [y, m] = prevKey(now.getFullYear(), now.getMonth());
+    const res = []; let [y, m] = prevKey(...curPeriod());
     while (ymKey(y, m) >= db.startMonth) { res.unshift(month(y, m)); [y, m] = prevKey(y, m); if (res.length > 240) break; }
     return res;
   }
@@ -553,19 +597,20 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const fromMonths = done.reduce((a, mo) => a + mo.left, 0);
     const spentFromSavings = db.withdrawals.reduce((a, w) => a + w.amount, 0);
     const total = db.startSavings + fromMonths - spentFromSavings;
-    const cur = month(now.getFullYear(), now.getMonth());
+    const cur = month(...curPeriod());
     const last3 = done.slice(-3);
     const avg = last3.length ? last3.reduce((a, mo) => a + mo.left, 0) / last3.length : db.target;
     return { total, cur, done, avg };
   }
 
   // ---------- Durum ----------
-  let cur = { y: now.getFullYear(), m: now.getMonth() };
+  let cur = (([y, m]) => ({ y, m }))(curPeriod());
   let view = 'ozet', hFilter = '';
-  const isNow = () => cur.y === now.getFullYear() && cur.m === now.getMonth();
+  const isNow = () => { const [y, m] = curPeriod(); return cur.y === y && cur.m === m; };
+  const isPast = () => { const [y, m] = curPeriod(); return cur.y * 12 + cur.m < y * 12 + m; };
 
   function render(dir) {
-    $('#monthLbl').textContent = `${AY[cur.m]} ${cur.y}`;
+    $('#monthLbl').textContent = pLabel(cur.y, cur.m);
     const v = $('#v-' + view);
     ({ ozet: renderOzet, harcama: renderHarcama, birikim: renderBirikim, plan: renderPlan })[view]();
     v.classList.remove('fromL', 'fromR');
@@ -601,7 +646,11 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const mo = month(cur.y, cur.m);
     const h = now.getHours();
     $('#hello').textContent = h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
-    $('#helloSub').textContent = isNow() ? `${AY[cur.m]} ayının ${now.getDate()}. günü, ${daysIn(cur.y, cur.m) - now.getDate()} gün kaldı.` : `${AY[cur.m]} ${cur.y} özetine bakıyorsun.`;
+    const nextPay = new Date(pEnd(cur.y, cur.m).getTime() + 864e5);
+    const toPay = Math.round((nextPay - today0) / 864e5);
+    $('#helloSub').textContent = isNow()
+      ? (toPay === 1 ? 'Yeni harçlığın yarın yatıyor 🎉' : `Yeni harçlığa ${toPay} gün var · ${nextPay.getDate()} ${AY[nextPay.getMonth()]}`)
+      : `${pLabel(cur.y, cur.m)} dönemine bakıyorsun.`;
 
     const used = mo.income > 0 ? mo.hesap / mo.income : 0;
     const C = 2 * Math.PI * 56, fg = $('#ringFg');
@@ -611,28 +660,30 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     fg.style.transition = ''; requestAnimationFrame(() => fg.style.strokeDashoffset = C * (1 - Math.min(1, used)));
     countTo($('#ringPct'), Math.round(used * 100), v => '%' + Math.round(v));
     countTo($('#heroLeft'), mo.left);
-    $('#heroOf').textContent = `${tl0(mo.income)} gelirin ${tl0(mo.hesap)}'si harcandı`;
+    $('#heroOf').textContent = `${tl0(mo.income)} gelirden ${tl0(mo.hesap)} harcandı`;
 
     const daily = $('#daily');
     if (isNow()) {
-      const daysLeft = daysIn(cur.y, cur.m) - now.getDate() + 1;
+      const daysLeft = Math.round((pEnd(cur.y, cur.m) - today0) / 864e5) + 1;
       const free = mo.left - db.target;
       daily.hidden = false;
       if (mo.left < 0) { daily.className = 'daily bad'; daily.textContent = `⛔ Harçlığı ${tl0(-mo.left)} aştın`; }
       else if (free <= 0) { daily.className = 'daily bad'; daily.textContent = `⚠️ Birikim hedefinin ${tl0(-free)} altındasın`; }
       else { daily.className = 'daily'; daily.textContent = `🌱 Günde ${tl0(free / daysLeft)} harcayabilirsin`; }
-    } else if (mo.active && cur.y * 12 + cur.m < now.getFullYear() * 12 + now.getMonth()) {
+    } else if (mo.active && isPast()) {
       daily.hidden = false;
       daily.className = mo.left >= 0 ? 'daily' : 'daily bad';
-      daily.textContent = mo.left >= 0 ? `🌱 Bu ay ${tl0(mo.left)} biriktirdin` : `⛔ Bu ay ${tl0(-mo.left)} fazla harcadın`;
+      daily.textContent = mo.left >= 0 ? `🌱 Bu dönem ${tl0(mo.left)} biriktirdin` : `⛔ Bu dönem ${tl0(-mo.left)} fazla harcadın`;
     } else daily.hidden = true;
 
     countTo($('#hesapSpent'), mo.hesap);
-    $('#hesapOf').textContent = `${tl0(mo.income)} harçlığın ${mo.income ? '%' + Math.round(used * 100) : ''}`;
+    $('#hesapOf').textContent = `${tl0(mo.income)} harçlık · %${Math.round(used * 100)} kullanıldı`;
     grow($('#hesapBar'), used * 100);
     countTo($('#kartSpent'), mo.kart);
     const ku = db.cardLimit ? mo.kart / db.cardLimit : 0;
-    $('#kartOf').textContent = `${tl0(db.cardLimit)} sınırın %${Math.round(ku * 100)}'i · ${tl0(Math.max(0, db.cardLimit - mo.kart))} kaldı`;
+    $('#kartOf').textContent = `${tl0(db.cardLimit)} sınır · %${Math.round(ku * 100)} kullanıldı · ${tl0(Math.max(0, db.cardLimit - mo.kart))} kaldı`;
+
+    renderPeriod(mo, used);
     const kb = $('#kartBar'); kb.style.background = ku > 1 ? 'var(--critical)' : 'var(--kart)'; grow(kb, ku * 100);
 
     // kategoriler
@@ -644,28 +695,68 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     $('#catBars').innerHTML = rows.length ? rows.map(([k, v]) => {
       const c = CAT[k] || CAT.diger;
       return `<div class="cbar"><div class="e">${c.e}</div><div><div class="nm"><span>${c.n}</span><span class="num">%${Math.round(v / total * 100)}</span></div><div class="tr"><i data-w="${v / max * 100}"></i></div></div><div class="v num">${tl0(v)}</div></div>`;
-    }).join('') : `<div class="empty"><div class="e">🌿</div>Bu ay henüz harcama yok.<br>Ortadaki <b>+</b> ile ekleyebilirsin.</div>`;
+    }).join('') : `<div class="empty"><div class="e">🌿</div>Bu dönem henüz harcama yok.<br>Ortadaki <b>+</b> ile ekleyebilirsin.</div>`;
     $$('#catBars i').forEach(i => grow(i, +i.dataset.w));
 
     // abonelikler
-    const subs = subsIn(mo.key).sort((a, b) => (a.day || 1) - (b.day || 1));
+    const subs = mo.all.filter(t => t.subId).sort((a, b) => a.date.localeCompare(b.date));
     const subTot = subs.reduce((a, x) => a + x.amount, 0);
     const subH = subs.filter(x => x.source === 'hesap').reduce((a, x) => a + x.amount, 0);
-    const lastDay = daysIn(cur.y, cur.m);
     $('#ozetSubs').innerHTML = subs.length ? subs.map((x, j) => {
-      const day = Math.min(x.day || 1, lastDay);
-      const paid = !isNow() || day <= now.getDate();
-      return `<div class="item" data-id="sub:${x.id}" style="--j:${j}"><div class="ic">🔁</div>
-        <div class="mid"><div class="t">${esc(x.name)}</div>
-        <div class="s"><span class="dot" style="background:var(--${x.source})"></span>${x.source === 'kart' ? 'Kart' : 'Hesap'} · her ayın ${day}. günü${isNow() ? (paid ? ' · ödendi' : ' · yakında') : ''}</div></div>
+      const d = new Date(x.date + 'T12:00:00'), days = Math.round((d - today0) / 864e5 - 0.5);
+      const when = !isNow() ? dShort(d) : days < 0 ? `${dShort(d)} · ödendi` : days === 0 ? 'bugün çekilecek' : `${dShort(d)} · ${days} gün sonra`;
+      return `<div class="item" data-id="sub:${x.subId}" style="--j:${j}"><div class="ic">🔁</div>
+        <div class="mid"><div class="t">${esc(x.note)}</div>
+        <div class="s"><span class="dot" style="background:var(--${x.source})"></span>${x.source === 'kart' ? 'Kart' : 'Hesap'} · ${when}</div></div>
         <div class="amt num">${tl(x.amount)}</div></div>`;
     }).join('') + `<div class="field" style="padding-bottom:0"><div class="k">Aylık toplam<small>Hesaptan ${tl(subH)} · Karttan ${tl(subTot - subH)} · Yılda ${tl0(subTot * 12)}</small></div><b class="num" style="font-size:18px">${tl(subTot)}</b></div>`
-      : `<div class="empty"><div class="e">🔁</div>Abonelik eklemedin.<br>Spotify, Netflix, iCloud gibi her ay ödediklerini ekle.</div>`;
+      : `<div class="empty"><div class="e">🔁</div>Bu dönemde abonelik yok.<br>Spotify, Netflix, iCloud gibi her ay ödediklerini ekle.</div>`;
     bindItems($('#ozetSubs'));
 
     const rec = sortTx([...mo.all]).slice(0, 5);
     $('#recent').innerHTML = rec.length ? rec.map(itemHTML).join('') : `<div class="empty">Kayıt yok.</div>`;
     bindItems($('#recent'));
+  }
+
+  // ---------- Harçlık dönemi kartı ----------
+  function renderPeriod(mo, used) {
+    const start = pStart(cur.y, cur.m), end = pEnd(cur.y, cur.m), total = pDays(cur.y, cur.m);
+    const nowP = isNow(), past = isPast();
+    const elapsed = nowP ? Math.round((today0 - start) / 864e5) + 1 : past ? total : 0;
+    const left = total - elapsed;
+    $('#pRange').textContent = `${start.getDate()} ${AY[start.getMonth()]} – ${end.getDate()} ${AY[end.getMonth()]}`;
+    $('#tlTimeTxt').textContent = nowP ? `${elapsed}. gün / ${total} gün` : past ? `${total} gün, bitti` : 'henüz başlamadı';
+    $('#tlSpendTxt').textContent = `${tl0(mo.hesap)} / ${tl0(mo.income)}`;
+    grow($('#tlTime'), elapsed / total * 100);
+    const sp = $('#tlSpend'); sp.style.background = used > 1 ? 'var(--critical)' : 'var(--hesap)'; grow(sp, used * 100);
+
+    const avg = elapsed ? mo.hesap / elapsed : 0;
+    const proj = mo.income - avg * total;
+    const startTxt = dShort(start);
+    const stats = [];
+    if (nowP) {
+      stats.push([`${startTxt} gününden beri harcadığın`, tl0(mo.hesap)]);
+      stats.push(['Günlük ortalaman', tl0(avg)]);
+      stats.push(['Yeni harçlığa kalan', left === 0 ? 'Yarın 🎉' : `${left + 1} gün`]);
+      stats.push(['Bu hızla dönem sonu', proj >= 0 ? `+${tl0(proj)} artar` : `${tl0(-proj)} eksik`]);
+    } else {
+      stats.push(['Dönemde harcadığın', tl0(mo.hesap)]);
+      stats.push(['Günlük ortalaman', tl0(mo.hesap / total)]);
+      stats.push(['Kartla harcadığın', tl0(mo.kart)]);
+      stats.push([mo.left >= 0 ? 'Artan para' : 'Aşılan tutar', tl0(Math.abs(mo.left))]);
+    }
+    $('#pStats').innerHTML = stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
+
+    const pace = $('#pace');
+    pace.hidden = !(nowP && mo.income > 0);
+    if (pace.hidden) return;
+    const tp = elapsed / total, gap = used - tp;
+    if (used >= 1) pace.innerHTML = `⛔ Harçlığın bitti. Yeni harçlığa ${left + 1} gün var. Bu sürede kartla dikkatli harca.`;
+    else if (gap > 0.08) {
+      const runOut = new Date(start.getTime() + (mo.income / avg) * 864e5);
+      pace.innerHTML = `⚠️ <b>Hızlı harcıyorsun.</b> Sürenin %${Math.round(tp * 100)} kadarı geçti ama harçlığın %${Math.round(used * 100)} kadarı gitti. Bu hızla harçlığın <b>${dShort(runOut)}</b> civarı biter.`;
+    } else if (gap < -0.08) pace.innerHTML = `👍 <b>İyi gidiyorsun.</b> Harçlığını süreden daha yavaş harcıyorsun. Böyle devam edersen dönem sonunda yaklaşık <b>${tl0(proj)}</b> artar.`;
+    else pace.innerHTML = `⚖️ <b>Dengeli gidiyorsun.</b> Harcaman, geçen süreyle aynı hızda.`;
   }
 
   // ---------- Harcamalar ----------
@@ -674,8 +765,8 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     seg($('#hFilter'), 'f', hFilter);
     const list = sortTx(mo.all.filter(t => !hFilter || (t.kind === 'gider' && t.source === hFilter)));
     const sum = list.filter(t => t.kind === 'gider').reduce((a, t) => a + t.amount, 0);
-    $('#hSub').textContent = `${AY[cur.m]} ayında ${list.length} kayıt · ${tl0(sum)} harcama`;
-    if (!list.length) { $('#txGroups').innerHTML = `<div class="card"><div class="empty"><div class="e">🧾</div>Bu ay için kayıt yok.</div></div>`; return; }
+    $('#hSub').textContent = `${pLabel(cur.y, cur.m)} · ${list.length} kayıt · ${tl0(sum)} harcama`;
+    if (!list.length) { $('#txGroups').innerHTML = `<div class="card"><div class="empty"><div class="e">🧾</div>Bu dönem için kayıt yok.</div></div>`; return; }
     const g = {};
     list.forEach(t => (g[t.date] ||= []).push(t));
     let j = 0;
@@ -696,12 +787,13 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     countTo($('#saveTotal'), s.total);
     const curLeft = s.cur.left;
     $('#saveSub').innerHTML = curLeft >= 0
-      ? `Bu ay şu ana kadar harçlığından <b>${tl0(curLeft)}</b> duruyor.<br>Ay sonunda birikimine eklenecek.`
-      : `Bu ay harçlığını <b>${tl0(-curLeft)}</b> aştın, bu fark birikiminden düşecek.`;
+      ? `Bu dönem şu ana kadar harçlığından <b>${tl0(curLeft)}</b> duruyor.<br>Yeni harçlık yatınca birikimine eklenecek.`
+      : `Bu dönem harçlığını <b>${tl0(-curLeft)}</b> aştın, bu fark birikiminden düşecek.`;
 
     // son 6 ay grafiği
     const months = [];
-    for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); months.push(month(d.getFullYear(), d.getMonth())); }
+    const [cy, cm] = curPeriod();
+    for (let i = 5; i >= 0; i--) { const d = new Date(cy, cm - i, 1); months.push(month(d.getFullYear(), d.getMonth())); }
     const vals = months.map(mo => mo.active ? mo.left : 0);
     const W = 600, T = 22, B = Math.min(...vals) < 0 ? 50 : 30, H = 180 + T + B, L = 8, R = 8;
     const maxV = Math.max(1, ...vals), minV = Math.min(0, ...vals);
@@ -719,18 +811,18 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
         svg += `<path class="colb ${v < 0 ? 'neg' : ''}" style="animation-delay:${i * 70}ms" d="${d}" fill="${col}" fill-opacity="${isCur ? .45 : 1}"/>`;
         svg += `<text class="lbl" x="${cx}" y="${v >= 0 ? top - 7 : y0 + h + 15}" text-anchor="middle">${short(v)}</text>`;
       }
-      svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" style="${isCur ? 'fill:var(--ink);font-weight:600' : ''}">${AY[mo.m].slice(0, 3)}${isCur ? '*' : ''}</text>`;
+      svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" style="${isCur ? 'fill:var(--ink);font-weight:600' : ''}">${dShort(pStart(mo.y, mo.m))}${isCur ? '*' : ''}</text>`;
       svg += `<rect class="hit" data-i="${i}" x="${L + gw * i}" y="0" width="${gw}" height="${H}" fill="transparent" rx="10"/>`;
     });
     $('#saveChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Son 6 ayda harçlıktan artan para">${svg}</svg>`;
-    $('#saveDetail').textContent = 'Ayrıntı için bir aya dokun. * devam eden ay';
+    $('#saveDetail').textContent = 'Ayrıntı için bir döneme dokun. * devam eden dönem';
     $$('#saveChart .hit').forEach(r => r.onpointerdown = r.onpointerenter = () => {
       const mo = months[+r.dataset.i];
       $$('#saveChart .hit').forEach(x => x.setAttribute('fill', x === r ? 'var(--track)' : 'transparent'));
       r.parentNode.insertBefore(r, r.parentNode.firstChild);
       $('#saveDetail').innerHTML = mo.active
-        ? `<b>${AY[mo.m]} ${mo.y}</b> · Gelir ${tl0(mo.income)} · Hesaptan harcama ${tl0(mo.hesap)} · <b style="color:${mo.left < 0 ? 'var(--bad-ink)' : 'var(--brand-ink)'}">${mo.left < 0 ? 'Eksi ' : 'Artan '}${tl0(Math.abs(mo.left))}</b>`
-        : `<b>${AY[mo.m]} ${mo.y}</b> · Filiz'i kullanmaya başlamadan önce`;
+        ? `<b>${pLabel(mo.y, mo.m)}</b> · Gelir ${tl0(mo.income)} · Hesaptan harcama ${tl0(mo.hesap)} · <b style="color:${mo.left < 0 ? 'var(--bad-ink)' : 'var(--brand-ink)'}">${mo.left < 0 ? 'Eksi ' : 'Artan '}${tl0(Math.abs(mo.left))}</b>`
+        : `<b>${pLabel(mo.y, mo.m)}</b> · Filiz'i kullanmaya başlamadan önce`;
     });
 
     // hedefler
@@ -768,7 +860,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
     if (top && top[1] > 0) {
       const cut = top[1] * 0.25;
-      ideas.push([CAT[top[0]].e, `${CAT[top[0]].n} harcamanı biraz azaltırsan`, `${AY[mo.m]} ayında ${CAT[top[0]].n.toLocaleLowerCase('tr')} için ${tl0(top[1])} harcadın. Dörtte bir azaltırsan ayda ${tl0(cut)}, yılda ${tl0(cut * 12)} fazladan birikir.`]);
+      ideas.push([CAT[top[0]].e, `${CAT[top[0]].n} harcamanı biraz azaltırsan`, `${pLabel(mo.y, mo.m)} döneminde ${CAT[top[0]].n.toLocaleLowerCase('tr')} için ${tl0(top[1])} harcadın. Dörtte bir azaltırsan ayda ${tl0(cut)}, yılda ${tl0(cut * 12)} fazladan birikir.`]);
     }
     if (pace > 0) ideas.push(['📈', 'Bir yıl sonra', `Son aylardaki hızınla (ayda ~${tl0(pace)}) bir yıl sonra birikimin yaklaşık ${tl0(s.total + pace * 12)} olur.`]);
     ideas.push(['🏦', 'Paranı bekletme, değerlendir', 'Biriken parayı faiz getiren bir hesapta (günlük faizli ya da vadeli hesap) tutarsan enflasyon karşısında değeri daha az erir. Bankanın uygulamasından kolayca açılabilir.']);
@@ -779,7 +871,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   // ---------- Plan ----------
   function renderPlan() {
     const set = (id, v) => $(id).value = String(v).replace('.', ',');
-    set('#pAllow', db.allowance); set('#pCard', db.cardLimit); set('#pTarget', db.target); set('#pStart', db.startSavings);
+    set('#pDay', db.payDay); set('#pAllow', db.allowance); set('#pCard', db.cardLimit); set('#pTarget', db.target); set('#pStart', db.startSavings);
     const act = db.subs.filter(s => !s.end || s.end >= ymKey(now.getFullYear(), now.getMonth()));
     const tot = act.reduce((a, s) => a + s.amount, 0);
     $('#subs').innerHTML = act.length ? act.map((s, j) => `<div class="item" data-id="sub:${s.id}" style="--j:${j}"><div class="ic">🔁</div>
@@ -789,6 +881,11 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     bindItems($('#subs'));
     $('#lastBackup').textContent = db.lastBackup ? `Son yedek: ${new Date(db.lastBackup).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Henüz yedek alınmadı.';
   }
+  $('#pDay').onchange = () => {
+    const v = parseInt($('#pDay').value);
+    if (!(v >= 1 && v <= 31)) { toast('1 ile 31 arasında bir gün yaz'); renderPlan(); return; }
+    db.payDay = v; cur = (([y, m]) => ({ y, m }))(curPeriod()); save(); toast('Harçlık günü kaydedildi');
+  };
   [['#pAllow', 'allowance'], ['#pCard', 'cardLimit'], ['#pTarget', 'target'], ['#pStart', 'startSavings']].forEach(([id, k]) => {
     $(id).onchange = () => { const v = parseAmt($(id).value); if (isNaN(v) || v < 0) { toast('Geçerli bir tutar yaz'); renderPlan(); return; } db[k] = v; save(); toast('Kaydedildi'); };
   });
@@ -821,7 +918,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     txKind = t?.kind || 'gider'; txSource = t?.source || txSource; txCat = t?.cat || 'yemek';
     $('#txTitle').textContent = t ? 'Kaydı düzenle' : 'Yeni kayıt';
     $('#txAmt').value = t ? String(t.amount).replace('.', ',') : '';
-    $('#txDate').value = t?.date || (isNow() ? todayStr() : `${ymKey(cur.y, cur.m)}-01`);
+    $('#txDate').value = t?.date || (isNow() ? todayStr() : dstr(pStart(cur.y, cur.m)));
     $('#txNote').value = t?.note || '';
     $('#txDel').hidden = !t;
     show('#sTx'); requestAnimationFrame(() => paintTx());
@@ -893,6 +990,8 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const vals = ['#suAllow', '#suCard', '#suTarget', '#suStart'].map(id => parseAmt($(id).value || '0'));
     if (vals.some(v => isNaN(v) || v < 0)) { toast('Tutarları kontrol et'); return; }
     [db.allowance, db.cardLimit, db.target, db.startSavings] = vals;
+    const pd = parseInt($('#suDay').value); db.payDay = pd >= 1 && pd <= 31 ? pd : 15;
+    db.startMonth = ymKey(...curPeriod()); cur = (([y, m]) => ({ y, m }))(curPeriod());
     db.setup = true; save(); hide(); render(); toast('Hazırsın 🌱');
   };
 
@@ -921,7 +1020,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   $('#wipeBtn').onclick = () => {
     if (!confirm('Tüm veriler silinsin mi? Geri alınamaz.')) return;
     if (!confirm('Emin misin? Yedeğin yoksa her şey kaybolur.')) return;
-    db = blank(); save(); setView('ozet'); show('#sSetup');
+    db = blank(); db.startMonth = ymKey(...curPeriod()); save(); setView('ozet'); show('#sSetup');
   };
 
   // ---------- Gezinme ----------
