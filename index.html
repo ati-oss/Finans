@@ -564,6 +564,8 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 
   // ---------- Hesaplamalar ----------
   const subsIn = key => db.subs.filter(s => s.start <= key && (!s.end || s.end >= key));
+  // Abonelik fiyatı: ileride zamlanacaksa (s.next) o aydan itibaren yeni fiyat
+  const subAmt = (s, key) => s.next && key >= s.next.from ? s.next.amount : s.amount;
   function month(y, m) {
     const key = ymKey(y, m), ps = dstr(pStart(y, m)), pe = dstr(pEnd(y, m));
     const tx = db.tx.filter(t => t.date >= ps && t.date <= pe);
@@ -573,7 +575,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       if (dstr(c) < ps) { const [ny, nm] = nextYM(y, m); c = new Date(ny, nm, Math.min(s.day || 1, dIn(ny, nm))); }
       const ck = ymKey(c.getFullYear(), c.getMonth()), date = dstr(c);
       if (date <= pe && s.start <= ck && (!s.end || s.end >= ck))
-        subs.push({ id: 'sub:' + s.id, subId: s.id, kind: 'gider', amount: s.amount, source: s.source, cat: 'abonelik', note: s.name, date });
+        subs.push({ id: 'sub:' + s.id, subId: s.id, kind: 'gider', amount: subAmt(s, ck), source: s.source, cat: 'abonelik', note: s.name, date });
     });
     const all = [...tx, ...subs];
     const active = key >= db.startMonth;
@@ -860,10 +862,10 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const set = (id, v) => $(id).value = String(v).replace('.', ',');
     set('#pDay', db.payDay); set('#pAllow', db.allowance); set('#pCard', db.cardLimit); set('#pTarget', db.target); set('#pStart', db.startSavings);
     const act = db.subs.filter(s => !s.end || s.end >= ymKey(now.getFullYear(), now.getMonth()));
-    const tot = act.reduce((a, s) => a + s.amount, 0);
+    const ck = ymKey(now.getFullYear(), now.getMonth()), tot = act.reduce((a, s) => a + subAmt(s, ck), 0);
     $('#subs').innerHTML = act.length ? act.map((s, j) => `<div class="item" data-id="sub:${s.id}" style="--j:${j}"><div class="ic">🔁</div>
-      <div class="mid"><div class="t">${esc(s.name)}</div><div class="s"><span class="dot" style="background:var(--${s.source})"></span>${s.source === 'kart' ? 'Kart' : 'Hesap'} · her ayın ${s.day}. günü</div></div>
-      <div class="amt num">${tl(s.amount)}</div></div>`).join('') + `<div class="field"><span class="muted">Aylık toplam</span><b class="num">${tl(tot)}</b></div>`
+      <div class="mid"><div class="t">${esc(s.name)}</div><div class="s"><span class="dot" style="background:var(--${s.source})"></span>${s.source === 'kart' ? 'Kart' : 'Hesap'} · her ayın ${s.day}. günü${s.next && s.next.from > ymKey(now.getFullYear(), now.getMonth()) ? ` · ${AY[+s.next.from.slice(5) - 1]} ayından ${tl(s.next.amount)}` : ''}</div></div>
+      <div class="amt num">${tl(subAmt(s, ck))}</div></div>`).join('') + `<div class="field"><span class="muted">Aylık toplam</span><b class="num">${tl(tot)}</b></div>`
       : `<div class="empty">Abonelik yok. Spotify, Netflix, iCloud gibi her ay ödediklerini ekle; her ay kendiliğinden hesaba katılır.</div>`;
     bindItems($('#subs'));
     $('#lastBackup').textContent = db.lastBackup ? `Son yedek: ${new Date(db.lastBackup).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Henüz yedek alınmadı.';
@@ -940,7 +942,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const day = Math.min(31, Math.max(1, parseInt($('#subDay').value) || 1));
     if (!name) { toast('Adını yaz'); return; }
     if (isNaN(amount) || amount <= 0) { toast('Tutarı yaz'); return; }
-    if (subEdit) Object.assign(subEdit, { name, amount, day, source: subSource });
+    if (subEdit) { if (amount !== subEdit.amount) delete subEdit.next; Object.assign(subEdit, { name, amount, day, source: subSource }); }
     else db.subs.push({ id: uid(), name, amount, day, source: subSource, start: ymKey(now.getFullYear(), now.getMonth()) });
     save(); hide(); render(); toast('Kaydedildi');
   };
@@ -1032,6 +1034,23 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) (dx > 0 ? $('#prevM') : $('#nextM')).click();
   });
+
+  // Mailden bulunan abonelikleri bir kez ekle (aynı adda olan varsa atla)
+  const MAIL_SUBS = 'filiz-mail-subs-1';
+  if (!localStorage.getItem(MAIL_SUBS)) {
+    const found = [
+      { key: 's sport', name: 'S Sport Plus', amount: 399, day: 4, start: '2026-12' },
+      { key: 'hbo', name: 'HBO Max', amount: 229.9, day: 28, start: '2026-11', next: { from: '2027-01', amount: 259.9 } },
+      { key: 'spotify', name: 'Spotify Premium', amount: 159, day: 1, start: '2026-12' },
+      { key: 'youtube', name: 'YouTube Premium', amount: 119.99, day: 1, start: '2026-12' },
+      { key: 'prime', name: 'Amazon Prime', amount: 69.9, day: 17, start: '2026-11', next: { from: '2027-01', amount: 99.9 } }
+    ];
+    const has = k => db.subs.some(s => s.name.toLocaleLowerCase('tr').includes(k));
+    const add = found.filter(f => !has(f.key));
+    add.forEach(({ key, ...f }) => db.subs.push({ id: uid(), source: 'kart', ...f }));
+    localStorage.setItem(MAIL_SUBS, '1');
+    if (add.length) { save(); setTimeout(() => toast(`${add.length} abonelik eklendi`), 600); }
+  }
 
   render();
   if (!db.setup) setTimeout(() => show('#sSetup'), 350);
