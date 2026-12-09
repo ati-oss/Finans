@@ -604,8 +604,11 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       if (date <= pe && s.start <= ck && (!s.end || s.end >= ck))
         subs.push({ id: 'sub:' + s.id, subId: s.id, kind: 'gider', amount: subAmt(s, ck), source: s.source, cat: 'abonelik', note: s.name, date });
     });
-    const all = [...tx, ...subs];
     const active = key >= db.startMonth;
+    // Harçlık: dönemin ilk günü yatınca listede otomatik gelir kaydı olarak görünür
+    const allow = active && db.allowance > 0 && ps <= todayStr()
+      ? [{ id: 'allow:' + key, allow: true, kind: 'gelir', amount: db.allowance, note: 'Harçlık', date: ps, created: 0 }] : [];
+    const all = [...tx, ...subs, ...allow];
     const extra = tx.filter(t => t.kind === 'gelir').reduce((a, t) => a + t.amount, 0);
     const income = (active ? db.allowance : 0) + extra;
     const out = all.filter(t => t.kind === 'gider');
@@ -651,10 +654,10 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const c = CAT[t.cat] || CAT.diger;
     const d = new Date(t.date + 'T12:00:00');
     const when = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
-    const src = t.kind === 'gelir' ? 'Ek para' : (t.source === 'kart' ? 'Kart' : 'Hesap');
+    const src = t.allow ? 'Otomatik' : t.kind === 'gelir' ? 'Ek para' : (t.source === 'kart' ? 'Kart' : 'Hesap');
     const title = t.kind === 'gelir' ? (t.note || 'Ek para') : (t.cat === 'abonelik' ? t.note : (t.note || c.n));
     return `<div class="item" data-id="${esc(t.id)}" style="--j:${j}">
-      ${t.cat === 'abonelik' ? subIcon(t.note) : `<div class="ic">${t.kind === 'gelir' ? '💸' : c.e}</div>`}
+      ${t.cat === 'abonelik' ? subIcon(t.note) : `<div class="ic">${t.allow ? '💰' : t.kind === 'gelir' ? '💸' : c.e}</div>`}
       <div class="mid"><div class="t">${esc(title)}</div>
         <div class="s">${t.kind === 'gider' ? `<span class="dot" style="background:var(--${t.source})"></span>` : ''}${src} · ${when}${t.cat === 'abonelik' ? ' · her ay' : ''}</div></div>
       <div class="amt num ${t.kind === 'gelir' ? 'in' : ''}">${t.kind === 'gelir' ? '+' : '−'}${tl(t.amount)}</div></div>`;
@@ -662,7 +665,8 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   function bindItems(root) {
     root.querySelectorAll('.item[data-id]').forEach(n => n.onclick = () => {
       const id = n.dataset.id;
-      if (id.startsWith('sub:')) openSub(db.subs.find(s => s.id === id.slice(4)));
+      if (id.startsWith('allow:')) { setView('plan'); toast('Harçlık tutarını ve gününü buradan değiştirebilirsin'); }
+      else if (id.startsWith('sub:')) openSub(db.subs.find(s => s.id === id.slice(4)));
       else openTx(db.tx.find(t => t.id === id));
     });
   }
