@@ -1082,7 +1082,13 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 
   render();
   if (!db.setup) setTimeout(() => show('#sSetup'), 350);
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // Yeni sürüm yüklenince sayfayı bir kez yenile (ilk kurulumda değil)
+    const hadSW = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  }
 })();
 </script>
 </body>
