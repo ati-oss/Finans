@@ -115,7 +115,6 @@ p.lead { margin: 0 0 18px; color: var(--ink-2); }
 .tl { margin-top: 4px; }
 .tl .lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
 .tl .bar { margin-top: 5px; }
-.pace { margin-top: 16px; padding: 12px 14px; border-radius: 14px; background: var(--track); font-size: 14px; line-height: 1.4; }
 .bar > i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width 1s var(--ease); }
 @media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
 
@@ -290,7 +289,6 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
         <div class="bar"><i id="tlSpend" style="background:var(--hesap)"></i></div>
       </div>
       <div class="stats" id="pStats"></div>
-      <div class="pace" id="pace"></div>
     </div>
 
     <div class="pair">
@@ -746,17 +744,6 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       stats.push([mo.left >= 0 ? 'Artan para' : 'Aşılan tutar', tl0(Math.abs(mo.left))]);
     }
     $('#pStats').innerHTML = stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
-
-    const pace = $('#pace');
-    pace.hidden = !(nowP && mo.income > 0);
-    if (pace.hidden) return;
-    const tp = elapsed / total, gap = used - tp;
-    if (used >= 1) pace.innerHTML = `⛔ Harçlığın bitti. Yeni harçlığa ${left + 1} gün var. Bu sürede kartla dikkatli harca.`;
-    else if (gap > 0.08) {
-      const runOut = new Date(start.getTime() + (mo.income / avg) * 864e5);
-      pace.innerHTML = `⚠️ <b>Hızlı harcıyorsun.</b> Sürenin %${Math.round(tp * 100)} kadarı geçti ama harçlığın %${Math.round(used * 100)} kadarı gitti. Bu hızla harçlığın <b>${dShort(runOut)}</b> civarı biter.`;
-    } else if (gap < -0.08) pace.innerHTML = `👍 <b>İyi gidiyorsun.</b> Harçlığını süreden daha yavaş harcıyorsun. Böyle devam edersen dönem sonunda yaklaşık <b>${tl0(proj)}</b> artar.`;
-    else pace.innerHTML = `⚖️ <b>Dengeli gidiyorsun.</b> Harcaman, geçen süreyle aynı hızda.`;
   }
 
   // ---------- Harcamalar ----------
