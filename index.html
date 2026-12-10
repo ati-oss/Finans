@@ -23,13 +23,13 @@
   --ink-3: #5a5a5a;
   --line: rgba(255,255,255,0.07);
   --track: #232323;
-  --brand: #ffd100;
-  --brand-ink: #ffd100;
-  --brand-soft: rgba(255,209,0,0.12);
+  --brand: #f0c33c;
+  --brand-ink: #f0c33c;
+  --brand-soft: rgba(240,195,60,0.12);
   --on-brand: #000000;
-  --hesap: #ffd100;
+  --hesap: #f0c33c;
   --kart: #e9e9e9;
-  --good: #ffd100;
+  --good: #f0c33c;
   --warning: #ff9f0a;
   --critical: #ff453a;
   --bad-ink: #ff6961;
@@ -139,12 +139,12 @@ p.lead { margin: 0 0 18px; color: var(--ink-2); }
 .seg .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 9px; background: #333; transition: transform .4s var(--spring), width .35s var(--ease); }
 
 /* Birikim */
-.savehero { position: relative; overflow: hidden; text-align: center; padding: 32px 20px; background: #0d0d0d; color: #fff; border: 1px solid rgba(255,209,0,.18); }
-.savehero::before { content: ""; position: absolute; width: 260px; height: 260px; left: 50%; top: -150px; margin-left: -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255,209,0,.35), transparent 65%); animation: orb 7s ease-in-out infinite alternate; pointer-events: none; }
+.savehero { position: relative; overflow: hidden; text-align: center; padding: 32px 20px; background: #0d0d0d; color: #fff; border: 1px solid rgba(240,195,60,.18); }
+.savehero::before { content: ""; position: absolute; width: 260px; height: 260px; left: 50%; top: -150px; margin-left: -130px; border-radius: 50%; background: radial-gradient(circle, rgba(240,195,60,.22), transparent 65%); animation: orb 7s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes orb { to { transform: translate(60px, 30px) scale(1.25); } }
 .savehero > * { position: relative; }
 .savehero .cap { color: var(--ink-2); font-size: 14px; }
-.savehero .big { font-size: 48px; font-weight: 800; letter-spacing: -0.05em; margin: 4px 0; color: var(--brand); text-shadow: 0 0 32px rgba(255,209,0,.35); }
+.savehero .big { font-size: 48px; font-weight: 800; letter-spacing: -0.05em; margin: 4px 0; color: var(--brand); text-shadow: 0 0 24px rgba(240,195,60,.18); }
 .savehero .sub { color: #cfcfcf; font-size: 14px; }
 .chart { position: relative; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -196,9 +196,9 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .tabbar button.tab { position: relative; z-index: 1; border: 0; background: none; color: var(--ink-3); width: 62px; height: 50px; border-radius: 999px; display: grid; place-items: center; gap: 1px; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: color .25s, background .25s; padding: 4px 0; }
 .tabbar button.tab svg { width: 23px; height: 23px; transition: transform .3s var(--ease); }
 .tabbar button.tab.on { color: var(--brand); }
-.tabbar .glide { position: absolute; z-index: 0; top: 6px; left: 0; width: 62px; height: 50px; border-radius: 999px; background: rgba(255,209,0,.12); transition: transform .45s var(--spring); pointer-events: none; }
+.tabbar .glide { position: absolute; z-index: 0; top: 6px; left: 0; width: 62px; height: 50px; border-radius: 999px; background: rgba(240,195,60,.12); transition: transform .45s var(--spring); pointer-events: none; }
 .tabbar button.tab.on svg { transform: translateY(-1px) scale(1.06); }
-.tabbar .add { position: relative; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; margin: 0 4px; cursor: pointer; box-shadow: 0 6px 22px rgba(255,209,0,.35); transition: transform .35s var(--spring); }
+.tabbar .add { position: relative; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; margin: 0 4px; cursor: pointer; box-shadow: 0 6px 22px rgba(240,195,60,.35); transition: transform .35s var(--spring); }
 .tabbar .add::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--brand); animation: halo 2.8s ease-out infinite; pointer-events: none; }
 @keyframes halo { 0% { opacity: .7; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.55); } }
 .tabbar .add:active { transform: scale(.88) rotate(90deg); }
@@ -256,7 +256,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .sheet .acts { display: flex; gap: 10px; margin-top: 20px; align-items: center; }
 .sheet .acts .grow { flex: 1; }
 
-.toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -160%) scale(.9); background: var(--brand); color: var(--on-brand); padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 700; z-index: 60; opacity: 0; transition: transform .5s var(--spring), opacity .3s; box-shadow: 0 10px 30px rgba(255,209,0,.25); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -160%) scale(.9); background: var(--brand); color: var(--on-brand); padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 700; z-index: 60; opacity: 0; transition: transform .5s var(--spring), opacity .3s; box-shadow: 0 10px 30px rgba(240,195,60,.25); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
 .toast.on { transform: translate(-50%, 0) scale(1); opacity: 1; }
 
 /* Sarı kahraman kartı */
@@ -272,7 +272,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .herocard .ring .center span { color: rgba(0,0,0,.6); }
 .herocard .daily { background: #000; color: var(--brand); border-radius: 16px; font-size: 13.5px; }
 .herocard .daily.bad { background: #000; color: #ff7b72; }
-.herocard::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg); pointer-events: none; }
+.herocard::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.3), transparent); transform: skewX(-18deg); pointer-events: none; }
 .view.on .herocard::after { animation: shine 1.4s .35s var(--ease) both; }
 @keyframes shine { from { left: -60%; } to { left: 130%; } }
 
@@ -310,6 +310,28 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 /* Başarı sarı halkası (kayıt eklenince) */
 .burst { position: fixed; z-index: 70; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--brand); pointer-events: none; animation: burst .7s var(--ease) forwards; }
 @keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
+
+/* Sade kayıt formu */
+[hidden] { display: none !important; }
+.btn.block { display: block; text-align: center; }
+.txhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.txhead h3 { margin: 0; }
+.seg.mini { margin: 0; border-radius: 999px; }
+.seg.mini button { font-size: 13px; padding: 6px 14px; }
+.seg.mini .pill { border-radius: 999px; }
+.seg.mini.center { width: 180px; margin: 0 auto 18px; }
+.seg.mini button.on { color: var(--on-brand); }
+.seg.mini .pill { background: var(--brand); }
+.cats { display: flex; gap: 6px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 6px; scrollbar-width: none; touch-action: pan-x; }
+.cats::-webkit-scrollbar { display: none; }
+.cat { flex: none; width: 62px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 11.5px; font-weight: 600; display: grid; justify-items: center; gap: 5px; cursor: pointer; padding: 0; }
+.cat i { font-style: normal; width: 50px; height: 50px; border-radius: 50%; background: var(--track); display: grid; place-items: center; font-size: 22px; transition: transform .3s var(--spring), background .2s, box-shadow .2s; }
+.cat.on { color: var(--ink); }
+.cat.on i { background: var(--brand-soft); box-shadow: inset 0 0 0 2px var(--brand); transform: scale(1.06); }
+.cat:active i { transform: scale(.9); }
+.txmeta { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 14px; }
+.txmeta input[type=date] { width: 140px; }
+#sTx .amount { margin: 14px 0 10px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -479,26 +501,19 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 <!-- Harcama ekle -->
 <div class="sheet" id="sTx" role="dialog" aria-modal="true" aria-labelledby="txTitle">
   <div class="grab"></div>
-  <h3 id="txTitle">Harcama ekle</h3>
-  <div class="seg" id="txKind"><span class="pill"></span><button data-k="gider">Harcama</button><button data-k="gelir">Ek para geldi</button></div>
+  <div class="txhead">
+    <h3 id="txTitle">Yeni kayıt</h3>
+    <div class="seg mini" id="txKind"><span class="pill"></span><button data-k="gider">Harcama</button><button data-k="gelir">Gelir</button></div>
+  </div>
   <div class="amount"><input id="txAmt" class="num" inputmode="decimal" placeholder="₺0" autocomplete="off"></div>
-  <div id="txSourceWrap">
-    <label class="l">Nereden ödedin?</label>
-    <div class="seg" id="txSource"><span class="pill"></span><button data-s="hesap">Banka hesabı</button><button data-s="kart">Kredi kartı</button></div>
+  <div class="seg mini center" id="txSource"><span class="pill"></span><button data-s="hesap">Hesap</button><button data-s="kart">Kart</button></div>
+  <div class="cats" id="txCats"></div>
+  <div class="txmeta">
+    <input id="txNote" placeholder="Not ekle" autocomplete="off" aria-label="Not">
+    <input id="txDate" type="date" aria-label="Tarih">
   </div>
-  <div id="txCatWrap">
-    <label class="l">Kategori</label>
-    <div class="chips" id="txCats"></div>
-  </div>
-  <div class="row2">
-    <div><label class="l" for="txDate">Tarih</label><input id="txDate" type="date"></div>
-    <div><label class="l" for="txNote">Not</label><input id="txNote" placeholder="İsteğe bağlı" autocomplete="off"></div>
-  </div>
-  <div class="acts">
-    <button class="btn danger" id="txDel" hidden>Sil</button><span class="grow"></span>
-    <button class="btn" data-close>Vazgeç</button>
-    <button class="btn brand" id="txSave">Kaydet</button>
-  </div>
+  <button class="btn brand block" id="txSave" style="margin-top:16px">Kaydet</button>
+  <button class="btn danger block" id="txDel" hidden style="margin-top:4px">Bu kaydı sil</button>
 </div>
 
 <!-- Ekstre önizleme -->
@@ -1027,10 +1042,11 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   let txEdit = null, txKind = 'gider', txSource = 'hesap', txCat = 'yemek';
   function paintTx() {
     seg($('#txKind'), 'k', txKind); seg($('#txSource'), 's', txSource);
-    $('#txSourceWrap').hidden = $('#txCatWrap').hidden = txKind === 'gelir';
-    $('#txNote').placeholder = txKind === 'gelir' ? 'ör. Bayram harçlığı' : 'İsteğe bağlı';
-    $('#txCats').innerHTML = CATS.map(([k, e, n]) => `<button class="chip ${k === txCat ? 'on' : ''}" data-c="${k}">${e} ${n}</button>`).join('');
-    $$('#txCats .chip').forEach(c => c.onclick = () => { txCat = c.dataset.c; $$('#txCats .chip').forEach(x => x.classList.toggle('on', x === c)); });
+    $('#txSource').hidden = $('#txCats').hidden = txKind === 'gelir';
+    $('#txNote').placeholder = txKind === 'gelir' ? 'ör. Bayram harçlığı' : 'Not ekle';
+    $('#txCats').innerHTML = CATS.map(([k, e, n]) => `<button class="cat ${k === txCat ? 'on' : ''}" data-c="${k}"><i>${e}</i>${n}</button>`).join('');
+    $$('#txCats .cat').forEach(c => c.onclick = () => { txCat = c.dataset.c; $$('#txCats .cat').forEach(x => x.classList.toggle('on', x === c)); });
+    const on = $('#txCats .cat.on'); if (on) $('#txCats').scrollLeft = on.offsetLeft - 20 - 70;
   }
   function openTx(t) {
     txEdit = t || null;
@@ -1051,7 +1067,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const rec = { kind: txKind, amount, source: txKind === 'gelir' ? 'hesap' : txSource, cat: txKind === 'gelir' ? 'gelir' : txCat, date: $('#txDate').value || todayStr(), note: $('#txNote').value.trim() };
     if (txEdit) Object.assign(txEdit, rec); else db.tx.push({ id: uid(), created: Date.now(), ...rec });
     save(); hide();
-    const [yy, mm] = rec.date.split('-').map(Number); cur = { y: yy, m: mm - 1 };
+    const [yy, mm] = periodOf(rec.date); cur = { y: yy, m: mm };
     render(); toast(txEdit ? 'Güncellendi' : 'Eklendi ✓'); if (!txEdit) setTimeout(celebrate, 250);
   };
   $('#txDel').onclick = () => { if (!confirm('Bu kayıt silinsin mi?')) return; db.tx = db.tx.filter(x => x !== txEdit); save(); hide(); render(); toast('Silindi'); };
