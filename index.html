@@ -729,11 +729,11 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
   <div style="text-align:center;margin:6px 0 10px"><img src="icons/logo.svg" alt="" width="64" height="64"></div>
   <h3 style="text-align:center">Filiz'e hoş geldin</h3>
   <p class="muted" style="text-align:center;margin:0 0 6px">Birkaç bilgiyle başlayalım. Sonra Plan sekmesinden değiştirebilirsin.</p>
-  <label class="l" for="suAllow">Aylık harçlığın (₺)</label><input id="suAllow" class="num" inputmode="decimal" value="10000">
-  <label class="l" for="suDay">Harçlık ayın kaçında yatıyor?</label><input id="suDay" class="num" inputmode="numeric" value="15">
-  <label class="l" for="suCard">Kredi kartıyla aylık harcama sınırın (₺)</label><input id="suCard" class="num" inputmode="decimal" value="22500">
-  <label class="l" for="suTarget">Her ay ne kadar biriktirmek istersin? (₺)</label><input id="suTarget" class="num" inputmode="decimal" value="1500">
-  <label class="l" for="suStart">Şu an kenarda birikmiş paran (₺)</label><input id="suStart" class="num" inputmode="decimal" value="0">
+  <label class="l" for="suAllow">Aylık harçlığın (₺)</label><input id="suAllow" class="num" inputmode="decimal" placeholder="ör. 10000">
+  <label class="l" for="suDay">Harçlık ayın kaçında yatıyor?</label><input id="suDay" class="num" inputmode="numeric" placeholder="ör. 15">
+  <label class="l" for="suCard">Kredi kartıyla aylık harcama sınırın (₺)</label><input id="suCard" class="num" inputmode="decimal" placeholder="Kartın yoksa boş bırak">
+  <label class="l" for="suTarget">Her ay ne kadar biriktirmek istersin? (₺)</label><input id="suTarget" class="num" inputmode="decimal" placeholder="ör. 1500">
+  <label class="l" for="suStart">Şu an kenarda birikmiş paran (₺)</label><input id="suStart" class="num" inputmode="decimal" placeholder="Yoksa boş bırak">
   <div class="acts"><button class="btn brand block" id="suGo">Başlayalım</button></div>
 </div>
 
@@ -1047,7 +1047,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     const list = sortTx(mo.all.filter(t => !hFilter || (t.kind === 'gider' && t.source === hFilter)));
     const sum = list.filter(t => t.kind === 'gider').reduce((a, t) => a + t.amount, 0);
     $('#hSub').textContent = `${pLabel(cur.y, cur.m)} · ${list.length} kayıt · ${tl0(sum)} harcama`;
-    if (!list.length) { $('#txGroups').innerHTML = `<div class="card"><div class="empty"><div class="e">🧾</div>Bu dönem için kayıt yok.</div></div>`; return; }
+    if (!list.length) { $('#txGroups').innerHTML = `<div class="card"><div class="empty"><div class="e">🧾</div>Bu dönem için kayıt yok.<br>Ortadaki <b>+</b> ile ilk harcamanı ekle.</div></div>`; return; }
     const g = {};
     list.forEach(t => (g[t.date] ||= []).push(t));
     let j = 0;
@@ -1179,7 +1179,8 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     const [yy, mm] = periodOf(rec.date); cur = { y: yy, m: mm };
     render(); toast(txEdit ? 'Güncellendi' : 'Eklendi ✓'); if (!txEdit) setTimeout(celebrate, 250);
   };
-  $('#txDel').onclick = () => { if (!confirm('Bu kayıt silinsin mi?')) return; db.tx = db.tx.filter(x => x !== txEdit); save(); hide(); render(); toast('Silindi'); };
+  $('#txDel').onclick = () => { const what = txEdit.note || (txEdit.kind === 'gelir' ? 'Gelir' : (CAT[txEdit.cat]?.n || 'Harcama'));
+    if (!confirm(`${what} · ${tl(txEdit.amount)} kaydı silinsin mi?`)) return; db.tx = db.tx.filter(x => x !== txEdit); save(); hide(); render(); toast('Silindi'); };
   $('#addBtn').onclick = () => openTx();
 
   // Abonelik formu
@@ -1205,7 +1206,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     if (!confirm(`${subEdit.name} iptal edildi olarak işaretlensin mi? Bu ayki ödemesi kayıtlarda kalır, gelecek aylarda sayılmaz.`)) return;
     const k = ymKey(now.getFullYear(), now.getMonth());
     if (subEdit.start >= k) db.subs = db.subs.filter(s => s !== subEdit); else subEdit.end = k;
-    save(); hide(); render(); toast('Abonelik iptal edildi');
+    save(); hide(); render(); toast(`${subEdit.name} iptal edildi, gelecek aylarda sayılmayacak`);
   };
 
   // Hedef formu
@@ -1227,16 +1228,17 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     if (goalEdit) Object.assign(goalEdit, { name, price, emoji: goalEmoji }); else db.goals.push({ id: uid(), name, price, emoji: goalEmoji });
     save(); hide(); render(); toast('Hedef kaydedildi 🎯');
   };
-  $('#goalDel').onclick = () => { if (!confirm('Hedef silinsin mi?')) return; db.goals = db.goals.filter(g => g !== goalEdit); save(); hide(); render(); };
+  $('#goalDel').onclick = () => { if (!confirm(`'${goalEdit.name}' hedefi silinsin mi?`)) return; db.goals = db.goals.filter(g => g !== goalEdit); save(); hide(); render(); toast('Hedef silindi'); };
 
   // İlk kurulum
   $('#suGo').onclick = () => {
     const vals = ['#suAllow', '#suCard', '#suTarget', '#suStart'].map(id => parseAmt($(id).value || '0'));
-    if (vals.some(v => isNaN(v) || v < 0)) { toast('Tutarları kontrol et'); return; }
+    if (vals.some(v => isNaN(v) || v < 0)) { toast('Tutarlara yalnızca rakam yaz (ör. 10000)'); return; }
+    if (!(vals[0] > 0)) { toast('Aylık harçlığını yaz'); $('#suAllow').focus(); return; }
     [db.allowance, db.cardLimit, db.target, db.startSavings] = vals;
     const pd = parseInt($('#suDay').value); db.payDay = pd >= 1 && pd <= 31 ? pd : 15;
     db.startMonth = ymKey(...curPeriod()); cur = (([y, m]) => ({ y, m }))(curPeriod());
-    db.setup = true; save(); hide(); render(); toast('Hazırsın');
+    db.setup = true; save(); hide(); render(); toast('Hazırsın! İlk harcamanı + ile ekle');
   };
 
   // Yedek
@@ -1338,7 +1340,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     let rows, end;
     try { ({ rows, end } = await readStatement(f)); }
     catch (err) {
-      if (err && err.name === 'PasswordException') { alert('PDF şifresi girilmediği için açılamadı.'); return; }
+      if (err && err.name === 'PasswordException') { alert('Bu PDF şifreli. Dosyayı tekrar seçip şifresini gir.'); return; }
       alert('Bu dosya okunamadı. Bankanın uygulamasından PDF, Excel ya da CSV olarak indirip tekrar dene.'); return;
     }
     if (!rows.length) { alert('Dosyada tarih ve tutar içeren satır bulunamadı. Başka bir biçimde (Excel/CSV) indirip tekrar dene.'); return; }
@@ -1439,12 +1441,12 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     const diff = sync ? syncBalance(imp.end) : 0;
     if (sync) { const [y, m] = curPeriod(); cur = { y, m }; }
     save(); hide(); render();
-    toast(sync ? `${sel.length ? sel.length + ' harcama eklendi, ' : ''}kalan para ${tl(imp.end.amount)} bakiyeye göre güncellendi` : `${sel.length} harcama eklendi`);
+    toast(sync ? `${sel.length ? sel.length + ' harcama eklendi · ' : ''}Bakiye ${tl(imp.end.amount)}` : `${sel.length} harcama eklendi`);
   };
 
   $('#wipeBtn').onclick = () => {
     if (!confirm('Tüm veriler silinsin mi? Geri alınamaz.')) return;
-    if (!confirm('Emin misin? Yedeğin yoksa her şey kaybolur.')) return;
+    if (!confirm('Son kez soruyorum: harcamalar, abonelikler, hedefler ve ayarlar bu cihazdan silinecek. Yedeğin yoksa geri getirilemez.')) return;
     db = blank(); db.startMonth = ymKey(...curPeriod()); save(); setView('ozet'); show('#sSetup');
   };
 
@@ -1543,7 +1545,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     const v = parseAmt($('#balAmt').value);
     if (isNaN(v)) { toast('Tutarı yaz'); return; }
     const d = setBalance(v); hide(); render();
-    toast(d ? `${tl(Math.abs(d))} ${d > 0 ? 'harcama' : 'gelir'} olarak düzeltildi` : 'Zaten doğruydu');
+    toast(d ? `${tl(Math.abs(d))} fark ${d > 0 ? 'harcama' : 'gelir'} olarak eklendi` : 'Bakiye zaten doğru');
   };
   // ---------- Kestirmeden hızlı ekleme (pano üzerinden) ----------
   // Kestirme panoya şu satırları ekler; Filiz'deki düğmeye basınca hepsi kaydedilir:
@@ -1600,7 +1602,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
   }
   $('#qaBtn').onclick = async () => {
     let text = '';
-    try { text = await navigator.clipboard.readText(); } catch { toast('Panoya erişilemedi'); return; }
+    try { text = await navigator.clipboard.readText(); } catch { toast("Pano okunamadı. Safari sorarsa 'Yapıştır'a dokun"); return; }
     if (!/FILIZ(SMS)?;/.test(text)) { toast('Kestirmeden bekleyen kayıt yok'); return; }
     const n = qaAdd(text);
     if (!n) { toast('Yeni kayıt yok, hepsi eklenmiş'); return; }
@@ -1702,7 +1704,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
   // Face ID ekranında herhangi bir yere dokunmak da Face ID'yi başlatır
   $('#lock').addEventListener('click', e => { if ($('#lock').classList.contains('face') && !e.target.closest('button')) tryFid(false); });
   $('#lockUsePin').onclick = e => { e.stopPropagation(); $('#lock').classList.remove('face'); $('#lockMsg').textContent = "PIN'ini gir"; };
-  $('#lockForgot').onclick = () => alert("PIN'ini unuttuysan ve Face ID de açmıyorsa, kilit kaldırılamaz. Uygulamayı silip yeniden ekleyerek baştan başlayabilir, sonra Plan → Yedeği yükle ile son yedeğini geri alabilirsin.");
+  $('#lockForgot').onclick = () => alert("PIN'ini unuttuysan ve Face ID de açmıyorsa, kilit kaldırılamaz. Uygulamayı silip yeniden ekleyerek baştan başlayabilir, sonra Plan → Ayarlar (⚙️) → Yedeği yükle ile son yedeğini geri alabilirsin.");
 
   // Plan sekmesindeki kart
   async function paintLockCard() {
@@ -1715,13 +1717,13 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
   }
   async function addFid() {
     try { const cred = await fidCreate(); localStorage.setItem(LK, JSON.stringify({ ...lockCfg(), cred })); toast('Face ID eklendi'); }
-    catch { toast('Face ID eklenemedi, PIN ile devam'); }
+    catch { toast('Face ID eklenemedi. Kilit PIN ile çalışıyor'); }
     paintLockCard();
   }
   $('#lockToggle').onclick = () => {
     if (lockCfg()) lockShow('check', ok => { if (ok) { localStorage.removeItem(LK); toast('Kilit kapatıldı'); } paintLockCard(); });
     // Face ID kaydı dokunuşla başlamalı (iPhone öyle istiyor), bu yüzden ayrı düğmeyle eklenir
-    else lockShow('set', async ok => { if (!ok) return; toast(await canFid() ? "Kilit açıldı. Şimdi 'Face ID ekle'ye bas" : 'PIN kilidi açıldı'); paintLockCard(); });
+    else lockShow('set', async ok => { if (!ok) return; toast(await canFid() ? "Kilit etkin. Face ID için 'Face ID ekle'ye dokun" : 'PIN kilidi etkin'); paintLockCard(); });
   };
   $('#lockFidBtn').onclick = () => {
     const cfg = lockCfg();
