@@ -364,7 +364,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
           <div class="center"><b class="num" id="ringPct">0%</b><span>harcandı</span></div>
         </div>
         <div>
-          <div class="cap">Hesabında bu dönem kalan</div>
+          <div class="cap" id="heroCap">Hesabında bu dönem kalan</div>
           <div class="big num" id="heroLeft">₺0</div>
           <div class="muted num" id="heroOf"></div>
           <div class="daily" id="daily"></div>
@@ -796,9 +796,11 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     fg.style.stroke = used > 1 ? '#d70015' : used > 0.85 ? '#b84300' : '#000';
     fg.style.transition = 'none'; fg.style.strokeDashoffset = C; void fg.getBoundingClientRect();
     fg.style.transition = ''; requestAnimationFrame(() => fg.style.strokeDashoffset = C * (1 - Math.min(1, used)));
-    countTo($('#ringPct'), Math.round(used * 100), v => '%' + Math.round(v));
-    countTo($('#heroLeft'), mo.left);
-    $('#heroOf').textContent = `${tl0(mo.income)} gelirden ${tl0(mo.hesap)} harcandı`;
+    countTo($('#ringPct'), Math.round(used * 100), v => mo.active ? '%' + Math.round(v) : '—');
+    // Filiz'e başlamadan önceki dönemlerde harçlık sayılmaz: kalan yerine harcananı göster
+    $('#heroCap').textContent = mo.active ? 'Hesabında bu dönem kalan' : 'Bu dönem hesaptan harcadığın';
+    countTo($('#heroLeft'), mo.active ? mo.left : mo.hesap);
+    $('#heroOf').textContent = mo.active ? `${tl0(mo.income)} gelirden ${tl0(mo.hesap)} harcandı` : 'Filiz\'i kullanmaya başlamadan önceki dönem';
 
     const daily = $('#daily');
     if (isNow()) {
@@ -815,7 +817,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     } else daily.hidden = true;
 
     countTo($('#hesapSpent'), mo.hesap);
-    $('#hesapOf').textContent = `${tl0(mo.income)} harçlık · %${Math.round(used * 100)} kullanıldı`;
+    $('#hesapOf').textContent = mo.active ? `${tl0(mo.income)} harçlık · %${Math.round(used * 100)} kullanıldı` : 'Bu dönemde harçlık sayılmıyor';
     grow($('#hesapBar'), used * 100);
     countTo($('#kartSpent'), mo.kart);
     const ku = db.cardLimit ? mo.kart / db.cardLimit : 0;
@@ -861,7 +863,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const left = total - elapsed;
     $('#pRange').textContent = `${start.getDate()} ${AY[start.getMonth()]} – ${end.getDate()} ${AY[end.getMonth()]}`;
     $('#tlTimeTxt').textContent = nowP ? `${elapsed}. gün / ${total} gün` : past ? `${total} gün, bitti` : 'henüz başlamadı';
-    $('#tlSpendTxt').textContent = `${tl0(mo.hesap)} / ${tl0(mo.income)}`;
+    $('#tlSpendTxt').textContent = mo.active ? `${tl0(mo.hesap)} / ${tl0(mo.income)}` : tl0(mo.hesap);
     grow($('#tlTime'), elapsed / total * 100);
     const sp = $('#tlSpend'); sp.style.background = used > 1 ? 'var(--critical)' : 'var(--hesap)'; grow(sp, used * 100);
 
@@ -878,7 +880,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       stats.push(['Dönemde harcadığın', tl0(mo.hesap)]);
       stats.push(['Günlük ortalaman', tl0(mo.hesap / total)]);
       stats.push(['Kartla harcadığın', tl0(mo.kart)]);
-      stats.push([mo.left >= 0 ? 'Artan para' : 'Aşılan tutar', tl0(Math.abs(mo.left))]);
+      stats.push(!mo.active ? ['Toplam harcama', tl0(mo.hesap + mo.kart)] : [mo.left >= 0 ? 'Artan para' : 'Aşılan tutar', tl0(Math.abs(mo.left))]);
     }
     $('#pStats').innerHTML = stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
   }
@@ -1125,10 +1127,13 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     return best;
   }
   const impKey = r => `${r.date}|${Math.abs(r.amount)}|${Ekstre.fold(r.desc)}`;
-  // Açıklama kayıtlı bir aboneliğe benziyorsa (Spotify, YouTube...) zaten her ay sayılıyor
-  const isSubDesc = d => {
-    const f = Ekstre.fold(d);
-    return db.subs.some(s => { const b = BRANDS.find(([k]) => Ekstre.fold(s.name).includes(k)); return b && f.includes(b[0]); });
+  // Açıklama, o tarihte kayıtlı olan bir aboneliğe benziyorsa (Spotify, YouTube...) zaten her ay sayılıyor
+  const isSubDesc = (d, date) => {
+    const f = Ekstre.fold(d), key = ymKey(...periodOf(date));
+    return db.subs.some(s => {
+      if (s.start > key || (s.end && s.end < key)) return false;
+      const b = BRANDS.find(([k]) => Ekstre.fold(s.name).includes(k)); return b && f.includes(b[0]);
+    });
   };
   $('#stmtBtn').onclick = () => $('#stmtFile').click();
   $('#stmtFile').onchange = async e => {
@@ -1143,7 +1148,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const flip = pos > rows.length - pos; // harcamalar artı görünüyorsa (kart ekstreleri)
     imp = { source: flip ? 'kart' : 'hesap', flip, rows: rows.sort((a, b) => b.date.localeCompare(a.date)).map(r => {
       const key = impKey(r);
-      return { ...r, key, dup: have.has(key), sub: isSubDesc(r.desc), cat: Ekstre.guessCat(r.desc), on: null };
+      return { ...r, key, dup: have.has(key), sub: isSubDesc(r.desc, r.date), cat: Ekstre.guessCat(r.desc), on: null };
     }) };
     show('#sImp'); paintImp(); requestAnimationFrame(() => seg($('#impSource'), 's', imp.source));
   };

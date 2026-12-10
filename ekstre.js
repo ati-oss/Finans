@@ -118,13 +118,13 @@
     ['market', 'migros|a101|a 101|\\bbim\\b|sok market|\\bsok\\b|carrefour|file market|macro|metro gross|happy center|onur market|kim market|bakkal|market|gurmar|tarim kredi'],
     ['yemek', 'yemeksepeti|getir yemek|trendyol yemek|burger|kfc|mcdonald|dominos|pizza|doner|kebap|lokanta|restoran|restaurant|cig kofte|simit|pide|tavuk|sushi|popeyes|little caesars|usta'],
     ['kafe', 'starbucks|kahve|coffee|cafe|kafe|espresso|gloria|caribou|tchibo|pastane|firin|bakery'],
-    ['ulasim', 'uber|bitaksi|marti|binbin|hop\\b|shell|opet|\\bbp\\b|petrol|akaryakit|total|aytemiz|metro\\b|kentkart|istanbulkart|otobus|thy|pegasus|ajet|obilet|havaist|otopark|park\\b|taksi|dolmus'],
+    ['ulasim', 'uber|yandex|pamukkale tur|pamukkale$|kamil koc|metro turizm|bitaksi|marti|binbin|\\bhop\\b|shell|opet|\\bbp\\b|petrol|akaryakit|total|aytemiz|metro\\b|kentkart|istanbulkart|otobus|thy|pegasus|ajet|obilet|havaist|otopark|park\\b|taksi|dolmus'],
     ['giyim', 'zara|lc waikiki|lcw|h&m|\\bhm\\b|defacto|koton|mavi|superstep|nike|adidas|puma|bershka|pull&bear|pull and bear|stradivarius|mango|boyner|flo\\b|converse|intersport|decathlon|colins|ltb|champion|massimo'],
-    ['bakim', 'rossmann|gratis|watsons|eve\\b|eczane|berber|kuafor|sephora|mac cosmetics|flormar|golden rose|barber'],
+    ['bakim', 'hiq nutrition|supplementler|protein|rossmann|gratis|watsons|eve\\b|eczane|berber|kuafor|sephora|mac cosmetics|flormar|golden rose|barber'],
     ['teknoloji', 'apple|mediamarkt|media markt|teknosa|vatan|itopya|incehesap|samsung|xiaomi|vodafone|turkcell|turk telekom|steam|playstation|google play|app store'],
-    ['eglence', 'sinema|cinema|cinemaximum|paribu cineverse|biletix|passo|mobilet|bowling|konser|tiyatro|oyun|netflix|spotify|disney|exxen|blutv|bar\\b|pub'],
+    ['eglence', 'youtube|s sport|sinema|cinema|cinemaximum|paribu cineverse|biletix|passo|mobilet|bowling|konser|tiyatro|oyun|netflix|spotify|disney|exxen|blutv|bar\\b|pub'],
     ['okul', 'kirtasiye|kitap|d&r|dr\\b|idefix|universite|okul|harc|fotokopi|nobel|kitapyurdu'],
-    ['hediye', 'cicek|ciceksepeti|hediye|gift']
+    ['hediye', 'toyzz|cicek|ciceksepeti|hediye|gift']
   ].map(([k, w]) => [k, new RegExp(w)]);
   function guessCat(desc) {
     const d = fold(desc);
