@@ -1371,7 +1371,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   //   FILIZ;120;Kafe;Kart;2026-12-10 14:03;not      (Siri / arkaya dokun)
   //   FILIZSMS;2026-12-10 14:03;<Halkbank SMS metni> (SMS otomasyonu)
   const hash = t => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; return h.toString(36); };
-  const qaDate = v => (v && Ekstre.parseDate(String(v).trim().split(/\s+/)[0])) || todayStr();
+  const qaDate = v => (v && (Ekstre.parseDate(String(v).trim()) || Ekstre.parseDate(String(v).trim().split(/\s+/)[0]))) || todayStr();
   function qaCat(v) {
     const f = Ekstre.fold(v || '');
     const c = CATS.find(([k, , n]) => f && (Ekstre.fold(n) === f || k === f));
@@ -1402,7 +1402,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
         if (sms.kind === 'gelir' && Math.abs(sms.amount - db.allowance) < 1) return { key, skip: 'harçlık zaten sayılıyor' };
         return { key, kind: sms.kind, amount: sms.amount, source: 'hesap', cat: sms.kind === 'gelir' ? 'gelir' : 'diger', date: qaDate(d), note: sms.note };
       }
-      const [, a, cat, src, d, ...note] = raw.split(';'), amount = parseAmt(a);
+      const [, a, cat, src, d, ...note] = raw.split(';').map(x => x.trim()), amount = parseAmt(a);
       if (!(amount > 0)) return { key, skip: 'tutar yok' };
       return { key, kind: 'gider', amount, source: /kart/i.test(src || '') ? 'kart' : 'hesap', cat: qaCat(cat), date: qaDate(d), note: note.join(';').trim() };
     });
