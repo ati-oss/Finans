@@ -434,16 +434,6 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       <div class="chart" id="saveChart"></div>
       <div class="detail" id="saveDetail">Ayrıntı için bir döneme dokun.</div>
     </div>
-
-    <div class="card">
-      <div class="h3row"><h3>Hedeflerin</h3><button class="link" id="addGoal">+ Hedef ekle</button></div>
-      <div class="rows" id="goals"></div>
-    </div>
-
-    <div class="card">
-      <div class="h3row"><h3>Bu parayla neler yapabilirsin?</h3></div>
-      <div class="rows" id="ideas"></div>
-    </div>
   </section>
 
   <!-- PLAN -->
@@ -959,48 +949,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
         : `<b>${pLabel(mo.y, mo.m)}</b> · Filiz'i kullanmaya başlamadan önce`;
     });
 
-    // hedefler
-    const pace = Math.max(0, s.avg);
-    $('#goals').innerHTML = db.goals.length ? db.goals.map((g, j) => {
-      const p = Math.max(0, Math.min(1, s.total / g.price)), rest = Math.max(0, g.price - s.total);
-      const eta = rest <= 0 ? '✨ Şimdi alabilirsin' : pace > 0 ? `Bu hızla ~${Math.ceil(rest / pace)} ay` : 'Birikim gerekli';
-      return `<div class="goal item" data-g="${g.id}" style="display:block;--j:${j}">
-        <div class="hd"><span style="font-size:22px">${g.emoji}</span><span class="nm">${esc(g.name)}</span><span class="num">${tl0(g.price)}</span></div>
-        <div class="bar"><i data-w="${p * 100}"></i></div>
-        <div class="ft"><span>%${Math.round(p * 100)} · ${rest > 0 ? tl0(rest) + ' kaldı' : 'tamam'}</span><span>${eta}</span></div>
-        ${rest <= 0 ? `<button class="btn brand sm" data-buy="${g.id}" style="margin-top:10px">Aldım, birikimden düş</button>` : ''}</div>`;
-    }).join('') : `<div class="empty"><div class="e">🎯</div>Henüz hedef yok. Biriktirmek istediğin bir şeyi ekle,<br>ne zaman alabileceğini hesaplayalım.</div>`;
-    $$('#goals [data-w]').forEach(i => grow(i, +i.dataset.w));
-    $$('#goals .goal').forEach(n => n.onclick = e => { if (!e.target.dataset.buy) openGoal(db.goals.find(g => g.id === n.dataset.g)); });
-    $$('#goals [data-buy]').forEach(b => b.onclick = () => {
-      const g = db.goals.find(x => x.id === b.dataset.buy);
-      if (!confirm(`"${g.name}" için ${tl0(g.price)} birikiminden düşülsün mü?`)) return;
-      db.withdrawals.push({ id: uid(), date: todayStr(), amount: g.price, note: g.name });
-      db.goals = db.goals.filter(x => x.id !== g.id); save(); render(); toast('Tebrikler! 🎉');
-    });
-
-    // fikirler (kendi verinden hesaplanır)
-    const ideas = [];
-    const emerg = db.allowance;
-    ideas.push(['🛟', 'Acil durum fonu', s.total >= emerg
-      ? `Birikimin bir aylık harçlığını (${tl0(emerg)}) geçti. Beklenmedik bir masrafta kimseye sormadan kendi paranı kullanabilirsin.`
-      : `Önce bir aylık harçlığın kadar (${tl0(emerg)}) kenarda dursun. Şu an %${Math.max(0, Math.round(s.total / emerg * 100))} tamam.`]);
-    const can = db.goals.filter(g => g.price <= s.total);
-    if (can.length) ideas.push(['✨', 'Hedeflerinden alabileceklerin', can.map(g => `${g.emoji} ${esc(g.name)}`).join(', ') + '. Hepsi şu anki birikiminle karşılanabilir.']);
-    // en çok harcanan keyfi kategori
-    const mo = s.cur.all.some(t => t.kind === 'gider') ? s.cur : (s.done[s.done.length - 1] || s.cur);
-    const keyfi = ['kafe', 'yemek', 'eglence', 'giyim', 'teknoloji'];
-    const by = {}; mo.out.filter(t => keyfi.includes(t.cat)).forEach(t => by[t.cat] = (by[t.cat] || 0) + t.amount);
-    const top = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
-    if (top && top[1] > 0) {
-      const cut = top[1] * 0.25;
-      ideas.push([CAT[top[0]].e, `${CAT[top[0]].n} harcamanı biraz azaltırsan`, `${pLabel(mo.y, mo.m)} döneminde ${CAT[top[0]].n.toLocaleLowerCase('tr')} için ${tl0(top[1])} harcadın. Dörtte bir azaltırsan ayda ${tl0(cut)}, yılda ${tl0(cut * 12)} fazladan birikir.`]);
-    }
-    if (pace > 0) ideas.push(['📈', 'Bir yıl sonra', `Son aylardaki hızınla (ayda ~${tl0(pace)}) bir yıl sonra birikimin yaklaşık ${tl0(s.total + pace * 12)} olur.`]);
-    ideas.push(['🏦', 'Paranı bekletme, değerlendir', 'Biriken parayı faiz getiren bir hesapta (günlük faizli ya da vadeli hesap) tutarsan enflasyon karşısında değeri daha az erir. Bankanın uygulamasından kolayca açılabilir.']);
-    $('#ideas').innerHTML = ideas.map(([e, t, p], j) => `<div class="idea item" style="cursor:default;--j:${j}"><div class="e">${e}</div><div><b>${t}</b><p>${p}</p></div></div>`).join('');
   }
-  $('#addGoal').onclick = () => openGoal();
 
   // ---------- Plan ----------
   function renderPlan() {
