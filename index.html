@@ -55,6 +55,9 @@ header.wrap { position: sticky; top: 0; z-index: 15; padding: calc(10px + env(sa
 .top { display: flex; align-items: center; justify-content: space-between; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; letter-spacing: -0.03em; }
 .brand img { width: 34px; height: 34px; }
+.top-r { display: flex; align-items: center; gap: 8px; }
+.qa { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--brand); display: grid; place-items: center; cursor: pointer; transition: transform .2s var(--spring); }
+.qa:active { transform: scale(.85); }
 .month { display: flex; align-items: center; gap: 2px; background: var(--card); border-radius: 999px; padding: 3px; box-shadow: var(--shadow); border: 1px solid var(--line); }
 .month button { width: 34px; height: 34px; border: 0; background: none; color: var(--ink-2); font-size: 18px; border-radius: 50%; cursor: pointer; transition: transform .2s var(--spring), color .2s; }
 .month button:active { transform: scale(.85); color: var(--brand); }
@@ -336,6 +339,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+@media (max-width: 360px) { .qa { width: 34px; height: 34px; } .month span { min-width: 92px; font-size: 13px; } .month button { width: 28px; } .brand { font-size: 18px; } }
 </style>
 </head>
 <body>
@@ -344,10 +348,13 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 <header class="wrap">
   <div class="top">
     <div class="brand"><img src="icons/logo.svg" alt="">Filiz</div>
+    <div class="top-r">
+    <button class="qa" id="qaBtn" aria-label="Kestirmeden gelenleri al"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h1.5A2.5 2.5 0 0 1 20 7.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-11A2.5 2.5 0 0 1 6.5 5H8"/><path d="M12 11v6M9 14l3 3 3-3"/></svg></button>
     <div class="month">
       <button id="prevM" aria-label="Önceki ay">‹</button>
       <span id="monthLbl"></span>
       <button id="nextM" aria-label="Sonraki ay">›</button>
+    </div>
     </div>
   </div>
 </header>
@@ -1187,11 +1194,16 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     }
     if (!rows.length) { alert('Dosyada tarih ve tutar içeren satır bulunamadı. Başka bir biçimde (Excel/CSV) indirip tekrar dene.'); return; }
     const have = new Set(db.tx.filter(t => t.imp).flatMap(t => [t.imp, `${t.date}|${t.amount}`]));
+    const day = d => Math.round(new Date(d + 'T12:00:00') / 864e5);
+    const manual = db.tx.filter(t => !t.imp && t.kind === 'gider' && t.note !== 'Bakiye düzeltmesi');
+    // Kestirme/elle girilmiş kayıt: aynı tutar ±1 gün; SMS'ten gelen havale: ücret farkı (≤15 TL) da olabilir
+    const typed = r => manual.some(t => Math.abs(day(t.date) - day(r.date)) <= 1 &&
+      (Math.abs(t.amount - Math.abs(r.amount)) < 0.005 || (t.qa && /^Para gönderme/.test(t.note || '') && Math.abs(Math.abs(r.amount) - t.amount) <= 15)));
     const pos = rows.filter(r => r.amount > 0).length;
     const flip = pos > rows.length - pos; // harcamalar artı görünüyorsa (kart ekstreleri)
     imp = { source: flip ? 'kart' : 'hesap', flip, end, rows: rows.sort((a, b) => b.date.localeCompare(a.date)).map(r => {
       const key = impKey(r);
-      return { ...r, key, dup: have.has(key) || have.has(`${r.date}|${Math.abs(r.amount)}`), sub: isSubDesc(r.desc, r.date), cat: Ekstre.guessCat(r.desc), on: null };
+      return { ...r, key, dup: have.has(key) || have.has(`${r.date}|${Math.abs(r.amount)}`) || typed(r), sub: isSubDesc(r.desc, r.date), cat: Ekstre.guessCat(r.desc), on: null };
     }) };
     show('#sImp'); paintImp(); requestAnimationFrame(() => seg($('#impSource'), 's', imp.source));
   };
@@ -1354,6 +1366,69 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const d = setBalance(v); hide(); render();
     toast(d ? `${tl(Math.abs(d))} ${d > 0 ? 'harcama' : 'gelir'} olarak düzeltildi` : 'Zaten doğruydu');
   };
+  // ---------- Kestirmeden hızlı ekleme (pano üzerinden) ----------
+  // Kestirme panoya şu satırları ekler; Filiz'deki düğmeye basınca hepsi kaydedilir:
+  //   FILIZ;120;Kafe;Kart;2026-12-10 14:03;not      (Siri / arkaya dokun)
+  //   FILIZSMS;2026-12-10 14:03;<Halkbank SMS metni> (SMS otomasyonu)
+  const hash = t => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; return h.toString(36); };
+  const qaDate = v => (v && Ekstre.parseDate(String(v).trim().split(/\s+/)[0])) || todayStr();
+  function qaCat(v) {
+    const f = Ekstre.fold(v || '');
+    const c = CATS.find(([k, , n]) => f && (Ekstre.fold(n) === f || k === f));
+    return c ? c[0] : (f ? Ekstre.guessCat(v) : 'diger');
+  }
+  // Halkbank SMS'i: para geldi mi gitti mi, ne kadar?
+  function parseSms(text) {
+    const f = Ekstre.fold(text).toLowerCase();
+    const m = text.match(/(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:TL|TRY|₺)/i) || text.match(/(?:TL|TRY|₺)\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/i);
+    const amount = m ? parseAmt(m[1]) : NaN;
+    if (!(amount > 0)) return null;
+    let kind = null;
+    if (/hesabinizdan|gonderdiginiz|giden|cikis|cekil|borclan/.test(f)) kind = 'gider';
+    else if (/hesabiniza\b|gelen|tarafindan|yatir|alacak/.test(f)) kind = 'gelir';
+    else if (/gonder/.test(f)) kind = 'gider';
+    if (!kind) return null;
+    const nm = text.match(/([A-ZÇĞİÖŞÜ]{2,}(?:\s+[A-ZÇĞİÖŞÜ]{2,}){1,3})/g);
+    const name = (nm || []).find(n => !/HALKBANK|HALK|BANK|IBAN|FAST|EFT|HAVALE|TL|TRY|TR\d/.test(n));
+    const who = name ? ' · ' + name.toLocaleLowerCase('tr').replace(/(^|\s)(\S)/g, (a, b, c) => b + c.toLocaleUpperCase('tr')) : '';
+    return { kind, amount, note: (kind === 'gider' ? 'Para gönderme' : 'Gelen para') + who };
+  }
+  function qaParse(text) {
+    return String(text || '').split(/(?=FILIZ(?:SMS)?;)/).filter(c => /^FILIZ(SMS)?;/.test(c)).map(c => {
+      const raw = c.trim(), key = 'qa:' + hash(raw);
+      if (raw.startsWith('FILIZSMS;')) {
+        const [, d, ...rest] = raw.split(';'), sms = parseSms(rest.join(';'));
+        if (!sms) return { key, skip: 'SMS anlaşılamadı' };
+        if (sms.kind === 'gelir' && Math.abs(sms.amount - db.allowance) < 1) return { key, skip: 'harçlık zaten sayılıyor' };
+        return { key, kind: sms.kind, amount: sms.amount, source: 'hesap', cat: sms.kind === 'gelir' ? 'gelir' : 'diger', date: qaDate(d), note: sms.note };
+      }
+      const [, a, cat, src, d, ...note] = raw.split(';'), amount = parseAmt(a);
+      if (!(amount > 0)) return { key, skip: 'tutar yok' };
+      return { key, kind: 'gider', amount, source: /kart/i.test(src || '') ? 'kart' : 'hesap', cat: qaCat(cat), date: qaDate(d), note: note.join(';').trim() };
+    });
+  }
+  function qaAdd(text) {
+    const seen = new Set(db.qaSeen || []), t0 = Date.now(); let n = 0;
+    for (const e of qaParse(text)) {
+      if (seen.has(e.key)) continue;
+      seen.add(e.key);
+      if (e.skip) continue;
+      const { key, ...r } = e;
+      db.tx.push({ id: uid(), ...r, qa: true, created: t0 + n++ });
+    }
+    db.qaSeen = [...seen].slice(-300);
+    save(); return n;
+  }
+  $('#qaBtn').onclick = async () => {
+    let text = '';
+    try { text = await navigator.clipboard.readText(); } catch { toast('Panoya erişilemedi'); return; }
+    if (!/FILIZ(SMS)?;/.test(text)) { toast('Kestirmeden bekleyen kayıt yok'); return; }
+    const n = qaAdd(text);
+    if (!n) { toast('Yeni kayıt yok, hepsi eklenmiş'); return; }
+    try { await navigator.clipboard.writeText(''); } catch { }
+    render(); celebrate(); toast(`${n} kayıt eklendi`);
+  };
+
   // 9 Aralık 2026'da söylenen bakiye: bu dönem içindeyse bir kez uygula
   if (!localStorage.getItem('filiz-bal-2026-12-09') && db.setup && ymKey(...curPeriod()) === '2026-11') {
     setBalance(5578); localStorage.setItem('filiz-bal-2026-12-09', '1');
