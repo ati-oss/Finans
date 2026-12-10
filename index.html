@@ -763,6 +763,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
   // ---------- Veri ----------
   const KEY = 'filiz-v1';
   let catsOpen = false, subsOpen = false; // Özet'teki kısaltılmış listeler açık mı
+  let quiet = false; // true iken yeniden çizimde halka ve çubuk animasyonları baştan oynamaz
   const CATS = [
     ['yemek', '🍔', 'Yemek'], ['kafe', '☕', 'Kafe'], ['market', '🛒', 'Market'], ['ulasim', '🚌', 'Ulaşım'],
     ['okul', '📚', 'Okul'], ['giyim', '👕', 'Giyim'], ['eglence', '🎉', 'Eğlence'], ['bakim', '🧴', 'Bakım'],
@@ -855,7 +856,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     const step = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = f(from + (value - from) * e); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
-  const grow = (el, pct) => { el.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => el.style.width = Math.max(0, Math.min(100, pct)) + '%')); };
+  const grow = (el, pct) => { if (!quiet) el.style.width = '0'; requestAnimationFrame(() => requestAnimationFrame(() => el.style.width = Math.max(0, Math.min(100, pct)) + '%')); };
 
   // Segment kontrolü (kayan arka plan)
   function seg(el, attr, value) {
@@ -968,8 +969,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     const C = 2 * Math.PI * 56, fg = $('#ringFg');
     fg.style.strokeDasharray = C;
     fg.style.stroke = used > 1 ? '#d70015' : used > 0.85 ? '#b84300' : 'var(--on-brand)';
-    fg.style.transition = 'none'; fg.style.strokeDashoffset = C; void fg.getBoundingClientRect();
-    fg.style.transition = ''; requestAnimationFrame(() => fg.style.strokeDashoffset = C * (1 - Math.min(1, used)));
+    if (!quiet) { fg.style.transition = 'none'; fg.style.strokeDashoffset = C; void fg.getBoundingClientRect(); fg.style.transition = ''; } requestAnimationFrame(() => fg.style.strokeDashoffset = C * (1 - Math.min(1, used)));
     countTo($('#ringPct'), Math.round(used * 100), v => mo.active ? '%' + Math.round(v) : '—');
     // Filiz'e başlamadan önceki dönemlerde harçlık sayılmaz: kalan yerine harcananı göster
     $('#heroCap').textContent = mo.active ? 'Hesabında bu dönem kalan' : 'Bu dönem hesaptan harcadığın';
@@ -1014,7 +1014,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     }).join('') + (hidden.length ? `<button class="more" id="catMore"><span>Diğer <b>${hidden.length} kategori</b> · ${tl0(hidden.reduce((a, [, v]) => a + v, 0))}</span><span class="chev">Tümünü göster</span></button>`
       : rows.length > TOP + 1 ? `<button class="more" id="catMore"><span class="chev">Daha az göster</span></button>` : '') : `<div class="empty"><div class="e">🌿</div>Bu dönem henüz harcama yok.<br>Ortadaki <b>+</b> ile ekleyebilirsin.</div>`;
     $$('#catBars i').forEach(i => grow(i, +i.dataset.w));
-    if ($('#catMore')) $('#catMore').onclick = () => { catsOpen = !catsOpen; renderOzet(); };
+    if ($('#catMore')) $('#catMore').onclick = () => { catsOpen = !catsOpen; quiet = true; renderOzet(); quiet = false; };
 
     // abonelikler
     const subs = mo.all.filter(t => t.subId).sort((a, b) => a.date.localeCompare(b.date));
@@ -1036,7 +1036,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
       + `<div class="field" style="padding-bottom:0"><div class="k">Aylık toplam<small>Hesaptan ${tl(subH)} · Karttan ${tl(subTot - subH)} · Yılda ${tl0(subTot * 12)}</small></div><b class="num" style="font-size:18px">${tl(subTot)}</b></div>`
       : `<div class="empty"><div class="e">🔁</div>Bu dönemde abonelik yok.<br>Spotify, Netflix, iCloud gibi her ay ödediklerini ekle.</div>`;
     bindItems($('#ozetSubs'));
-    if ($('#subMore')) $('#subMore').onclick = () => { subsOpen = !subsOpen; renderOzet(); };
+    if ($('#subMore')) $('#subMore').onclick = () => { subsOpen = !subsOpen; quiet = true; renderOzet(); quiet = false; };
 
   }
 
