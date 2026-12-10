@@ -4,55 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Filiz</title>
-<meta name="theme-color" content="#f6f7f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0d0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Filiz">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <style>
 :root {
-  color-scheme: light;
-  --page: #f6f7f6;
-  --card: #ffffff;
-  --ink: #141816;
-  --ink-2: #6b716e;
-  --ink-3: #a3a9a6;
-  --line: rgba(20,24,22,0.07);
-  --track: #eceeed;
-  --brand: #12a06a;
-  --brand-ink: #0b7a50;
-  --brand-soft: #e3f6ec;
-  --hesap: #257de0;
-  --kart: #f47230;
-  --good: #0aac23;
-  --warning: #fbb315;
-  --critical: #dc3c3d;
-  --bad-ink: #c42b2c;
-  --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
+  color-scheme: dark;
+  --page: #000000;
+  --card: #111111;
+  --card-2: #191919;
+  --ink: #ffffff;
+  --ink-2: #9b9b9b;
+  --ink-3: #5a5a5a;
+  --line: rgba(255,255,255,0.07);
+  --track: #232323;
+  --brand: #ffd100;
+  --brand-ink: #ffd100;
+  --brand-soft: rgba(255,209,0,0.12);
+  --on-brand: #000000;
+  --hesap: #ffd100;
+  --kart: #e9e9e9;
+  --good: #ffd100;
+  --warning: #ff9f0a;
+  --critical: #ff453a;
+  --bad-ink: #ff6961;
+  --shadow: none;
   --ease: cubic-bezier(.2,.8,.2,1);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #0b0d0c;
-    --card: #161a18;
-    --ink: #eef1ef;
-    --ink-2: #9aa29e;
-    --ink-3: #5f6763;
-    --line: rgba(255,255,255,0.07);
-    --track: #262b29;
-    --brand: #2fd08c;
-    --brand-ink: #53dca0;
-    --brand-soft: #12261d;
-    --hesap: #338ced;
-    --kart: #e76624;
-    --bad-ink: #eb6263;
-    --shadow: none;
-  }
+  --spring: cubic-bezier(.34,1.56,.64,1);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
@@ -70,19 +53,22 @@ body {
 /* Üst bar */
 header { padding: calc(14px + env(safe-area-inset-top)) 0 6px; }
 .top { display: flex; align-items: center; justify-content: space-between; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; letter-spacing: -0.03em; }
 .brand img { width: 34px; height: 34px; }
 .month { display: flex; align-items: center; gap: 2px; background: var(--card); border-radius: 999px; padding: 3px; box-shadow: var(--shadow); border: 1px solid var(--line); }
-.month button { width: 34px; height: 34px; border: 0; background: none; color: var(--ink-2); font-size: 18px; border-radius: 50%; cursor: pointer; }
+.month button { width: 34px; height: 34px; border: 0; background: none; color: var(--ink-2); font-size: 18px; border-radius: 50%; cursor: pointer; transition: transform .2s var(--spring), color .2s; }
+.month button:active { transform: scale(.85); color: var(--brand); }
 .month button:active { background: var(--track); }
-.month span { min-width: 128px; text-align: center; font-size: 15px; font-weight: 600; }
+.month span { min-width: 128px; text-align: center; font-size: 15px; font-weight: 650; display: inline-block; }
+.month span.swap { animation: mswap .4s var(--ease); }
+@keyframes mswap { from { opacity: 0; transform: translateY(8px); filter: blur(3px); } }
 
-h2.title { font-size: 30px; letter-spacing: -0.03em; margin: 18px 0 4px; }
+h2.title { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; margin: 18px 0 4px; }
 p.lead { margin: 0 0 18px; color: var(--ink-2); }
 
 /* Kartlar */
-.card { background: var(--card); border-radius: 22px; padding: 20px; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid var(--line); }
-.card h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.card { background: var(--card); border-radius: 24px; padding: 20px; margin-bottom: 12px; border: 1px solid var(--line); }
+.card h3 { margin: 0; font-size: 13px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: .06em; }
 .card .h3row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
 .link { color: var(--brand-ink); font-weight: 600; font-size: 15px; background: none; border: 0; padding: 0; cursor: pointer; }
 .muted { color: var(--ink-2); font-size: 14px; }
@@ -100,8 +86,8 @@ p.lead { margin: 0 0 18px; color: var(--ink-2); }
 .ring .center span { font-size: 12px; color: var(--ink-2); }
 .hero .big { font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
 .hero .cap { color: var(--ink-2); font-size: 14px; margin-bottom: 4px; }
-.daily { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; background: var(--brand-soft); color: var(--brand-ink); padding: 7px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
-.daily.bad { background: color-mix(in srgb, var(--critical) 12%, transparent); color: var(--bad-ink); }
+.daily { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; background: var(--brand-soft); color: var(--brand-ink); padding: 7px 12px; border-radius: 999px; font-size: 14px; font-weight: 650; }
+.daily.bad { background: color-mix(in srgb, var(--critical) 14%, transparent); color: var(--bad-ink); }
 @media (max-width: 420px) { .hero { flex-direction: column; align-items: flex-start; } }
 
 /* Hesap / Kart kutuları */
@@ -150,13 +136,16 @@ p.lead { margin: 0 0 18px; color: var(--ink-2); }
 .seg { position: relative; display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; background: var(--track); border-radius: 12px; padding: 3px; margin-bottom: 14px; }
 .seg button { position: relative; z-index: 1; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-2); padding: 8px 6px; cursor: pointer; transition: color .25s; }
 .seg button.on { color: var(--ink); }
-.seg .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 9px; background: var(--card); box-shadow: 0 1px 3px rgba(0,0,0,.1); transition: transform .35s var(--ease), width .35s var(--ease); }
+.seg .pill { position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 9px; background: #333; transition: transform .4s var(--spring), width .35s var(--ease); }
 
 /* Birikim */
-.savehero { text-align: center; padding: 28px 20px; background: linear-gradient(160deg, #1c2a25, #0a110f); color: #eef6f2; border: 0; }
-.savehero .cap { color: #9fc4b3; font-size: 14px; }
-.savehero .big { font-size: 44px; font-weight: 750; letter-spacing: -0.04em; margin: 4px 0; color: #7df0bd; }
-.savehero .sub { color: #b9d5c8; font-size: 14px; }
+.savehero { position: relative; overflow: hidden; text-align: center; padding: 32px 20px; background: #0d0d0d; color: #fff; border: 1px solid rgba(255,209,0,.18); }
+.savehero::before { content: ""; position: absolute; width: 260px; height: 260px; left: 50%; top: -150px; margin-left: -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255,209,0,.35), transparent 65%); animation: orb 7s ease-in-out infinite alternate; pointer-events: none; }
+@keyframes orb { to { transform: translate(60px, 30px) scale(1.25); } }
+.savehero > * { position: relative; }
+.savehero .cap { color: var(--ink-2); font-size: 14px; }
+.savehero .big { font-size: 48px; font-weight: 800; letter-spacing: -0.05em; margin: 4px 0; color: var(--brand); text-shadow: 0 0 32px rgba(255,209,0,.35); }
+.savehero .sub { color: #cfcfcf; font-size: 14px; }
 .chart { position: relative; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart text { font-size: 12px; fill: var(--ink-2); }
@@ -192,7 +181,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .btn { font: inherit; font-weight: 650; border: 0; border-radius: 14px; padding: 14px 18px; cursor: pointer; background: var(--track); color: var(--ink); transition: transform .15s var(--ease), opacity .2s; }
 .btn:active { transform: scale(.97); }
 .btn.primary { background: var(--ink); color: var(--page); }
-.btn.brand { background: var(--brand); color: #fff; }
+.btn.brand { background: var(--brand); color: var(--on-brand); }
 .btn.danger { background: none; color: var(--bad-ink); padding-left: 4px; padding-right: 4px; }
 .btn.block { width: 100%; }
 .btn.sm { padding: 8px 14px; font-size: 14px; border-radius: 11px; }
@@ -201,15 +190,20 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .tabbar {
   position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: 4px; padding: 6px; z-index: 20;
-  background: color-mix(in srgb, var(--card) 82%, transparent); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6);
-  border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 10px 30px rgba(0,0,0,.12);
+  background: rgba(20,20,20,.78); backdrop-filter: blur(20px) saturate(1.6); -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid rgba(255,255,255,.08); border-radius: 999px; box-shadow: 0 12px 34px rgba(0,0,0,.6);
 }
-.tabbar button.tab { border: 0; background: none; color: var(--ink-3); width: 64px; height: 50px; border-radius: 18px; display: grid; place-items: center; gap: 1px; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: color .25s, background .25s; padding: 4px 0; }
+.tabbar button.tab { position: relative; z-index: 1; border: 0; background: none; color: var(--ink-3); width: 62px; height: 50px; border-radius: 999px; display: grid; place-items: center; gap: 1px; font-size: 10.5px; font-weight: 600; cursor: pointer; transition: color .25s, background .25s; padding: 4px 0; }
 .tabbar button.tab svg { width: 23px; height: 23px; transition: transform .3s var(--ease); }
-.tabbar button.tab.on { color: var(--ink); background: var(--track); }
+.tabbar button.tab.on { color: var(--brand); }
+.tabbar .glide { position: absolute; z-index: 0; top: 6px; left: 0; width: 62px; height: 50px; border-radius: 999px; background: rgba(255,209,0,.12); transition: transform .45s var(--spring); pointer-events: none; }
 .tabbar button.tab.on svg { transform: translateY(-1px) scale(1.06); }
-.tabbar .add { width: 54px; height: 54px; border-radius: 19px; border: 0; background: var(--brand); color: #fff; display: grid; place-items: center; margin: 0 4px; cursor: pointer; box-shadow: 0 6px 16px color-mix(in srgb, var(--brand) 40%, transparent); transition: transform .2s var(--ease); }
-.tabbar .add:active { transform: scale(.92) rotate(90deg); }
+.tabbar .add { position: relative; width: 54px; height: 54px; border-radius: 50%; border: 0; background: var(--brand); color: var(--on-brand); display: grid; place-items: center; margin: 0 4px; cursor: pointer; box-shadow: 0 6px 22px rgba(255,209,0,.35); transition: transform .35s var(--spring); }
+.tabbar .add::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--brand); animation: halo 2.8s ease-out infinite; pointer-events: none; }
+@keyframes halo { 0% { opacity: .7; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.55); } }
+.tabbar .add:active { transform: scale(.88) rotate(90deg); }
+.tabbar .add.bump { animation: bump .6s var(--spring); }
+@keyframes bump { 30% { transform: scale(1.18) rotate(-12deg); } }
 .tabbar .add svg { width: 26px; height: 26px; }
 
 /* Görünüm geçişleri */
@@ -224,24 +218,26 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .rows .item { animation: rise .45s var(--ease) both; animation-delay: calc(var(--j, 0) * 30ms + 120ms); }
 
 /* Alt sayfa (sheet) */
-.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.38); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 40; }
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 40; }
 .scrim.on { opacity: 1; pointer-events: auto; }
 .sheet {
+  border-top: 1px solid rgba(255,255,255,.08);
   position: fixed; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 560px; z-index: 41;
   background: var(--card); border-radius: 26px 26px 0 0; padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
   transform: translateY(105%); visibility: hidden; transition: transform .42s var(--ease), visibility 0s .42s; max-height: 92vh; overflow-y: auto;
-  box-shadow: 0 -10px 40px rgba(0,0,0,.18);
+  box-shadow: 0 -10px 40px rgba(0,0,0,.6);
 }
 .sheet.on { transform: none; visibility: visible; transition: transform .42s var(--ease); }
-.sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--track); margin: 0 auto 12px; }
+.sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: #3a3a3a; margin: 0 auto 12px; }
 .sheet h3 { margin: 0 0 6px; font-size: 21px; letter-spacing: -0.02em; }
 .amount { text-align: center; margin: 8px 0 4px; }
-.amount input { font-size: 44px; font-weight: 700; text-align: center; background: none; border: 0; letter-spacing: -0.03em; padding: 4px; min-height: 0; }
+.amount input { font-size: 48px; font-weight: 800; color: var(--brand); caret-color: var(--brand); text-align: center; background: none; border: 0; letter-spacing: -0.03em; padding: 4px; min-height: 0; }
 .amount input:focus { background: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border: 1.5px solid transparent; background: var(--track); color: var(--ink); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .15s var(--ease), background .2s, border-color .2s; }
 .chip:active { transform: scale(.95); }
-.chip.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-ink); }
+.chip.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); animation: pop .35s var(--spring); }
+@keyframes pop { 50% { transform: scale(1.08); } }
 .imp-list { margin-top: 10px; }
 .imp-row { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--track); }
 .imp-row input[type=checkbox] { width: 20px; height: 20px; min-height: 0; padding: 0; accent-color: var(--brand); }
@@ -260,8 +256,60 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .sheet .acts { display: flex; gap: 10px; margin-top: 20px; align-items: center; }
 .sheet .acts .grow { flex: 1; }
 
-.toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -140%); background: var(--ink); color: var(--page); padding: 10px 16px; border-radius: 14px; font-size: 15px; font-weight: 600; z-index: 60; transition: transform .4s var(--ease); }
-.toast.on { transform: translate(-50%, 0); }
+.toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translate(-50%, -160%) scale(.9); background: var(--brand); color: var(--on-brand); padding: 10px 18px; border-radius: 999px; font-size: 15px; font-weight: 700; z-index: 60; opacity: 0; transition: transform .5s var(--spring), opacity .3s; box-shadow: 0 10px 30px rgba(255,209,0,.25); white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+.toast.on { transform: translate(-50%, 0) scale(1); opacity: 1; }
+
+/* Sarı kahraman kartı */
+.card.herocard { position: relative; overflow: hidden; background: var(--brand); color: var(--on-brand); border: 0; }
+.herocard .hero .cap, .herocard .muted { color: rgba(0,0,0,.62); }
+.herocard .hero { flex-direction: row-reverse; justify-content: space-between; align-items: center; gap: 12px; }
+.herocard .hero > div:last-child { min-width: 0; }
+.herocard .ring { width: 96px; height: 96px; }
+.herocard .ring .center b { font-size: 19px; }
+.herocard .ring .center span { font-size: 11px; }
+.herocard .hero .big { font-size: clamp(32px, 10vw, 42px); font-weight: 800; letter-spacing: -0.05em; }
+.herocard .ring .bg { stroke: rgba(0,0,0,.14); }
+.herocard .ring .center span { color: rgba(0,0,0,.6); }
+.herocard .daily { background: #000; color: var(--brand); border-radius: 16px; font-size: 13.5px; }
+.herocard .daily.bad { background: #000; color: #ff7b72; }
+.herocard::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); transform: skewX(-18deg); pointer-events: none; }
+.view.on .herocard::after { animation: shine 1.4s .35s var(--ease) both; }
+@keyframes shine { from { left: -60%; } to { left: 130%; } }
+
+/* Dokunma geri bildirimi */
+.item, .card.pocket { transition: transform .18s var(--ease), background .2s; }
+.item:active { transform: scale(.98); }
+.btn:active, .link:active { transform: scale(.95); }
+.link { transition: transform .15s var(--ease), opacity .2s; }
+
+/* Halka ve çubuklarda parıltı */
+.bar > i, .cbar .tr i { position: relative; overflow: hidden; }
+.bar > i::after, .cbar .tr i::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); transform: translateX(-100%); animation: sweep 1.6s 1s var(--ease) both; }
+@keyframes sweep { to { transform: translateX(100%); } }
+
+/* Günlük durum rozeti */
+.daily { animation: dailyIn .6s .45s var(--spring) both; }
+@keyframes dailyIn { from { opacity: 0; transform: translateY(6px) scale(.92); } }
+
+/* Alt sayfa açılınca içerik sırayla gelsin */
+.sheet.on > * { animation: rise .5s var(--ease) both; }
+.sheet.on > :nth-child(2) { animation-delay: 40ms; } .sheet.on > :nth-child(3) { animation-delay: 80ms; }
+.sheet.on > :nth-child(4) { animation-delay: 120ms; } .sheet.on > :nth-child(5) { animation-delay: 160ms; }
+.sheet.on > :nth-child(n+6) { animation-delay: 200ms; }
+#sImp.on .acts { animation: none; }
+
+/* Açılış ekranı */
+.splash { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; transition: opacity .45s .1s, visibility 0s .6s; }
+.splash img { width: 96px; height: 96px; animation: splashIn .8s var(--spring) both; }
+.splash.out { opacity: 0; visibility: hidden; }
+.splash.out img { transform: scale(1.25); transition: transform .5s var(--ease); }
+@keyframes splashIn { from { opacity: 0; transform: scale(.6) rotate(-20deg); } }
+.brand img { animation: logoIn .9s .5s var(--spring) both; }
+@keyframes logoIn { from { transform: rotate(-90deg) scale(.4); opacity: 0; } }
+
+/* Başarı sarı halkası (kayıt eklenince) */
+.burst { position: fixed; z-index: 70; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--brand); pointer-events: none; animation: burst .7s var(--ease) forwards; }
+@keyframes burst { to { transform: translate(var(--dx), var(--dy)) scale(.2); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -269,6 +317,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 </style>
 </head>
 <body>
+<div class="splash" id="splash"><img src="icons/logo.svg" alt=""></div>
 <header class="wrap">
   <div class="top">
     <div class="brand"><img src="icons/logo.svg" alt="">Filiz</div>
@@ -286,7 +335,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     <h2 class="title" id="hello">Merhaba</h2>
     <p class="lead" id="helloSub"></p>
 
-    <div class="card">
+    <div class="card herocard">
       <div class="hero">
         <div class="ring">
           <svg viewBox="0 0 132 132"><circle class="bg" cx="66" cy="66" r="56"/><circle class="fg" id="ringFg" cx="66" cy="66" r="56"/></svg>
@@ -417,6 +466,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 </main>
 
 <nav class="tabbar">
+  <span class="glide" id="glide"></span>
   <button class="tab on" data-v="ozet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/></svg>Özet</button>
   <button class="tab" data-v="harcama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>Harcama</button>
   <button class="add" id="addBtn" aria-label="Harcama ekle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -518,7 +568,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 <div class="sheet" id="sSetup" role="dialog" aria-modal="true">
   <div class="grab"></div>
   <div style="text-align:center;margin:6px 0 10px"><img src="icons/logo.svg" alt="" width="64" height="64"></div>
-  <h3 style="text-align:center">Filiz'e hoş geldin 🌱</h3>
+  <h3 style="text-align:center">Filiz'e hoş geldin</h3>
   <p class="muted" style="text-align:center;margin:0 0 6px">Birkaç bilgiyle başlayalım. Sonra Plan sekmesinden değiştirebilirsin.</p>
   <label class="l" for="suAllow">Aylık harçlığın (₺)</label><input id="suAllow" class="num" inputmode="decimal" value="10000">
   <label class="l" for="suDay">Harçlık ayın kaçında yatıyor?</label><input id="suDay" class="num" inputmode="numeric" value="15">
@@ -690,7 +740,9 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   const isPast = () => { const [y, m] = curPeriod(); return cur.y * 12 + cur.m < y * 12 + m; };
 
   function render(dir) {
-    $('#monthLbl').textContent = pLabel(cur.y, cur.m);
+    const ml = $('#monthLbl'), lbl = pLabel(cur.y, cur.m);
+    if (ml.textContent !== lbl) { ml.textContent = lbl; ml.classList.remove('swap'); void ml.offsetWidth; ml.classList.add('swap'); }
+    moveGlide();
     const v = $('#v-' + view);
     ({ ozet: renderOzet, harcama: renderHarcama, birikim: renderBirikim, plan: renderPlan })[view]();
     v.classList.remove('fromL', 'fromR');
@@ -736,7 +788,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const used = mo.income > 0 ? mo.hesap / mo.income : 0;
     const C = 2 * Math.PI * 56, fg = $('#ringFg');
     fg.style.strokeDasharray = C;
-    fg.style.stroke = used > 1 ? 'var(--critical)' : used > 0.85 ? 'var(--warning)' : 'var(--brand)';
+    fg.style.stroke = used > 1 ? '#d70015' : used > 0.85 ? '#b84300' : '#000';
     fg.style.transition = 'none'; fg.style.strokeDashoffset = C; void fg.getBoundingClientRect();
     fg.style.transition = ''; requestAnimationFrame(() => fg.style.strokeDashoffset = C * (1 - Math.min(1, used)));
     countTo($('#ringPct'), Math.round(used * 100), v => '%' + Math.round(v));
@@ -750,11 +802,11 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       daily.hidden = false;
       if (mo.left < 0) { daily.className = 'daily bad'; daily.textContent = `⛔ Harçlığı ${tl0(-mo.left)} aştın`; }
       else if (free <= 0) { daily.className = 'daily bad'; daily.textContent = `⚠️ Birikim hedefinin ${tl0(-free)} altındasın`; }
-      else { daily.className = 'daily'; daily.textContent = `🌱 Günde ${tl0(free / daysLeft)} harcayabilirsin`; }
+      else { daily.className = 'daily'; daily.textContent = `Günde ${tl0(free / daysLeft)} harcayabilirsin`; }
     } else if (mo.active && isPast()) {
       daily.hidden = false;
       daily.className = mo.left >= 0 ? 'daily' : 'daily bad';
-      daily.textContent = mo.left >= 0 ? `🌱 Bu dönem ${tl0(mo.left)} biriktirdin` : `⛔ Bu dönem ${tl0(-mo.left)} fazla harcadın`;
+      daily.textContent = mo.left >= 0 ? `✓ Bu dönem ${tl0(mo.left)} biriktirdin` : `⛔ Bu dönem ${tl0(-mo.left)} fazla harcadın`;
     } else daily.hidden = true;
 
     countTo($('#hesapSpent'), mo.hesap);
@@ -1000,7 +1052,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     if (txEdit) Object.assign(txEdit, rec); else db.tx.push({ id: uid(), created: Date.now(), ...rec });
     save(); hide();
     const [yy, mm] = rec.date.split('-').map(Number); cur = { y: yy, m: mm - 1 };
-    render(); toast(txEdit ? 'Güncellendi' : 'Eklendi ✓');
+    render(); toast(txEdit ? 'Güncellendi' : 'Eklendi ✓'); if (!txEdit) setTimeout(celebrate, 250);
   };
   $('#txDel').onclick = () => { if (!confirm('Bu kayıt silinsin mi?')) return; db.tx = db.tx.filter(x => x !== txEdit); save(); hide(); render(); toast('Silindi'); };
   $('#addBtn').onclick = () => openTx();
@@ -1059,7 +1111,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     [db.allowance, db.cardLimit, db.target, db.startSavings] = vals;
     const pd = parseInt($('#suDay').value); db.payDay = pd >= 1 && pd <= 31 ? pd : 15;
     db.startMonth = ymKey(...curPeriod()); cur = (([y, m]) => ({ y, m }))(curPeriod());
-    db.setup = true; save(); hide(); render(); toast('Hazırsın 🌱');
+    db.setup = true; save(); hide(); render(); toast('Hazırsın');
   };
 
   // Yedek
@@ -1195,6 +1247,28 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     if (!confirm('Emin misin? Yedeğin yoksa her şey kaybolur.')) return;
     db = blank(); db.startMonth = ymKey(...curPeriod()); save(); setView('ozet'); show('#sSetup');
   };
+
+  // Sekme çubuğunda kayan sarı gösterge
+  function moveGlide() {
+    const on = $('.tabbar .tab.on'), g = $('#glide');
+    if (on && g) g.style.transform = `translateX(${on.offsetLeft}px)`;
+  }
+  addEventListener('resize', moveGlide);
+  // Kayıt eklenince + düğmesinden sarı parçacıklar
+  function celebrate() {
+    const b = $('#addBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+    if (reduce) return;
+    const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * Math.PI * 2 + Math.random() * .4, d = 46 + Math.random() * 40, el = document.createElement('i');
+      el.className = 'burst';
+      el.style.cssText = `left:${cx}px;top:${cy}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 30}px;animation-delay:${Math.random() * 60}ms`;
+      document.body.appendChild(el); setTimeout(() => el.remove(), 900);
+    }
+  }
+
+  setTimeout(() => $('#splash').classList.add('out'), reduce ? 0 : 650);
+  setTimeout(() => $('#splash').remove(), 1400);
 
   // ---------- Gezinme ----------
   function setView(v) {
