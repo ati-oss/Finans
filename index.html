@@ -515,6 +515,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   <label class="l">Bu ekstre hangisinin?</label>
   <div class="seg" id="impSource"><span class="pill"></span><button data-s="hesap">Banka hesabı</button><button data-s="kart">Kredi kartı</button></div>
   <div class="imp-opt"><span class="grow muted" id="impDir"></span><button class="link" id="impFlip">Yönü çevir</button></div>
+  <label class="imp-opt" id="impSyncWrap" hidden><input type="checkbox" id="impSync" checked><span id="impSyncTxt"></span></label>
   <label class="imp-opt" id="impAdjWrap" hidden><input type="checkbox" id="impAdj" checked><span id="impAdjTxt"></span></label>
   <div class="imp-list" id="impList"></div>
   <div class="acts"><span class="grow"></span>
@@ -1146,8 +1147,8 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   }
   async function readStatement(f) {
     const ext = (f.name.split('.').pop() || '').toLowerCase();
-    if (ext === 'pdf' || f.type === 'application/pdf') return Ekstre.tidy(await readPdf(f));
-    return Ekstre.tidy(await readSheet(f, ext));
+    const raw = ext === 'pdf' || f.type === 'application/pdf' ? await readPdf(f) : await readSheet(f, ext);
+    return { rows: Ekstre.tidy(raw), end: Ekstre.endBalance(raw) };
   }
   async function readSheet(f, ext) {
     await loadXLSX();
@@ -1178,8 +1179,8 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   $('#stmtFile').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     toast('Okunuyor…');
-    let rows;
-    try { rows = await readStatement(f); }
+    let rows, end;
+    try { ({ rows, end } = await readStatement(f)); }
     catch (err) {
       if (err && err.name === 'PasswordException') { alert('PDF şifresi girilmediği için açılamadı.'); return; }
       alert('Bu dosya okunamadı. Bankanın uygulamasından PDF, Excel ya da CSV olarak indirip tekrar dene.'); return;
@@ -1188,7 +1189,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     const have = new Set(db.tx.filter(t => t.imp).flatMap(t => [t.imp, `${t.date}|${t.amount}`]));
     const pos = rows.filter(r => r.amount > 0).length;
     const flip = pos > rows.length - pos; // harcamalar artı görünüyorsa (kart ekstreleri)
-    imp = { source: flip ? 'kart' : 'hesap', flip, rows: rows.sort((a, b) => b.date.localeCompare(a.date)).map(r => {
+    imp = { source: flip ? 'kart' : 'hesap', flip, end, rows: rows.sort((a, b) => b.date.localeCompare(a.date)).map(r => {
       const key = impKey(r);
       return { ...r, key, dup: have.has(key) || have.has(`${r.date}|${Math.abs(r.amount)}`), sub: isSubDesc(r.desc, r.date), cat: Ekstre.guessCat(r.desc), on: null };
     }) };
@@ -1209,6 +1210,24 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   }
   const periodOf = ds => { const d = new Date(ds + 'T12:00:00'); const st = pStart(d.getFullYear(), d.getMonth());
     return d >= st ? [d.getFullYear(), d.getMonth()] : (d.getMonth() === 0 ? [d.getFullYear() - 1, 11] : [d.getFullYear(), d.getMonth() - 1]); };
+  // Ekstrenin son bakiyesi bu döneme aitse, kalan parayı ona eşitleyebiliriz (gelen paraları tek tek girmeye gerek kalmaz)
+  function impSyncOk() {
+    if (imp.source !== 'hesap' || !imp.end) return false;
+    const [y, m] = curPeriod(), d = imp.end.date;
+    return month(y, m).active && d >= dstr(pStart(y, m)) && d <= dstr(pEnd(y, m)) && d <= todayStr();
+  }
+  // Kalan = ekstre bakiyesi + ekstre tarihinden sonraki gelirler − sonraki hesap harcamaları (abonelikler dahil)
+  function syncBalance(end) {
+    const [y, m] = curPeriod(), ps = dstr(pStart(y, m));
+    db.tx = db.tx.filter(t => !(t.note === 'Bakiye düzeltmesi' && t.date >= ps && t.date <= end.date));
+    const mo = month(y, m);
+    const after = mo.all.filter(t => t.date > end.date).reduce((a, t) =>
+      a + (t.kind === 'gelir' ? t.amount : t.source === 'hesap' ? -t.amount : 0), 0);
+    const diff = Math.round((mo.left - (end.amount + after)) * 100) / 100;
+    if (Math.abs(diff) >= 0.005) db.tx.push({ id: uid(), kind: diff > 0 ? 'gider' : 'gelir', amount: Math.abs(diff), source: 'hesap',
+      cat: diff > 0 ? 'diger' : 'gelir', date: end.date, note: 'Bakiye düzeltmesi', created: Date.now() });
+    return diff;
+  }
   function paintImp() {
     const opts = CATS.map(([k, e, n]) => `<option value="${k}">${e} ${n}</option>`).join('');
     const first = imp.rows[imp.rows.length - 1].date, last = imp.rows[0].date;
@@ -1234,24 +1253,32 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   }
   function paintImpFoot() {
     const sel = imp.rows.filter(impOn), tot = sel.reduce((a, r) => a + Math.abs(r.amount), 0);
-    $('#impSave').textContent = sel.length ? `${sel.length} harcama ekle` : 'Ekle';
+    $('#impSave').textContent = sel.length ? `${sel.length} harcama ekle` : impSyncOk() && $('#impSync').checked ? 'Bakiyeyi eşitle' : 'Ekle';
     const plan = impAdjPlan(), was = plan.reduce((a, x) => a + x.t.amount, 0), cut = plan.reduce((a, x) => a + x.cut, 0);
-    $('#impAdjWrap').hidden = !plan.length;
+    const sync = impSyncOk();
+    $('#impSyncWrap').hidden = !sync;
+    if (sync) $('#impSyncTxt').textContent = `Kalan parayı ekstredeki bakiyeye eşitle (${new Date(imp.end.date + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}: ${tl(imp.end.amount)}). Gelen paraları ayrıca girmene gerek kalmaz.`;
+    $('#impAdjWrap').hidden = !plan.length || (sync && $('#impSync').checked);
     if (plan.length) $('#impAdjTxt').textContent = `Bakiye düzeltmesinden düş (${tl(was)} → ${tl(Math.max(0, was - cut))}). Bu harcamalar zaten onun içindeydi, kalan bakiyen değişmez.`;
   }
   $$('#impSource button').forEach(b => b.onclick = () => { imp.source = b.dataset.s; seg($('#impSource'), 's', imp.source); paintImpFoot(); });
+  $('#impSync').onchange = paintImpFoot;
   $('#impFlip').onclick = () => { imp.flip = !imp.flip; imp.rows.forEach(r => r.on = null); paintImp(); };
   $('#impSave').onclick = () => {
     const sel = imp.rows.filter(impOn);
-    if (!sel.length) { toast('Eklenecek harcama seçmedin'); return; }
-    if (!$('#impAdjWrap').hidden && $('#impAdj').checked) impAdjPlan().forEach(({ t, cut }) => {
+    const sync = !$('#impSyncWrap').hidden && $('#impSync').checked;
+    if (!sel.length && !sync) { toast('Eklenecek harcama seçmedin'); return; }
+    if (!sync && !$('#impAdjWrap').hidden && $('#impAdj').checked) impAdjPlan().forEach(({ t, cut }) => {
       t.amount = Math.round((t.amount - cut) * 100) / 100;
       if (t.amount < 0.005) db.tx = db.tx.filter(x => x !== t);
     });
     const t0 = Date.now();
     sel.forEach((r, i) => db.tx.push({ id: uid(), kind: 'gider', amount: Math.abs(r.amount), source: imp.source, cat: r.cat,
       date: r.date, note: (r.desc || '').slice(0, 60), imp: r.key, created: t0 + i }));
-    save(); hide(); render(); toast(`${sel.length} harcama eklendi`);
+    const diff = sync ? syncBalance(imp.end) : 0;
+    if (sync) { const [y, m] = curPeriod(); cur = { y, m }; }
+    save(); hide(); render();
+    toast(sync ? `${sel.length ? sel.length + ' harcama eklendi, ' : ''}kalan para ${tl(imp.end.amount)} bakiyeye göre güncellendi` : `${sel.length} harcama eklendi`);
   };
 
   $('#wipeBtn').onclick = () => {

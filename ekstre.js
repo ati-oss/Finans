@@ -160,6 +160,8 @@
         if (!amount) { cur = null; continue; }
         dx = parts.length ? parts[0].x : null;
         cur = { date, desc: parts.map(c => c.s.trim()).join(' '), amount: Math.round(amount * 100) / 100 };
+        const bal = amts.length > 1 ? parseAmount(amts[amts.length - 1]) : null; // son sütun: işlem sonrası bakiye
+        if (bal != null) cur.bal = Math.round(bal * 100) / 100;
         out.push(cur);
       } else if (cur && dx != null) {
         // açıklamanın alt satıra taşan devamı
@@ -190,6 +192,14 @@
     for (const [re, n] of ALIAS) if (re.test(f)) return n;
     return s === s.toLocaleUpperCase('tr') && /[A-ZÇĞİÖŞÜ]{3}/.test(s) ? title(s) : s;
   }
+  // Ekstrenin son bakiyesi: en geç tarihli satırın bakiyesi (dosya eskiden yeniye ya da yeniden eskiye olabilir)
+  function endBalance(rows) {
+    const b = rows.filter(r => r.bal != null);
+    if (!b.length) return null;
+    const asc = b[0].date <= b[b.length - 1].date, max = b.reduce((m, r) => r.date > m ? r.date : m, b[0].date);
+    const same = b.filter(r => r.date === max), r = asc ? same[same.length - 1] : same[0];
+    return { amount: r.bal, date: r.date };
+  }
   // Havale ücretini (aynı gün, aynı açıklama, küçük tutar) asıl gönderime kat; açıklamaları sadeleştir
   function tidy(rows) {
     const out = [];
@@ -204,6 +214,6 @@
     return out.map(({ raw, ...r }) => ({ ...r, desc: cleanDesc(raw) }));
   }
 
-  root.Ekstre = { parseRows, parsePdfLines, tidy, cleanDesc, parseDate, parseAmount, guessCat, fold };
+  root.Ekstre = { parseRows, parsePdfLines, endBalance, tidy, cleanDesc, parseDate, parseAmount, guessCat, fold };
   if (typeof module !== 'undefined') module.exports = root.Ekstre;
 })(typeof self !== 'undefined' ? self : this);
