@@ -108,6 +108,15 @@ p.lead { margin: 0 0 18px; color: var(--ink-2); }
 .tl .bar { margin-top: 5px; }
 .bar > i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width 1s var(--ease); }
 @media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
+/* Hesap / Kart: yana kaydırmalı tek kutu */
+.pockets { padding: 20px 0 14px; overflow: hidden; }
+.swiper { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.swiper::-webkit-scrollbar { display: none; }
+.swiper .slide { flex: 0 0 100%; box-sizing: border-box; padding: 0 20px; scroll-snap-align: start; scroll-snap-stop: always; }
+.pockets .val { font-size: 30px; margin: 8px 0 2px; }
+.pdots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
+.pdots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: var(--track); cursor: pointer; transition: width .3s var(--spring), background .3s; }
+.pdots button.on { width: 18px; background: var(--brand); }
 
 /* Satırlar */
 .rows > * + * { border-top: 1px solid var(--line); }
@@ -437,19 +446,22 @@ html.locked header, html.locked main, html.locked .tabbar { visibility: hidden; 
       <div class="stats" id="pStats"></div>
     </div>
 
-    <div class="pair">
-      <div class="card pocket">
+    <div class="card pockets">
+      <div class="swiper" id="pocketSwiper">
+      <div class="pocket slide">
         <div class="lbl"><span class="dot" style="background:var(--hesap)"></span>Banka hesabı<button class="link" id="fixBal" style="margin-left:auto">Düzelt</button></div>
         <div class="val num" id="hesapSpent"></div>
         <div class="small num" id="hesapOf"></div>
         <div class="bar"><i id="hesapBar" style="background:var(--hesap)"></i></div>
       </div>
-      <div class="card pocket">
+      <div class="pocket slide">
         <div class="lbl"><span class="dot" style="background:var(--kart)"></span>Kredi kartı</div>
         <div class="val num" id="kartSpent"></div>
         <div class="small num" id="kartOf"></div>
         <div class="bar"><i id="kartBar"></i></div>
       </div>
+      </div>
+      <div class="pdots" id="pocketDots"><button class="on" aria-label="Banka hesabı"></button><button aria-label="Kredi kartı"></button></div>
     </div>
 
     <div class="card">
@@ -1398,11 +1410,17 @@ html.locked header, html.locked main, html.locked .tabbar { visibility: hidden; 
   let sx = null, sy = null;
   $('main').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   $('main').addEventListener('touchend', e => {
-    if (sx === null || view === 'plan' || e.target.closest('.chart')) return;
+    if (sx === null || view === 'plan' || e.target.closest('.chart, .swiper')) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) (dx > 0 ? $('#prevM') : $('#nextM')).click();
   });
 
+  // Hesap / Kart kutusu: kaydırınca noktalar, noktaya dokununca kaydır
+  (() => {
+    const sw = $('#pocketSwiper'), dots = $$('#pocketDots button');
+    sw.addEventListener('scroll', () => { const i = Math.round(sw.scrollLeft / sw.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', i === j)); }, { passive: true });
+    dots.forEach((d, j) => d.onclick = () => sw.scrollTo({ left: j * sw.clientWidth, behavior: 'smooth' }));
+  })();
   // Hesap bakiyesini düzelt: bu dönemin kalanı verilen tutara eşit olsun diye fark kadar kayıt ekle
   function setBalance(target) {
     const mo = month(...curPeriod()), diff = Math.round((mo.left - target) * 100) / 100;
