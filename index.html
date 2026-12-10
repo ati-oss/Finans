@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Filiz">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
@@ -40,7 +40,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { -webkit-text-size-adjust: 100%; }
 /* Uygulama gibi davransın: yakınlaştırma ve yana kayma yok, sadece dikey kaydırma */
-html, body { overflow-x: hidden; overscroll-behavior-x: none; touch-action: pan-y; }
+html, body { overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; touch-action: pan-y; }
 body {
   margin: 0; background: var(--page); color: var(--ink);
   font: 16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
@@ -51,7 +51,7 @@ body {
 .num { font-variant-numeric: tabular-nums; }
 
 /* Üst bar */
-header { padding: calc(14px + env(safe-area-inset-top)) 0 6px; }
+header.wrap { position: sticky; top: 0; z-index: 15; padding: calc(10px + env(safe-area-inset-top)) 18px 10px; margin: 0 auto; background: rgba(0,0,0,.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
 .top { display: flex; align-items: center; justify-content: space-between; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 21px; letter-spacing: -0.03em; }
 .brand img { width: 34px; height: 34px; }
@@ -340,6 +340,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 </head>
 <body>
 <div class="splash" id="splash"><img src="icons/logo.svg" alt=""></div>
+<script>try { if (sessionStorage.getItem('filiz-splash')) document.getElementById('splash').remove(); else sessionStorage.setItem('filiz-splash', '1'); } catch (e) {}</script>
 <header class="wrap">
   <div class="top">
     <div class="brand"><img src="icons/logo.svg" alt="">Filiz</div>
@@ -1278,8 +1279,10 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     }
   }
 
-  setTimeout(() => $('#splash').classList.add('out'), reduce ? 0 : 650);
-  setTimeout(() => $('#splash').remove(), 1400);
+  if ($('#splash')) {
+    setTimeout(() => $('#splash')?.classList.add('out'), reduce ? 0 : 650);
+    setTimeout(() => $('#splash')?.remove(), 1400);
+  }
 
   // ---------- Gezinme ----------
   function setView(v) {
@@ -1351,10 +1354,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   // iOS'ta iki parmakla yakınlaştırmayı engelle (çift dokunmayı touch-action engelliyor)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
   if ('serviceWorker' in navigator) {
-    // Yeni sürüm yüklenince sayfayı bir kez yenile (ilk kurulumda değil)
-    const hadSW = !!navigator.serviceWorker.controller;
-    let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadSW && !reloaded) { reloaded = true; location.reload(); } });
+    // Sayfa zaten ağdan güncel yükleniyor; yeni sürüm için yeniden yükleme yapılmaz (açılış ekranı iki kez çıkmasın)
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
   }
 })();
