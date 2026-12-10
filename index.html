@@ -458,9 +458,9 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 
     <div class="card">
       <div class="h3row"><h3>Ekstre yükle</h3></div>
-      <p class="muted" style="margin:0 0 14px">Bankanın uygulamasından hesap hareketlerini ya da kart ekstresini Excel veya CSV olarak indir, buradan seç. Harcamalar okunur, sen seçip eklersin. Dosya bu cihazdan çıkmaz.</p>
+      <p class="muted" style="margin:0 0 14px">Bankanın gönderdiği PDF ekstreyi ya da Excel/CSV dosyasını buradan seç. Harcamalar okunur, sen seçip eklersin. Dosya bu cihazdan çıkmaz.</p>
       <button class="btn primary sm" id="stmtBtn">Dosya seç</button>
-      <input type="file" id="stmtFile" accept=".xlsx,.xls,.csv,.txt,.ods,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+      <input type="file" id="stmtFile" accept=".pdf,.xlsx,.xls,.csv,.txt,.ods,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
     </div>
 
     <div class="card">
@@ -1108,9 +1108,47 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   const loadXLSX = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => {
     const sc = document.createElement('script'); sc.src = 'lib/xlsx.full.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc);
   });
+  const loadPDF = () => window.pdfjsLib ? Promise.resolve() : new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = 'lib/pdf.min.js';
+    sc.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js'; ok(); }; sc.onerror = no; document.head.appendChild(sc);
+  });
+  // PDF'teki yazıları satır satır, her satırı da x konumuna göre hücrelere ayırarak oku
+  async function readPdf(f) {
+    await loadPDF();
+    const task = pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false });
+    task.onPassword = (give, reason) => {
+      const pw = prompt(reason === 2 ? 'Şifre yanlış. Tekrar dene:' : 'Bu PDF şifreli. Bankanın verdiği PDF şifresini yaz (sadece bu cihazda kullanılır):');
+      if (pw === null) { task.destroy(); return; } give(pw);
+    };
+    const pdf = await task.promise, lines = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i), tc = await page.getTextContent();
+      const items = tc.items.filter(it => it.str && it.str.trim()).map(it => ({ x: it.transform[4], y: it.transform[5], w: it.width, s: it.str, h: Math.abs(it.transform[3]) || 8 }));
+      items.sort((a, b) => b.y - a.y || a.x - b.x);
+      const rows = [];
+      for (const it of items) {
+        const row = rows.find(r => Math.abs(r.y - it.y) < Math.max(2, it.h * 0.4));
+        row ? row.items.push(it) : rows.push({ y: it.y, items: [it] });
+      }
+      rows.sort((a, b) => b.y - a.y).forEach(r => {
+        const cells = [];
+        r.items.sort((a, b) => a.x - b.x).forEach(it => {
+          const c = cells[cells.length - 1];
+          if (c && it.x - c.end < it.h * 0.5) { c.s += (it.x - c.end > it.h * 0.15 ? ' ' : '') + it.s; c.end = it.x + it.w; }
+          else cells.push({ x: it.x, s: it.s, end: it.x + it.w });
+        });
+        lines.push(cells);
+      });
+    }
+    pdf.destroy();
+    return Ekstre.parsePdfLines(lines);
+  }
   async function readStatement(f) {
     const ext = (f.name.split('.').pop() || '').toLowerCase();
-    if (ext === 'pdf') throw new Error('PDF okunamıyor. Bankanın uygulamasından Excel (xls/xlsx) ya da CSV olarak indir.');
+    if (ext === 'pdf' || f.type === 'application/pdf') return Ekstre.tidy(await readPdf(f));
+    return Ekstre.tidy(await readSheet(f, ext));
+  }
+  async function readSheet(f, ext) {
     await loadXLSX();
     let wb;
     if (ext === 'csv' || ext === 'txt') {
@@ -1141,14 +1179,17 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     toast('Okunuyor…');
     let rows;
     try { rows = await readStatement(f); }
-    catch (err) { alert(err && /PDF/.test(err.message) ? err.message : 'Bu dosya okunamadı. Bankanın uygulamasından Excel ya da CSV olarak indirip tekrar dene.'); return; }
+    catch (err) {
+      if (err && err.name === 'PasswordException') { alert('PDF şifresi girilmediği için açılamadı.'); return; }
+      alert('Bu dosya okunamadı. Bankanın uygulamasından PDF, Excel ya da CSV olarak indirip tekrar dene.'); return;
+    }
     if (!rows.length) { alert('Dosyada tarih ve tutar içeren satır bulunamadı. Başka bir biçimde (Excel/CSV) indirip tekrar dene.'); return; }
-    const have = new Set(db.tx.filter(t => t.imp).map(t => t.imp));
+    const have = new Set(db.tx.filter(t => t.imp).flatMap(t => [t.imp, `${t.date}|${t.amount}`]));
     const pos = rows.filter(r => r.amount > 0).length;
     const flip = pos > rows.length - pos; // harcamalar artı görünüyorsa (kart ekstreleri)
     imp = { source: flip ? 'kart' : 'hesap', flip, rows: rows.sort((a, b) => b.date.localeCompare(a.date)).map(r => {
       const key = impKey(r);
-      return { ...r, key, dup: have.has(key), sub: isSubDesc(r.desc, r.date), cat: Ekstre.guessCat(r.desc), on: null };
+      return { ...r, key, dup: have.has(key) || have.has(`${r.date}|${Math.abs(r.amount)}`), sub: isSubDesc(r.desc, r.date), cat: Ekstre.guessCat(r.desc), on: null };
     }) };
     show('#sImp'); paintImp(); requestAnimationFrame(() => seg($('#impSource'), 's', imp.source));
   };

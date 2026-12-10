@@ -3,7 +3,7 @@
 // arayüz bunu sezip kullanıcıya çevirme seçeneği sunar.
 (function (root) {
   const fold = s => String(s ?? '').toLocaleLowerCase('tr')
-    .replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
+    .replace(/\u0307/g, '').replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c')
     .replace(/\s+/g, ' ').trim();
   const pad = n => String(n).padStart(2, '0');
   const AYLAR = ['ocak', 'subat', 'mart', 'nisan', 'mayis', 'haziran', 'temmuz', 'agustos', 'eylul', 'ekim', 'kasim', 'aralik'];
@@ -121,7 +121,7 @@
     ['ulasim', 'uber|yandex|pamukkale tur|pamukkale$|kamil koc|metro turizm|bitaksi|marti|binbin|\\bhop\\b|shell|opet|\\bbp\\b|petrol|akaryakit|total|aytemiz|metro\\b|kentkart|istanbulkart|otobus|thy|pegasus|ajet|obilet|havaist|otopark|park\\b|taksi|dolmus'],
     ['giyim', 'zara|lc waikiki|lcw|h&m|\\bhm\\b|defacto|koton|mavi|superstep|nike|adidas|puma|bershka|pull&bear|pull and bear|stradivarius|mango|boyner|flo\\b|converse|intersport|decathlon|colins|ltb|champion|massimo'],
     ['bakim', 'hiq nutrition|supplementler|protein|rossmann|gratis|watsons|eve\\b|eczane|berber|kuafor|sephora|mac cosmetics|flormar|golden rose|barber'],
-    ['teknoloji', 'apple|mediamarkt|media markt|teknosa|vatan|itopya|incehesap|samsung|xiaomi|vodafone|turkcell|turk telekom|steam|playstation|google play|app store'],
+    ['teknoloji', 'playstatio|apple|mediamarkt|media markt|teknosa|vatan|itopya|incehesap|samsung|xiaomi|vodafone|turkcell|turk telekom|steam|playstation|google play|app store'],
     ['eglence', 'youtube|s sport|sinema|cinema|cinemaximum|paribu cineverse|biletix|passo|mobilet|bowling|konser|tiyatro|oyun|netflix|spotify|disney|exxen|blutv|bar\\b|pub'],
     ['okul', 'kirtasiye|kitap|d&r|dr\\b|idefix|universite|okul|harc|fotokopi|nobel|kitapyurdu'],
     ['hediye', 'toyzz|cicek|ciceksepeti|hediye|gift']
@@ -133,6 +133,77 @@
     return 'diger';
   }
 
-  root.Ekstre = { parseRows, parseDate, parseAmount, guessCat, fold };
+
+  // ---------- PDF ----------
+  // lines: sayfa sırasıyla satırlar; her satır x'e göre sıralı hücreler [{x, s}]
+  const isAmt = s => /^[-+]?\(?\d{1,3}([.,]\d{3})*([.,]\d{2})\)?\s*-?\s*(tl|try|b|a)?$/i.test(String(s).trim()) && parseAmount(s) != null;
+  const isRef = s => /^[A-Z]{0,3}\d{6,}[-/\d]*\/?$|^M\d{8}-/.test(String(s).trim());
+  function parsePdfLines(lines) {
+    const out = []; let cur = null, dx = null;
+    for (const line of lines) {
+      if (!line.length) continue;
+      const first = line[0].s.trim(), tok = first.split(/\s+/);
+      const date = parseDate(tok[0]);
+      const am = line.slice(1).filter(c => isAmt(c.s));
+      if (date && (am.length || tok.slice(1).some(isAmt))) {
+        let cells = line.slice(1);
+        if (tok.length > 1) cells = [{ x: line[0].x, s: tok.slice(1).join(' ') }, ...cells];
+        const parts = []; const amts = [];
+        for (const c of cells) {
+          const t = c.s.trim();
+          if (isAmt(t)) amts.push(t);
+          else if (!isRef(t) && !parseDate(t)) parts.push(c);
+          else if (!isRef(t)) { /* ikinci tarih sütunu (valör) */ }
+        }
+        if (!amts.length) { cur = null; continue; }
+        const amount = parseAmount(amts[0]);
+        if (!amount) { cur = null; continue; }
+        dx = parts.length ? parts[0].x : null;
+        cur = { date, desc: parts.map(c => c.s.trim()).join(' '), amount: Math.round(amount * 100) / 100 };
+        out.push(cur);
+      } else if (cur && dx != null) {
+        // açıklamanın alt satıra taşan devamı
+        const c = line.find(c => Math.abs(c.x - dx) < 14 && !isRef(c.s.trim()) && !isAmt(c.s));
+        if (c && line.length <= 2) cur.desc += c.s.trim();
+      }
+    }
+    return out;
+  }
+
+  // ---------- Açıklamayı sadeleştir ----------
+  const title = s => s.split(' ').map(w => /İ/.test(w) ? w.toLocaleLowerCase('tr') : w.toLowerCase()).join(' ').replace(/(^|[\s(/.-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase('tr'));
+  const ALIAS = [[/google ?you/, 'YouTube Premium'], [/google s ?s|s sport/, 'S Sport Plus'], [/spotify/, 'Spotify'], [/netflix/, 'Netflix'],
+    [/takehiq|hiq nutrition/, 'HIQ Nutrition'], [/playstatio/, 'PlayStation'], [/vodafone/, 'Vodafone'], [/turkcell/, 'Turkcell'],
+    [/yemeksepeti/, 'Yemeksepeti'], [/hepsiburada/, 'Hepsiburada'], [/trendyol/, 'Trendyol'], [/getir/, 'Getir'], [/amazon/, 'Amazon'],
+    [/apple\.com|itunes/, 'Apple'], [/yandex/, 'Yandex Go'], [/uber/, 'Uber'], [/toyzz/, 'Toyzz Shop'], [/superstep/, 'Superstep'], [/boyner/, 'Boyner'], [/zara/, 'Zara']];
+  function cleanDesc(raw) {
+    let s = String(raw || '').replace(/\s+/g, ' ').trim(), m;
+    if ((m = s.match(/G[İI]DEN (?:FAST|EFT|HAVALE).*?G[ÖO]NDER[İI]LEN,\s*([^,]+),/i))) return 'Para gönderme · ' + title(m[1].trim());
+    if ((m = s.match(/^([^,]{3,40}),\s*\1\s*'DAN/i))) return 'Gelen para · ' + title(m[1].trim());
+    if (/^(ALISVERIS|HBPOS|POS|SANAL POS|ISLEM)/i.test(fold(s).toUpperCase()) || /\d{16}/.test(s)) {
+      if ((m = s.match(/\\([^\\]+?)\s*0{3,}\s*\d*\s*$/))) s = m[1];
+      else if ((m = s.match(/\s\/\s*([^/]+)$/))) s = m[1];
+      else s = s.replace(/^\S+\s+\d{16}\s+(P?N:?\s?\d+\s+)?(\d{4}\s+)?/i, '');
+      s = s.replace(/\s+(IST|ISTANBUL|ANK|ANKARA|IZM|TR)\s*$/i, '').trim();
+    }
+    const f = fold(s);
+    for (const [re, n] of ALIAS) if (re.test(f)) return n;
+    return s === s.toLocaleUpperCase('tr') && /[A-ZÇĞİÖŞÜ]{3}/.test(s) ? title(s) : s;
+  }
+  // Havale ücretini (aynı gün, aynı açıklama, küçük tutar) asıl gönderime kat; açıklamaları sadeleştir
+  function tidy(rows) {
+    const out = [];
+    for (const r of rows) {
+      const p = out[out.length - 1];
+      if (p && r.amount < 0 && p.amount < 0 && Math.abs(r.amount) <= 20 && Math.abs(p.amount) > Math.abs(r.amount)
+        && p.date === r.date && fold(p.raw) === fold(r.desc) && /fast|eft|havale/i.test(r.desc)) {
+        p.amount = Math.round((p.amount + r.amount) * 100) / 100; continue;
+      }
+      out.push({ ...r, raw: r.desc });
+    }
+    return out.map(({ raw, ...r }) => ({ ...r, desc: cleanDesc(raw) }));
+  }
+
+  root.Ekstre = { parseRows, parsePdfLines, tidy, cleanDesc, parseDate, parseAmount, guessCat, fold };
   if (typeof module !== 'undefined') module.exports = root.Ekstre;
 })(typeof self !== 'undefined' ? self : this);
