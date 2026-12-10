@@ -339,10 +339,47 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* Uygulama kilidi */
+html.locked header, html.locked main, html.locked .tabbar { visibility: hidden; }
+.lock { position: fixed; inset: 0; z-index: 90; background: #000; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: calc(30px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom)); }
+.lock.on { display: flex; animation: fadeIn .3s var(--ease); }
+.lock img { width: 64px; height: 64px; margin-bottom: 6px; }
+.lock h2 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+.lock p { margin: 0; color: var(--ink-2); font-size: 15px; min-height: 20px; text-align: center; }
+.lock .dots { display: flex; gap: 16px; margin: 18px 0 22px; }
+.lock .dots i { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--ink-2); transition: background .15s, border-color .15s, transform .2s var(--spring); }
+.lock .dots i.f { background: var(--brand); border-color: var(--brand); transform: scale(1.1); }
+.lock .dots.shake { animation: shake .4s; }
+.lock .pad { display: grid; grid-template-columns: repeat(3, 74px); gap: 14px 22px; }
+.lock .pad button { width: 74px; height: 74px; border-radius: 50%; border: 0; background: #1c1c1c; color: var(--ink); font: inherit; font-size: 28px; font-weight: 500; cursor: pointer; transition: transform .15s var(--spring), background .15s; }
+.lock .pad button:active { transform: scale(.9); background: #2c2c2c; }
+.lock .pad button.ghost { background: none; font-size: 15px; color: var(--ink-2); }
+.lock .pad button.fid { background: none; color: var(--brand); display: grid; place-items: center; }
+.lock .pad button[hidden] { visibility: hidden; display: block !important; }
+.lock .forgot { margin-top: 14px; background: none; border: 0; color: var(--ink-3, #777); font: inherit; font-size: 14px; }
+@keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+@keyframes fadeIn { from { opacity: 0; } }
+.nudge { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
+.nudge .grow { flex: 1; color: var(--ink-2); }
+.nudge b { color: var(--ink); display: block; font-size: 15px; }
+.nudge .x { background: none; border: 0; color: var(--ink-2); font-size: 18px; padding: 4px; cursor: pointer; }
 @media (max-width: 360px) { .qa { width: 34px; height: 34px; } .month span { min-width: 92px; font-size: 13px; } .month button { width: 28px; } .brand { font-size: 18px; } }
 </style>
 </head>
 <body>
+<script>try { if (localStorage.getItem('filiz-lock')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
+<div class="lock" id="lock" aria-modal="true" role="dialog">
+  <img src="icons/logo.svg" alt="">
+  <h2 id="lockTitle">Filiz kilitli</h2>
+  <p id="lockMsg">PIN'ini gir ya da Face ID kullan</p>
+  <div class="dots" id="lockDots"><i></i><i></i><i></i><i></i></div>
+  <div class="pad" id="lockPad">
+    <button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button>
+    <button class="fid" id="lockFid" aria-label="Face ID ile aç"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2M8.5 9v1.5M15.5 9v1.5M12 9v4.5h-1M9 16.5c1.8 1.4 4.2 1.4 6 0"/></svg></button>
+    <button>0</button><button class="ghost" id="lockDel" aria-label="Sil">Sil</button>
+  </div>
+  <button class="forgot" id="lockForgot">PIN'imi unuttum</button>
+</div>
 <div class="splash" id="splash"><img src="icons/logo.svg" alt=""></div>
 <script>try { if (sessionStorage.getItem('filiz-splash')) document.getElementById('splash').remove(); else sessionStorage.setItem('filiz-splash', '1'); } catch (e) {}</script>
 <header class="wrap">
@@ -364,6 +401,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   <section class="view on" id="v-ozet">
     <h2 class="title" id="hello">Merhaba</h2>
     <p class="lead" id="helloSub"></p>
+    <div id="nudge"></div>
 
     <div class="card herocard">
       <div class="hero">
@@ -472,8 +510,17 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     </div>
 
     <div class="card">
+      <div class="h3row"><h3>Uygulama kilidi</h3></div>
+      <p class="muted" style="margin:0 0 14px" id="lockInfo"></p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn primary sm" id="lockToggle"></button>
+        <button class="btn sm" id="lockFidBtn" hidden></button>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="h3row"><h3>Yedek</h3></div>
-      <p class="muted" style="margin:0 0 14px">Verilerin sadece bu cihazda durur, kimse göremez. Ara sıra yedek alıp iCloud Drive'a kaydet.</p>
+      <p class="muted" style="margin:0 0 14px">Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da Safari verisi silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn primary sm" id="exportBtn">Yedek al</button>
         <button class="btn sm" id="importBtn">Yedeği yükle</button>
@@ -791,6 +838,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
   // ---------- Özet ----------
   function renderOzet() {
     const mo = month(cur.y, cur.m);
+    paintNudge();
     const h = now.getHours();
     $('#hello').textContent = h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
     const nextPay = new Date(pEnd(cur.y, cur.m).getTime() + 864e5);
@@ -973,6 +1021,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
       <div class="amt num">${tl(subAmt(s, ck))}</div></div>`).join('') + `<div class="field"><span class="muted">Aylık toplam</span><b class="num">${tl(tot)}</b></div>`
       : `<div class="empty">Abonelik yok. Spotify, Netflix, iCloud gibi her ay ödediklerini ekle; her ay kendiliğinden hesaba katılır.</div>`;
     bindItems($('#subs'));
+    paintLockCard();
     $('#lastBackup').textContent = db.lastBackup ? `Son yedek: ${new Date(db.lastBackup).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Henüz yedek alınmadı.';
   }
   $('#pDay').onchange = () => {
@@ -1428,6 +1477,127 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
     try { await navigator.clipboard.writeText(''); } catch { }
     render(); celebrate(); toast(`${n} kayıt eklendi`);
   };
+
+  // ---------- Yedek hatırlatma ----------
+  // Haftada bir yedek alınmadıysa Özet'in üstünde küçük bir hatırlatma
+  function paintNudge() {
+    const days = db.lastBackup ? Math.floor((Date.now() - db.lastBackup) / 864e5) : null;
+    const snooze = +(localStorage.getItem('filiz-nudge-snooze') || 0);
+    const show = db.tx.length >= 3 && (days === null || days >= 7) && Date.now() > snooze;
+    $('#nudge').innerHTML = show ? `<div class="nudge"><span style="font-size:22px">☁️</span>
+      <span class="grow"><b>Yedek alma zamanı</b>${days === null ? 'Henüz hiç yedek almadın.' : `Son yedeğin ${days} gün önce.`}</span>
+      <button class="btn brand sm" id="nudgeGo">Yedek al</button><button class="x" id="nudgeX" aria-label="Sonra">✕</button></div>` : '';
+    if (!show) return;
+    $('#nudgeGo').onclick = () => $('#exportBtn').onclick().then(() => paintNudge());
+    $('#nudgeX').onclick = () => { localStorage.setItem('filiz-nudge-snooze', Date.now() + 3 * 864e5); paintNudge(); };
+  }
+  // Tarayıcının veriyi kendiliğinden silmemesini iste
+  try { navigator.storage?.persist?.(); } catch { }
+
+  // ---------- Uygulama kilidi (Face ID + PIN) ----------
+  // Face ID, cihazın kendi doğrulaması (WebAuthn) ile yapılır; yüz verisi uygulamaya hiç gelmez.
+  // PIN yalnızca karması (hash) olarak saklanır. Bu bir gizlilik perdesidir: veriler cihazda şifresiz durur.
+  const LK = 'filiz-lock';
+  const lockCfg = () => { try { return JSON.parse(localStorage.getItem(LK)); } catch { return null; } };
+  const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+  const pinHash = async (pin, salt) => b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin)));
+  const canFid = async () => !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.().catch(() => false));
+  async function fidCreate() {
+    const c = await navigator.credentials.create({ publicKey: {
+      challenge: rnd(32), rp: { name: 'Filiz' }, user: { id: rnd(16), name: 'Filiz kilidi', displayName: 'Filiz kilidi' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
+      timeout: 60000, attestation: 'none' } });
+    return b64(c.rawId);
+  }
+  const fidCheck = id => navigator.credentials.get({ publicKey: { challenge: rnd(32), timeout: 60000, userVerification: 'required',
+    allowCredentials: [{ type: 'public-key', id: unb64(id), transports: ['internal', 'hybrid'] }] } }).then(() => true);
+
+  // Kilit ekranı: mode 'unlock' | 'set' (yeni PIN) | 'confirm' (tekrar) | 'check' (ayar değiştirmeden önce doğrula)
+  let lk = { mode: null, pin: '', first: '', done: null, fails: 0, until: 0 };
+  function lockShow(mode, done) {
+    lk = { ...lk, mode, pin: '', first: '', done };
+    const cfg = lockCfg(), setting = mode === 'set' || mode === 'confirm';
+    $('#lockTitle').textContent = setting ? 'PIN belirle' : mode === 'check' ? 'Kimliğini doğrula' : 'Filiz kilitli';
+    $('#lockMsg').textContent = setting ? '4 haneli bir PIN seç. Face ID olmazsa bununla açarsın.' : cfg?.cred ? "PIN'ini gir ya da Face ID kullan" : "PIN'ini gir";
+    $('#lockFid').hidden = setting || !cfg?.cred;
+    $('#lockForgot').hidden = setting || mode === 'check';
+    $('#lockDel').textContent = setting || mode === 'check' ? 'Vazgeç' : 'Sil';
+    paintDots(); $('#lock').classList.add('on');
+    if (!setting && cfg?.cred) tryFid(true);
+  }
+  function lockHide() { $('#lock').classList.remove('on'); document.documentElement.classList.remove('locked'); }
+  const paintDots = () => $$('#lockDots i').forEach((d, i) => d.classList.toggle('f', i < lk.pin.length));
+  function lockFail(msg) {
+    const d = $('#lockDots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+    lk.pin = ''; paintDots(); $('#lockMsg').textContent = msg;
+  }
+  async function tryFid(auto) {
+    const cfg = lockCfg(); if (!cfg?.cred) return;
+    try { await fidCheck(cfg.cred); lockPass(); }
+    catch { if (!auto) $('#lockMsg').textContent = "Face ID olmadı, PIN'ini gir"; }
+  }
+  function lockPass() { lk.fails = 0; const done = lk.done; lk.mode = null; lockHide(); done && done(true); }
+  async function lockKey(k) {
+    if (!lk.mode) return;
+    if (k === 'del') {
+      if (!lk.pin && (lk.mode !== 'unlock')) { const done = lk.done; lk.mode = null; $('#lock').classList.remove('on'); done && done(false); return; }
+      lk.pin = lk.pin.slice(0, -1); paintDots(); return;
+    }
+    if (Date.now() < lk.until) { $('#lockMsg').textContent = `Çok fazla deneme. ${Math.ceil((lk.until - Date.now()) / 1000)} sn bekle.`; return; }
+    if (lk.pin.length >= 4) return;
+    lk.pin += k; paintDots();
+    if (lk.pin.length < 4) return;
+    await new Promise(r => setTimeout(r, 120));
+    if (lk.mode === 'set') { lk.first = lk.pin; lk.pin = ''; lk.mode = 'confirm'; paintDots(); $('#lockMsg').textContent = 'Aynı PIN\'i tekrar gir'; return; }
+    if (lk.mode === 'confirm') {
+      if (lk.pin !== lk.first) { lk.mode = 'set'; lk.first = ''; lockFail('Eşleşmedi, baştan seç'); return; }
+      const salt = b64(rnd(16)), cfg = { salt, pin: await pinHash(lk.pin, salt) };
+      localStorage.setItem(LK, JSON.stringify(cfg)); lockPass(); return;
+    }
+    const cfg = lockCfg();
+    if (cfg && await pinHash(lk.pin, cfg.salt) === cfg.pin) return lockPass();
+    lk.fails++;
+    if (lk.fails % 5 === 0) lk.until = Date.now() + 30000;
+    lockFail(lk.fails % 5 === 0 ? '5 yanlış deneme. 30 sn bekle.' : 'Yanlış PIN');
+  }
+  $$('#lockPad button').forEach(b => b.onclick = () => b.id === 'lockDel' ? lockKey('del') : b.id === 'lockFid' ? tryFid(false) : lockKey(b.textContent));
+  $('#lockForgot').onclick = () => alert("PIN'ini unuttuysan ve Face ID de açmıyorsa, kilit kaldırılamaz. Uygulamayı silip yeniden ekleyerek baştan başlayabilir, sonra Plan → Yedeği yükle ile son yedeğini geri alabilirsin.");
+
+  // Plan sekmesindeki kart
+  async function paintLockCard() {
+    const cfg = lockCfg(), fid = await canFid();
+    $('#lockInfo').textContent = !cfg ? 'Açınca Filiz her açılışta (ve 1 dakikadan uzun arka planda kalınca) Face ID ya da 4 haneli PIN ister.'
+      : cfg.cred ? 'Açık: Face ID ya da PIN ile açılıyor.' : 'Açık: PIN ile açılıyor.' + (fid ? ' Face ID de ekleyebilirsin.' : '');
+    $('#lockToggle').textContent = cfg ? 'Kilidi kapat' : 'Kilidi aç';
+    $('#lockFidBtn').hidden = !cfg || !fid;
+    $('#lockFidBtn').textContent = cfg?.cred ? "Face ID'yi kaldır" : 'Face ID ekle';
+  }
+  async function addFid() {
+    try { const cred = await fidCreate(); localStorage.setItem(LK, JSON.stringify({ ...lockCfg(), cred })); toast('Face ID eklendi'); }
+    catch { toast('Face ID eklenemedi, PIN ile devam'); }
+    paintLockCard();
+  }
+  $('#lockToggle').onclick = () => {
+    if (lockCfg()) lockShow('check', ok => { if (ok) { localStorage.removeItem(LK); toast('Kilit kapatıldı'); } paintLockCard(); });
+    // Face ID kaydı dokunuşla başlamalı (iPhone öyle istiyor), bu yüzden ayrı düğmeyle eklenir
+    else lockShow('set', async ok => { if (!ok) return; toast(await canFid() ? "Kilit açıldı. Şimdi 'Face ID ekle'ye bas" : 'PIN kilidi açıldı'); paintLockCard(); });
+  };
+  $('#lockFidBtn').onclick = () => {
+    const cfg = lockCfg();
+    if (cfg?.cred) lockShow('check', ok => { if (ok) { const { cred, ...rest } = lockCfg(); localStorage.setItem(LK, JSON.stringify(rest)); toast('Face ID kaldırıldı'); } paintLockCard(); });
+    else addFid();
+  };
+  // Açılışta ve 1 dakikadan uzun arka planda kalınca kilitle
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (!lockCfg()) return;
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!lk.mode && hiddenAt && Date.now() - hiddenAt > 60000) { document.documentElement.classList.add('locked'); lockShow('unlock'); }
+  });
+  if (lockCfg()) lockShow('unlock'); else document.documentElement.classList.remove('locked');
 
   // 9 Aralık 2026'da söylenen bakiye: bu dönem içindeyse bir kez uygula
   if (!localStorage.getItem('filiz-bal-2026-12-09') && db.setup && ymKey(...curPeriod()) === '2026-11') {
