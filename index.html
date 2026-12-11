@@ -128,7 +128,6 @@ p.lead { margin: 0 0 18px; color: var(--ink-2); }
 .tl .bar { margin-top: 5px; }
 .bar > i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width 1s var(--ease); }
 @media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
-/* Hesap / Kart: yana kaydırmalı tek kutu */
 
 /* Satırlar */
 .rows > * + * { border-top: 1px solid var(--line); }
@@ -1014,7 +1013,6 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const start = pStart(cur.y, cur.m), end = pEnd(cur.y, cur.m), total = pDays(cur.y, cur.m);
     const nowP = isNow(), past = isPast();
     const elapsed = nowP ? Math.round((today0 - start) / 864e5) + 1 : past ? total : 0;
-    const left = total - elapsed;
     $('#pRange').textContent = `${start.getDate()} ${AY[start.getMonth()]} – ${end.getDate()} ${AY[end.getMonth()]}`;
     $('#tlTimeTxt').textContent = nowP ? `${elapsed}. gün / ${total} gün` : past ? `${total} gün, bitti` : 'henüz başlamadı';
     $('#tlSpendTxt').textContent = mo.active ? `${tl0(mo.hesap)} / ${tl0(mo.income)}` : tl0(mo.hesap);
@@ -1024,7 +1022,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const avg = elapsed ? mo.hesap / elapsed : 0;
     const proj = mo.income - avg * total;
     const pace = $('#pPace');
-    pace.hidden = !elapsed || !mo.active;
+    pace.hidden = !mo.active || elapsed < 3; // ilk günlerin tahmini yanıltıcı
     pace.innerHTML = nowP
       ? (proj >= 0 ? `Bu hızla dönem sonunda <b>${tl0(proj)}</b> artar.` : `Bu hızla dönem sonunda <b>${tl0(-proj)}</b> eksik kalır.`)
       : `Günde ortalama <b>${tl0(mo.hesap / total)}</b> harcadın.`;
@@ -1188,11 +1186,12 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 
   // Harcama formu
   let txEdit = null, txKind = 'gider', txSource = 'hesap', txCat = 'yemek';
-  // Son 90 günde en sık kullandığın kategoriler başta gelsin
+  // Son 90 günde en sık kullandığın 4 kategori başta; gerisi hep aynı sırada kalır
   function catOrder() {
     const since = dstr(new Date(today0.getTime() - 90 * 864e5)), n = {};
     db.tx.forEach(t => { if (t.kind === 'gider' && !t.subId && t.date >= since) n[t.cat] = (n[t.cat] || 0) + 1; });
-    return CATS.map((c, i) => [c, i]).sort((a, b) => (n[b[0][0]] || 0) - (n[a[0][0]] || 0) || a[1] - b[1]).map(([c]) => c);
+    const top = CATS.filter(c => n[c[0]]).sort((a, b) => n[b[0]] - n[a[0]] || CATS.indexOf(a) - CATS.indexOf(b)).slice(0, 4);
+    return [...top, ...CATS.filter(c => !top.includes(c))];
   }
   function paintTx() {
     seg($('#txKind'), 'k', txKind); seg($('#txSource'), 's', txSource);
@@ -1213,7 +1212,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     show('#sTx'); requestAnimationFrame(() => paintTx());
     if (!t) setTimeout(() => $('#txAmt').focus(), 380);
   }
-  $$('#txKind button').forEach(b => b.onclick = () => { txKind = b.dataset.k; paintTx(); });
+  $$('#txKind button').forEach(b => b.onclick = () => { txKind = b.dataset.k; if (txKind === 'gider' && !CAT[txCat]) txCat = catOrder()[0][0]; paintTx(); });
   $$('#txSource button').forEach(b => b.onclick = () => { txSource = b.dataset.s; paintTx(); });
   $('#txSave').onclick = () => {
     const amount = parseAmt($('#txAmt').value);
