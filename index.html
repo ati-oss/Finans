@@ -1285,7 +1285,6 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     [db.allowance, db.target] = vals; db.cardLimit = 0; db.startSavings = 0; // ikisi Plan'dan eklenir
     const pd = parseInt($('#suDay').value); db.payDay = pd >= 1 && pd <= 31 ? pd : 15;
     db.startMonth = ymKey(...curPeriod()); cur = (([y, m]) => ({ y, m }))(curPeriod());
-    ['filiz-mail-subs-1', 'filiz-bal-2026-12-09'].forEach(k => localStorage.setItem(k, '1')); // tek seferlik eski düzeltmeler yeni kullanıcıya uygulanmasın
     db.setup = true; save(); hide(); render(); toast('Hazırsın! İlk harcamanı + ile ekle');
   };
 
@@ -1777,28 +1776,6 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     tryFid(true);
   });
   if (lockCfg()) lockShow('unlock'); else document.documentElement.classList.remove('locked');
-
-  // 9 Aralık 2026'da söylenen bakiye: bu dönem içindeyse bir kez uygula
-  if (!localStorage.getItem('filiz-bal-2026-12-09') && db.setup && ymKey(...curPeriod()) === '2026-11') {
-    setBalance(5578); localStorage.setItem('filiz-bal-2026-12-09', '1');
-  }
-
-  // Mailden bulunan abonelikleri bir kez ekle (aynı adda olan varsa atla)
-  const MAIL_SUBS = 'filiz-mail-subs-1';
-  if (db.setup && !localStorage.getItem(MAIL_SUBS)) {
-    const found = [
-      { key: 's sport', name: 'S Sport Plus', amount: 399, day: 4, start: '2026-12' },
-      { key: 'hbo', name: 'HBO Max', amount: 229.9, day: 28, start: '2026-11', next: { from: '2027-01', amount: 259.9 } },
-      { key: 'spotify', name: 'Spotify Premium', amount: 159, day: 1, start: '2026-12' },
-      { key: 'youtube', name: 'YouTube Premium', amount: 119.99, day: 1, start: '2026-12' },
-      { key: 'prime', name: 'Amazon Prime', amount: 69.9, day: 17, start: '2026-11', next: { from: '2027-01', amount: 99.9 } }
-    ];
-    const has = k => db.subs.some(s => s.name.toLocaleLowerCase('tr').includes(k));
-    const add = found.filter(f => !has(f.key));
-    add.forEach(({ key, ...f }) => db.subs.push({ id: uid(), source: 'kart', ...f }));
-    localStorage.setItem(MAIL_SUBS, '1');
-    if (add.length) { save(); setTimeout(() => toast(`${add.length} abonelik eklendi`), 600); }
-  }
 
   render();
   if (!db.setup) setTimeout(() => show('#sSetup'), 350);
