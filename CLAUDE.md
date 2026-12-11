@@ -5,7 +5,9 @@
 - `index.html`: uygulamanın tamamı (stil, arayüz, mantık tek dosyada)
 - `ekstre.js`: banka ekstresi (PDF/Excel/CSV) okuma
 - `lib/`: pdf.js ve SheetJS, değiştirilmeden kullanılan hazır kütüphaneler
-- `sw.js`: service worker (şu an boş)
+- `sw.js`: service worker; uygulama dosyalarını önbelleğe alır, internetsiz açılmayı sağlar (önce ağ, sonra önbellek)
+- `tests/denetim.js`: 26 maddelik uçtan uca denetim
+- `gizlilik.html`: gizlilik ve kullanım koşulları
 - Veriler tarayıcının `localStorage`'ında `filiz-` ile başlayan anahtarlarda durur.
 
 ## Working preferences
@@ -13,7 +15,7 @@
 - Kullanıcıyla Türkçe konuş; arayüz metinleri de Türkçe, samimi ve "sen" diliyle olsun.
 - Kullanıcı yalnızca iPad'den (Safari / Claude uygulaması) çalışır: yerel terminal komutu, bilgisayar kurulumu ya da Remote Control önerme.
 - Her işi `main`'den açılan yeni bir `claude/...` dalında yap; değişikliği ekran görüntüsüyle (iPhone ve iPad boyutu) göster.
-- `main`'e birleştirmeden önce `/code-review` çalıştır; birleştirmeyi pull request açıp kullanıcı onay verince yap.
+- `main`'e birleştirmeden önce `tests/denetim.js` testini çalıştır (depo kökünde `python3 -m http.server 8777` açıkken) ve `/code-review` çalıştır; birleştirmeyi pull request açıp kullanıcı onay verince yap.
 - Kullanıcı verisini asla bir sunucuya gönderme ve sunucu gerektiren özellik ekleme; her şey cihazda kalsın.
 - Yeni dış bağımlılık (CDN, npm paketi) ekleme; gerekiyorsa `lib/` içine kopyala ve lisansını yanına koy.
 - Bildirimler (toast) tek satıra, yaklaşık 40 karaktere sığsın.

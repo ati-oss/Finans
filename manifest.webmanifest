@@ -1,15 +1,62 @@
 {
-  "name": "Filiz",
+  "id": "./",
+  "name": "Filiz · Öğrenci bütçesi",
   "short_name": "Filiz",
-  "description": "Öğrenci bütçesi ve birikim takibi",
+  "description": "Harçlığını, kartını ve aboneliklerini tek yerde izle; her gün ne kadar harcayabileceğini gör, birikim hedefine ulaş. Ücretsiz, reklamsız, verilerin yalnızca senin cihazında.",
   "lang": "tr",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#000000",
   "theme_color": "#000000",
+  "categories": [
+    "finance",
+    "education",
+    "productivity"
+  ],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "docs/ekran/ozet.png",
+      "sizes": "780x1328",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Bu dönem ne kadar kaldı, günde ne kadar harcayabilirsin"
+    },
+    {
+      "src": "docs/ekran/harcama.png",
+      "sizes": "780x1328",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Harcamaların gün gün"
+    },
+    {
+      "src": "docs/ekran/birikim.png",
+      "sizes": "780x1328",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Biriken paran ve hedeflerin"
+    },
+    {
+      "src": "docs/ekran/ekle.png",
+      "sizes": "780x1328",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Saniyeler içinde harcama ekle"
+    }
   ]
 }
