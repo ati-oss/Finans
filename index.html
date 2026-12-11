@@ -11,7 +11,7 @@
 <script>(function () { try {
   var t = JSON.parse(localStorage.getItem('filiz-theme') || '{}'), m = t.mode || 'dark', h = document.documentElement;
   if (m === 'system') m = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  h.setAttribute('data-theme', m); h.setAttribute('data-accent', t.accent || 'sari');
+  h.setAttribute('data-theme', m);
   if (m === 'light') {
     document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute('content', 'default');
     document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f2f2f7');
@@ -121,23 +121,13 @@ p.lead { margin: 0 0 18px; color: var(--ink-2); }
 .pocket .val { font-size: 22px; font-weight: 700; margin: 6px 0 2px; letter-spacing: -0.02em; }
 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
 .bar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; margin-top: 10px; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 14px; margin-top: 16px; }
-.stat .k { font-size: 13px; color: var(--ink-2); }
-.stat .v { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; }
 .tl { margin-top: 4px; }
+.pace { margin: 14px 0 0; font-size: 14px; color: var(--ink-2); }
+.pace b { color: var(--ink); }
 .tl .lbl { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); margin-top: 10px; }
 .tl .bar { margin-top: 5px; }
 .bar > i { display: block; height: 100%; width: 0; border-radius: 4px; transition: width 1s var(--ease); }
 @media (max-width: 420px) { .pair { grid-template-columns: 1fr; } }
-/* Hesap / Kart: yana kaydırmalı tek kutu */
-.pockets { padding: 20px 0 14px; overflow: hidden; }
-.swiper { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
-.swiper::-webkit-scrollbar { display: none; }
-.swiper .slide { flex: 0 0 100%; box-sizing: border-box; padding: 0 20px; scroll-snap-align: start; scroll-snap-stop: always; }
-.pockets .val { font-size: 30px; margin: 8px 0 2px; }
-.pdots { display: flex; justify-content: center; gap: 6px; margin-top: 14px; }
-.pdots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 3px; background: var(--track); cursor: pointer; transition: width .3s var(--spring), background .3s; }
-.pdots button.on { width: 18px; background: var(--brand); }
 
 /* Satırlar */
 .rows > * + * { border-top: 1px solid var(--line); }
@@ -328,6 +318,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .herocard .ring .bg { stroke: var(--hero-ring); }
 .herocard .ring .center span { color: var(--on-brand-2); }
 .herocard .daily { background: #000; color: var(--brand); border-radius: 16px; font-size: 13.5px; }
+.herocard .fixbal { display: block; margin-top: 8px; padding: 6px 0; min-height: 44px; background: none; border: 0; font: inherit; font-size: 13px; color: var(--on-brand-2); cursor: pointer; text-align: left; }
 .herocard .daily.bad { background: #000; color: #ff7b72; }
 .herocard::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.3), transparent); transform: skewX(-18deg); pointer-events: none; }
 .view.on .herocard::after { animation: shine 1.4s .35s var(--ease) both; }
@@ -424,9 +415,8 @@ html.locked header, html.locked main, html.locked .tabbar { visibility: hidden; 
 .nudge b { color: var(--ink); display: block; font-size: 15px; }
 .nudge .x { background: none; border: 0; color: var(--ink-2); font-size: 18px; padding: 4px; cursor: pointer; }
 /* Erişilebilirlik: görünüşü değiştirmeden dokunma alanını en az 44 piksele büyüt */
-.qa, .month button, .link, .pdots button { position: relative; }
-.qa::before, .month button::before, .link::before, .pdots button::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
-.pdots button::before { width: 24px; height: 44px; }
+.qa, .month button, .link { position: relative; }
+.qa::before, .month button::before, .link::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 /* Erişilebilirlik: klavyeyle gezinirken odaklanılan öğe görünsün */
 :focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 /* ---------- Temalar ---------- */
@@ -440,27 +430,13 @@ html[data-theme="light"] .seg .pill { box-shadow: 0 1px 4px rgba(0,0,0,.14); }
 html[data-theme="light"] .tabbar { box-shadow: 0 10px 30px rgba(0,0,0,.12); }
 html[data-theme="light"] .sheet { box-shadow: 0 -10px 40px rgba(0,0,0,.12); }
 html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
-html[data-accent="yesil"] { --brand: #32d74b; --brand-rgb: 50,215,75; --brand-dark: #1a7a2e; }
-html[data-accent="mavi"] { --brand: #0a84ff; --brand-rgb: 10,132,255; --brand-dark: #0062cc; --on-brand: #fff; --on-brand-2: rgba(255,255,255,.8); --hero-ring: rgba(255,255,255,.28); }
-html[data-accent="mor"] { --brand: #bf5af2; --brand-rgb: 191,90,242; --brand-dark: #8e3bbf; --on-brand: #fff; --on-brand-2: rgba(255,255,255,.8); --hero-ring: rgba(255,255,255,.28); }
-html[data-accent="pembe"] { --brand: #ff375f; --brand-rgb: 255,55,95; --brand-dark: #d0204a; --on-brand: #fff; --on-brand-2: rgba(255,255,255,.8); --hero-ring: rgba(255,255,255,.28); }
-html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand-dark: #a85000; }
 /* Ayarlar */
-.titlerow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.gear { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--brand-ink); display: grid; place-items: center; cursor: pointer; transition: transform .3s var(--spring); flex: none; }
-.gear:active { transform: rotate(60deg) scale(.9); }
 .back { background: none; border: 0; color: var(--brand-ink); font: inherit; font-size: 16px; font-weight: 650; padding: 6px 0; cursor: pointer; }
 .setlink { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
 .setlink .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--brand-soft); color: var(--brand-ink); display: grid; place-items: center; flex: none; }
 .setlink .t { font-weight: 700; font-size: 16px; }
 .setlink .s { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
 .setlink .chev { margin-left: auto; color: var(--ink-3); font-size: 22px; }
-.swatches { display: flex; gap: 12px; flex-wrap: wrap; }
-.swatches button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--c); cursor: pointer; position: relative; transition: transform .25s var(--spring); }
-.swatches button::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--c); opacity: 0; transform: scale(.85); transition: opacity .2s, transform .25s var(--spring); }
-.swatches button.on::after { opacity: 1; transform: scale(1); }
-.swatches button:active { transform: scale(.88); }
-.swlbl { color: var(--ink-2); font-size: 13px; margin-top: 10px; }
 @media (max-width: 360px) { .qa { width: 34px; height: 34px; } .month span { min-width: 92px; font-size: 13px; } .month button { width: 28px; } .brand { font-size: 18px; } }
 </style>
 </head>
@@ -514,6 +490,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
           <div class="big num" id="heroLeft">₺0</div>
           <div class="muted num" id="heroOf"></div>
           <div class="daily" id="daily"></div>
+          <button class="fixbal" id="fixBal">Bankadaki tutar farklı mı? <u>Düzelt</u></button>
         </div>
       </div>
     </div>
@@ -526,25 +503,14 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
         <div class="lbl"><span>Harcanan harçlık</span><span class="num" id="tlSpendTxt"></span></div>
         <div class="bar"><i id="tlSpend" style="background:var(--hesap)"></i></div>
       </div>
-      <div class="stats" id="pStats"></div>
+      <p class="pace" id="pPace"></p>
     </div>
 
-    <div class="card pockets">
-      <div class="swiper" id="pocketSwiper">
-      <div class="pocket slide">
-        <div class="lbl"><span class="dot" style="background:var(--hesap)"></span>Banka hesabı<button class="link" id="fixBal" style="margin-left:auto">Düzelt</button></div>
-        <div class="val num" id="hesapSpent"></div>
-        <div class="small num" id="hesapOf"></div>
-        <div class="bar"><i id="hesapBar" style="background:var(--hesap)"></i></div>
-      </div>
-      <div class="pocket slide">
-        <div class="lbl"><span class="dot" style="background:var(--kart)"></span>Kredi kartı</div>
-        <div class="val num" id="kartSpent"></div>
-        <div class="small num" id="kartOf"></div>
-        <div class="bar"><i id="kartBar"></i></div>
-      </div>
-      </div>
-      <div class="pdots" id="pocketDots"><button class="on" aria-label="Banka hesabı"></button><button aria-label="Kredi kartı"></button></div>
+    <div class="card pocket" id="kartCard">
+      <div class="lbl"><span class="dot" style="background:var(--kart)"></span>Kredi kartı</div>
+      <div class="val num" id="kartSpent"></div>
+      <div class="small num" id="kartOf"></div>
+      <div class="bar"><i id="kartBar"></i></div>
     </div>
 
     <div class="card">
@@ -593,7 +559,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
 
   <!-- PLAN -->
   <section class="view" id="v-plan">
-    <div class="titlerow"><h2 class="title">Plan</h2><button class="gear" id="openSet" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+    <h2 class="title">Plan</h2>
     <p class="lead">Paranın kurallarını burada belirle.</p>
     <div class="card">
       <div class="h3row"><h3>Aylık bütçe</h3></div>
@@ -630,11 +596,6 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     <div class="card">
       <div class="h3row"><h3>Tema</h3></div>
       <div class="seg" id="themeMode"><span class="pill"></span><button data-m="dark">Koyu</button><button data-m="light">Açık</button><button data-m="system">Sistem</button></div>
-      <div class="h3row" style="margin-top:4px"><h3>Vurgu rengi</h3></div>
-      <div class="swatches" id="accents">
-        <button data-a="sari" style="--c:#f0c33c" aria-label="Sarı"></button><button data-a="yesil" style="--c:#32d74b" aria-label="Yeşil"></button><button data-a="mavi" style="--c:#0a84ff" aria-label="Mavi"></button><button data-a="mor" style="--c:#bf5af2" aria-label="Mor"></button><button data-a="pembe" style="--c:#ff375f" aria-label="Pembe"></button><button data-a="turuncu" style="--c:#ff8a1f" aria-label="Turuncu"></button>
-      </div>
-      <div class="swlbl" id="accentLbl"></div>
     </div>
 
     <div class="card">
@@ -758,12 +719,10 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
   <div class="grab"></div>
   <div style="text-align:center;margin:6px 0 10px"><img src="icons/logo.svg" alt="" width="64" height="64"></div>
   <h3 style="text-align:center">Filiz'e hoş geldin</h3>
-  <p class="muted" style="text-align:center;margin:0 0 6px">Birkaç bilgiyle başlayalım. Sonra Plan sekmesinden değiştirebilirsin.</p>
+  <p class="muted" style="text-align:center;margin:0 0 6px">Üç soruyla başlayalım. Hepsini sonra Plan'dan değiştirebilirsin.</p>
   <label class="l" for="suAllow">Aylık harçlığın (₺)</label><input id="suAllow" class="num" inputmode="decimal" placeholder="ör. 10000">
   <label class="l" for="suDay">Harçlık ayın kaçında yatıyor?</label><input id="suDay" class="num" inputmode="numeric" placeholder="ör. 15">
-  <label class="l" for="suCard">Kredi kartıyla aylık harcama sınırın (₺)</label><input id="suCard" class="num" inputmode="decimal" placeholder="Kartın yoksa boş bırak">
   <label class="l" for="suTarget">Her ay ne kadar biriktirmek istersin? (₺)</label><input id="suTarget" class="num" inputmode="decimal" placeholder="ör. 1500">
-  <label class="l" for="suStart">Şu an kenarda birikmiş paran (₺)</label><input id="suStart" class="num" inputmode="decimal" placeholder="Yoksa boş bırak">
   <div class="acts"><button class="btn brand block" id="suGo">Başlayalım</button></div>
 </div>
 
@@ -1002,12 +961,12 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
       daily.textContent = mo.left >= 0 ? `✓ Bu dönem ${tl0(mo.left)} biriktirdin` : `⛔ Bu dönem ${tl0(-mo.left)} fazla harcadın`;
     } else daily.hidden = true;
 
-    countTo($('#hesapSpent'), mo.hesap);
-    $('#hesapOf').textContent = mo.active ? `${tl0(mo.income)} harçlık · %${Math.round(used * 100)} kullanıldı` : 'Bu dönemde harçlık sayılmıyor';
-    grow($('#hesapBar'), used * 100);
+    $('#fixBal').hidden = !isNow();
+    // Kart kutusu yalnızca kart kullanılıyorsa görünür
+    $('#kartCard').hidden = !db.cardLimit && !mo.kart;
     countTo($('#kartSpent'), mo.kart);
     const ku = db.cardLimit ? mo.kart / db.cardLimit : 0;
-    $('#kartOf').textContent = `${tl0(db.cardLimit)} sınır · %${Math.round(ku * 100)} kullanıldı · ${tl0(Math.max(0, db.cardLimit - mo.kart))} kaldı`;
+    $('#kartOf').textContent = db.cardLimit ? `${tl0(db.cardLimit)} sınırdan ${tl0(Math.max(0, db.cardLimit - mo.kart))} kaldı` : 'Sınır koymak için: Plan → Kart harcama sınırı';
 
     renderPeriod(mo, used);
     const kb = $('#kartBar'); kb.style.background = ku > 1 ? 'var(--critical)' : 'var(--kart)'; grow(kb, ku * 100);
@@ -1030,8 +989,6 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
 
     // abonelikler
     const subs = mo.all.filter(t => t.subId).sort((a, b) => a.date.localeCompare(b.date));
-    const subTot = subs.reduce((a, x) => a + x.amount, 0);
-    const subH = subs.filter(x => x.source === 'hesap').reduce((a, x) => a + x.amount, 0);
     // Bu dönemde: önce yaklaşan ödemeler; ödenenler tek satırda toplanır
     const isPaid = x => Math.round((new Date(x.date + 'T12:00:00') - today0) / 864e5 - 0.5) < 0;
     const paid = isNow() && !subsOpen ? subs.filter(isPaid) : [];
@@ -1045,7 +1002,6 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
         <div class="amt num">${tl(x.amount)}</div></div>`;
     }).join('') + (paid.length ? `<button class="more" id="subMore"><span><b>${paid.length} abonelik</b> bu dönem ödendi · ${tl(paid.reduce((a, x) => a + x.amount, 0))}</span><span class="chev">Göster</span></button>`
       : isNow() && subsOpen && subs.some(isPaid) ? `<button class="more" id="subMore"><span class="chev">Ödenenleri gizle</span></button>` : '')
-      + `<div class="field" style="padding-bottom:0"><div class="k">Aylık toplam<small>Hesaptan ${tl(subH)} · Karttan ${tl(subTot - subH)} · Yılda ${tl0(subTot * 12)}</small></div><b class="num" style="font-size:18px">${tl(subTot)}</b></div>`
       : `<div class="empty"><div class="e">🔁</div>Bu dönemde abonelik yok.<br>Spotify, Netflix, iCloud gibi her ay ödediklerini ekle.</div>`;
     bindItems($('#ozetSubs'));
     if ($('#subMore')) $('#subMore').onclick = () => { subsOpen = !subsOpen; renderOzet(); };
@@ -1057,7 +1013,6 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     const start = pStart(cur.y, cur.m), end = pEnd(cur.y, cur.m), total = pDays(cur.y, cur.m);
     const nowP = isNow(), past = isPast();
     const elapsed = nowP ? Math.round((today0 - start) / 864e5) + 1 : past ? total : 0;
-    const left = total - elapsed;
     $('#pRange').textContent = `${start.getDate()} ${AY[start.getMonth()]} – ${end.getDate()} ${AY[end.getMonth()]}`;
     $('#tlTimeTxt').textContent = nowP ? `${elapsed}. gün / ${total} gün` : past ? `${total} gün, bitti` : 'henüz başlamadı';
     $('#tlSpendTxt').textContent = mo.active ? `${tl0(mo.hesap)} / ${tl0(mo.income)}` : tl0(mo.hesap);
@@ -1066,20 +1021,11 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
 
     const avg = elapsed ? mo.hesap / elapsed : 0;
     const proj = mo.income - avg * total;
-    const startTxt = dShort(start);
-    const stats = [];
-    if (nowP) {
-      stats.push([`${startTxt} gününden beri harcadığın`, tl0(mo.hesap)]);
-      stats.push(['Günlük ortalaman', tl0(avg)]);
-      stats.push(['Yeni harçlığa kalan', left === 0 ? 'Yarın 🎉' : `${left + 1} gün`]);
-      stats.push(['Bu hızla dönem sonu', proj >= 0 ? `+${tl0(proj)} artar` : `${tl0(-proj)} eksik`]);
-    } else {
-      stats.push(['Dönemde harcadığın', tl0(mo.hesap)]);
-      stats.push(['Günlük ortalaman', tl0(mo.hesap / total)]);
-      stats.push(['Kartla harcadığın', tl0(mo.kart)]);
-      stats.push(!mo.active ? ['Toplam harcama', tl0(mo.hesap + mo.kart)] : [mo.left >= 0 ? 'Artan para' : 'Aşılan tutar', tl0(Math.abs(mo.left))]);
-    }
-    $('#pStats').innerHTML = stats.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v num">${v}</div></div>`).join('');
+    const pace = $('#pPace');
+    pace.hidden = !mo.active || elapsed < 3; // ilk günlerin tahmini yanıltıcı
+    pace.innerHTML = nowP
+      ? (proj >= 0 ? `Bu hızla dönem sonunda <b>${tl0(proj)}</b> artar.` : `Bu hızla dönem sonunda <b>${tl0(-proj)}</b> eksik kalır.`)
+      : `Günde ortalama <b>${tl0(mo.hesap / total)}</b> harcadın.`;
   }
 
   // ---------- Harcamalar ----------
@@ -1240,17 +1186,24 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
 
   // Harcama formu
   let txEdit = null, txKind = 'gider', txSource = 'hesap', txCat = 'yemek';
+  // Son 90 günde en sık kullandığın 4 kategori başta; gerisi hep aynı sırada kalır
+  function catOrder() {
+    const since = dstr(new Date(today0.getTime() - 90 * 864e5)), n = {};
+    db.tx.forEach(t => { if (t.kind === 'gider' && !t.subId && t.date >= since) n[t.cat] = (n[t.cat] || 0) + 1; });
+    const top = CATS.filter(c => n[c[0]]).sort((a, b) => n[b[0]] - n[a[0]] || CATS.indexOf(a) - CATS.indexOf(b)).slice(0, 4);
+    return [...top, ...CATS.filter(c => !top.includes(c))];
+  }
   function paintTx() {
     seg($('#txKind'), 'k', txKind); seg($('#txSource'), 's', txSource);
     $('#txSource').hidden = $('#txCats').hidden = txKind === 'gelir';
     $('#txNote').placeholder = txKind === 'gelir' ? 'ör. Bayram harçlığı' : 'Not ekle';
-    $('#txCats').innerHTML = CATS.map(([k, e, n]) => `<button class="cat ${k === txCat ? 'on' : ''}" data-c="${k}"><i>${e}</i>${n}</button>`).join('');
+    $('#txCats').innerHTML = catOrder().map(([k, e, n]) => `<button class="cat ${k === txCat ? 'on' : ''}" data-c="${k}"><i>${e}</i>${n}</button>`).join('');
     $$('#txCats .cat').forEach(c => c.onclick = () => { txCat = c.dataset.c; $$('#txCats .cat').forEach(x => x.classList.toggle('on', x === c)); });
-    const on = $('#txCats .cat.on'); if (on) $('#txCats').scrollLeft = on.offsetLeft - 20 - 70;
+    const on = $('#txCats .cat.on'); if (on) $('#txCats').scrollLeft = Math.max(0, on.offsetLeft - 20 - 70);
   }
   function openTx(t) {
     txEdit = t || null;
-    txKind = t?.kind || 'gider'; txSource = t?.source || txSource; txCat = t?.cat || 'yemek';
+    txKind = t?.kind || 'gider'; txSource = t?.source || txSource; txCat = t?.cat || catOrder()[0][0];
     $('#txTitle').textContent = t ? 'Kaydı düzenle' : 'Yeni kayıt';
     $('#txAmt').value = t ? String(t.amount).replace('.', ',') : '';
     $('#txDate').value = t?.date || (isNow() ? todayStr() : dstr(pStart(cur.y, cur.m)));
@@ -1259,7 +1212,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
     show('#sTx'); requestAnimationFrame(() => paintTx());
     if (!t) setTimeout(() => $('#txAmt').focus(), 380);
   }
-  $$('#txKind button').forEach(b => b.onclick = () => { txKind = b.dataset.k; paintTx(); });
+  $$('#txKind button').forEach(b => b.onclick = () => { txKind = b.dataset.k; if (txKind === 'gider' && !CAT[txCat]) txCat = catOrder()[0][0]; paintTx(); });
   $$('#txSource button').forEach(b => b.onclick = () => { txSource = b.dataset.s; paintTx(); });
   $('#txSave').onclick = () => {
     const amount = parseAmt($('#txAmt').value);
@@ -1325,12 +1278,13 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
 
   // İlk kurulum
   $('#suGo').onclick = () => {
-    const vals = ['#suAllow', '#suCard', '#suTarget', '#suStart'].map(id => parseAmt($(id).value || '0'));
+    const vals = ['#suAllow', '#suTarget'].map(id => parseAmt($(id).value || '0'));
     if (vals.some(v => isNaN(v) || v < 0)) { toast('Tutarlara yalnızca rakam yaz (ör. 10000)'); return; }
     if (!(vals[0] > 0)) { toast('Aylık harçlığını yaz'); $('#suAllow').focus(); return; }
-    [db.allowance, db.cardLimit, db.target, db.startSavings] = vals;
+    [db.allowance, db.target] = vals; db.cardLimit = 0; db.startSavings = 0; // ikisi Plan'dan eklenir
     const pd = parseInt($('#suDay').value); db.payDay = pd >= 1 && pd <= 31 ? pd : 15;
     db.startMonth = ymKey(...curPeriod()); cur = (([y, m]) => ({ y, m }))(curPeriod());
+    ['filiz-mail-subs-1', 'filiz-bal-2026-12-09'].forEach(k => localStorage.setItem(k, '1')); // tek seferlik eski düzeltmeler yeni kullanıcıya uygulanmasın
     db.setup = true; save(); hide(); render(); toast('Hazırsın! İlk harcamanı + ile ekle');
   };
 
@@ -1581,45 +1535,27 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
   $$('[data-go]').forEach(b => b.onclick = () => setView(b.dataset.go));
   $('#prevM').onclick = () => { cur = cur.m === 0 ? { y: cur.y - 1, m: 11 } : { y: cur.y, m: cur.m - 1 }; render('fromL'); };
   $('#nextM').onclick = () => { cur = cur.m === 11 ? { y: cur.y + 1, m: 0 } : { y: cur.y, m: cur.m + 1 }; render('fromR'); };
-  // Ekranı yana kaydırarak ay değiştir
-  let sx = null, sy = null;
-  $('main').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  $('main').addEventListener('touchend', e => {
-    if (sx === null || view === 'plan' || view === 'ayarlar' || e.target.closest('.chart, .swiper')) return;
-    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) (dx > 0 ? $('#prevM') : $('#nextM')).click();
-  });
 
   // ---------- Ayarlar: tema ----------
-  const ACC = { sari: 'Sarı', yesil: 'Yeşil', mavi: 'Mavi', mor: 'Mor', pembe: 'Pembe', turuncu: 'Turuncu' };
-  const themeCfg = () => { try { return { mode: 'dark', accent: 'sari', ...JSON.parse(localStorage.getItem('filiz-theme') || '{}') }; } catch { return { mode: 'dark', accent: 'sari' }; } };
+  const themeCfg = () => { try { return { mode: 'dark', ...JSON.parse(localStorage.getItem('filiz-theme') || '{}') }; } catch { return { mode: 'dark' }; } };
   const sysLight = matchMedia('(prefers-color-scheme: light)');
   function applyTheme() {
     const t = themeCfg(), m = t.mode === 'system' ? (sysLight.matches ? 'light' : 'dark') : t.mode, h = document.documentElement;
-    h.dataset.theme = m; h.dataset.accent = t.accent;
+    h.dataset.theme = m;
     $('meta[name="theme-color"]').setAttribute('content', m === 'light' ? '#f2f2f7' : '#000000');
     $('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute('content', m === 'light' ? 'default' : 'black-translucent');
   }
   function paintTheme() {
     const t = themeCfg();
     seg($('#themeMode'), 'm', t.mode);
-    $$('#accents button').forEach(b => b.classList.toggle('on', b.dataset.a === t.accent));
-    $('#accentLbl').textContent = ACC[t.accent] || '';
   }
   const setTheme = ch => { localStorage.setItem('filiz-theme', JSON.stringify({ ...themeCfg(), ...ch })); applyTheme(); paintTheme(); render(); };
   $$('#themeMode button').forEach(b => b.onclick = () => setTheme({ mode: b.dataset.m }));
-  $$('#accents button').forEach(b => b.onclick = () => setTheme({ accent: b.dataset.a }));
   sysLight.addEventListener?.('change', () => { if (themeCfg().mode === 'system') { applyTheme(); render(); } });
   applyTheme();
-  $('#openSet').onclick = $('#openSet2').onclick = () => setView('ayarlar');
+  $('#openSet2').onclick = () => setView('ayarlar');
   $('#setBack').onclick = () => setView('plan');
 
-  // Hesap / Kart kutusu: kaydırınca noktalar, noktaya dokununca kaydır
-  (() => {
-    const sw = $('#pocketSwiper'), dots = $$('#pocketDots button');
-    sw.addEventListener('scroll', () => { const i = Math.round(sw.scrollLeft / sw.clientWidth); dots.forEach((d, j) => d.classList.toggle('on', i === j)); }, { passive: true });
-    dots.forEach((d, j) => d.onclick = () => sw.scrollTo({ left: j * sw.clientWidth, behavior: 'smooth' }));
-  })();
   // Hesap bakiyesini düzelt: bu dönemin kalanı verilen tutara eşit olsun diye fark kadar kayıt ekle
   function setBalance(target) {
     const mo = month(...curPeriod()), diff = Math.round((mo.left - target) * 100) / 100;
@@ -1848,7 +1784,7 @@ html[data-accent="turuncu"] { --brand: #ff8a1f; --brand-rgb: 255,138,31; --brand
 
   // Mailden bulunan abonelikleri bir kez ekle (aynı adda olan varsa atla)
   const MAIL_SUBS = 'filiz-mail-subs-1';
-  if (!localStorage.getItem(MAIL_SUBS)) {
+  if (db.setup && !localStorage.getItem(MAIL_SUBS)) {
     const found = [
       { key: 's sport', name: 'S Sport Plus', amount: 399, day: 4, start: '2026-12' },
       { key: 'hbo', name: 'HBO Max', amount: 229.9, day: 28, start: '2026-11', next: { from: '2027-01', amount: 259.9 } },
