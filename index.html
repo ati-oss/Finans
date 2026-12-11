@@ -255,9 +255,8 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 /* Görünüm geçişleri */
 .view { display: none; }
 .view.on { display: block; }
-.view.on > * { animation: rise .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
+.view.on > * { animation: riseSoft .55s var(--ease) both; animation-delay: calc(var(--i, 0) * 55ms); }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
-.view.on > * { animation-name: riseSoft; }
 @keyframes riseSoft { from { opacity: 0; transform: translateY(12px) scale(.985); filter: blur(6px); } }
 .view.on.fromL > * { animation-name: fromL; }
 .view.on.fromR > * { animation-name: fromR; }
