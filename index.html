@@ -371,10 +371,10 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .seg.mini.center { width: 180px; margin: 0 auto 18px; }
 .seg.mini button.on { color: var(--on-brand); }
 .seg.mini .pill { background: var(--brand); }
-.cats { display: flex; gap: 6px; overflow-x: auto; margin: 0 -20px; padding: 2px 20px 6px; scrollbar-width: none; touch-action: pan-x; }
-.cats::-webkit-scrollbar { display: none; }
-.cat { flex: none; width: 62px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 11.5px; font-weight: 600; display: grid; justify-items: center; gap: 5px; cursor: pointer; padding: 0; }
-.cat i { font-style: normal; width: 50px; height: 50px; border-radius: 50%; background: var(--track); display: grid; place-items: center; font-size: 22px; transition: transform .3s var(--spring), background .2s, box-shadow .2s; }
+.cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 2px; padding: 2px 0 6px; }
+@media (max-width: 360px) { .cats { grid-template-columns: repeat(4, 1fr); } }
+.cat { min-width: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 11.5px; font-weight: 600; display: grid; justify-items: center; gap: 5px; cursor: pointer; padding: 0; }
+.cat i { font-style: normal; width: 46px; height: 46px; border-radius: 50%; background: var(--track); display: grid; place-items: center; font-size: 22px; transition: transform .3s var(--spring), background .2s, box-shadow .2s; }
 .cat.on { color: var(--ink); }
 .cat.on i { background: var(--brand-soft); box-shadow: inset 0 0 0 2px var(--brand); transform: scale(1.06); }
 .cat:active i { transform: scale(.9); }
@@ -490,10 +490,10 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
           <div class="cap" id="heroCap">Hesabında bu dönem kalan</div>
           <div class="big num" id="heroLeft">₺0</div>
           <div class="muted num" id="heroOf"></div>
-          <div class="daily" id="daily"></div>
-          <button class="fixbal" id="fixBal">Bankadaki tutar farklı mı? <u>Düzelt</u></button>
         </div>
       </div>
+      <div class="daily" id="daily"></div>
+      <button class="fixbal" id="fixBal">Bankadaki tutar farklı mı? <u>Düzelt</u></button>
     </div>
 
     <div class="card" id="periodCard">
@@ -583,6 +583,12 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       <p class="muted" style="margin:0 0 14px">Bankanın gönderdiği PDF ekstreyi ya da Excel/CSV dosyasını buradan seç. Harcamalar okunur, sen seçip eklersin. Dosya bu cihazdan çıkmaz.</p>
       <button class="btn primary sm" id="stmtBtn">Dosya seç</button>
       <input type="file" id="stmtFile" accept=".pdf,.xlsx,.xls,.csv,.txt,.ods,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+    </div>
+
+    <div class="card">
+      <div class="h3row"><h3>Kestirmeden ekle</h3></div>
+      <p class="muted" style="margin:0 0 14px">iPhone'daki Kestirmeler uygulaması harcamayı panoya kopyaladıysa buradan Filiz'e alırsın. Kurulumu kullanım kitapçığının 8. bölümünde.</p>
+      <button class="btn sm" id="qaBtn2">Panodan al</button>
     </div>
 
     <button class="card setlink" id="openSet2"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
@@ -893,6 +899,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const ml = $('#monthLbl'), lbl = pLabel(cur.y, cur.m);
     if (ml.textContent !== lbl) { ml.textContent = lbl; ml.classList.remove('swap'); void ml.offsetWidth; ml.classList.add('swap'); }
     moveGlide();
+    $('#qaBtn').hidden = !(db.qaSeen && db.qaSeen.length); // Kestirmeyi hiç kullanmayan için anlamsız
     const v = $('#v-' + view);
     ({ ozet: renderOzet, harcama: renderHarcama, birikim: renderBirikim, plan: renderPlan, ayarlar: renderAyarlar })[view]();
     v.classList.remove('fromL', 'fromR');
@@ -946,7 +953,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     // Filiz'e başlamadan önceki dönemlerde harçlık sayılmaz: kalan yerine harcananı göster
     $('#heroCap').textContent = mo.active ? 'Hesabında bu dönem kalan' : 'Bu dönem hesaptan harcadığın';
     countTo($('#heroLeft'), mo.active ? mo.left : mo.hesap);
-    $('#heroOf').textContent = mo.active ? `${tl0(mo.income)} gelirden ${tl0(mo.hesap)} harcandı` : 'Filiz\'i kullanmaya başlamadan önceki dönem';
+    $('#heroOf').textContent = mo.active ? `Harcanan ${tl0(mo.hesap)} / ${tl0(mo.income)}` : 'Filiz\'i kullanmaya başlamadan önceki dönem';
 
     const daily = $('#daily');
     if (isNow()) {
@@ -1063,7 +1070,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       const dd = new Date(d + 'T12:00:00');
       const lbl = d === todayStr() ? 'Bugün' : d === isoLocal(yest) ? 'Dün' : dd.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
       const daySum = items.filter(t => t.kind === 'gider').reduce((a, t) => a + t.amount, 0);
-      return `<section class="day"><h3 class="dh"><span>${lbl}</span><span class="num">${daySum ? tl0(daySum) : ''}</span></h3>
+      return `<section class="day"><h3 class="dh"><span>${lbl}</span><span class="num">${daySum ? tl(daySum) : ''}</span></h3>
         <div class="rows">${items.map(t => itemHTML(t, j++, true)).join('')}</div></section>`;
     }).join('') + `</div>`;
     bindItems($('#txGroups'));
@@ -1072,6 +1079,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#hSearch').oninput = () => renderHarcama(true);
 
   // ---------- Birikim ----------
+  let chartW = 0; // son çizilen grafik genişliği
 
   // Hedefler: toplam birikim her hedefe ne kadar yetiyor
   function renderGoals(total) {
@@ -1111,15 +1119,16 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     // son 6 ay grafiği
     const months = [];
     const [cy, cm] = curPeriod();
-    for (let i = 5; i >= 0; i--) { const d = new Date(cy, cm - i, 1); months.push(month(d.getFullYear(), d.getMonth())); }
-    const vals = months.map(mo => mo.active ? mo.left : 0);
-    const W = 600, T = 22, B = Math.min(...vals) < 0 ? 50 : 30, H = 180 + T + B, L = 8, R = 8;
+    for (let i = 5; i >= 0; i--) { const d = new Date(cy, cm - i, 1); const mo = month(d.getFullYear(), d.getMonth()); if (mo.active || i === 0) months.push(mo); }
+    const vals = months.map(mo => mo.active ? mo.left : 0), n = months.length;
+    // Ekrandaki gerçek genişlikte çiz: yazılar küçülmesin
+    const W = chartW = Math.round($('#saveChart').clientWidth) || 340, T = 22, B = Math.min(...vals) < 0 ? 50 : 30, H = 150 + T + B, L = 8, R = 8;
     const maxV = Math.max(1, ...vals), minV = Math.min(0, ...vals);
     const ph = H - T - B, y = v => T + (maxV - v) / (maxV - minV) * ph, y0 = y(0);
-    const gw = (W - L - R) / 6, bw = Math.min(44, gw * 0.55);
+    const gw = (W - L - R) / n, bw = Math.min(44, gw * 0.55);
     let svg = `<line x1="${L}" x2="${W - R}" y1="${y0}" y2="${y0}" stroke="var(--ink-3)" stroke-opacity=".5"/>`;
     months.forEach((mo, i) => {
-      const v = vals[i], cx = L + gw * i + gw / 2, x = cx - bw / 2, isCur = i === 5;
+      const v = vals[i], cx = L + gw * i + gw / 2, x = cx - bw / 2, isCur = i === n - 1;
       if (mo.active && v !== 0) {
         const top = Math.min(y(v), y0), h = Math.max(2, Math.abs(y(v) - y0)), r = Math.min(6, h);
         const col = v < 0 ? 'var(--critical)' : 'var(--brand)';
@@ -1129,11 +1138,11 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
         svg += `<path class="colb ${v < 0 ? 'neg' : ''}" style="animation-delay:${i * 70}ms" d="${d}" fill="${col}" fill-opacity="${isCur ? .45 : 1}"/>`;
         svg += `<text class="lbl" x="${cx}" y="${v >= 0 ? top - 7 : y0 + h + 15}" text-anchor="middle">${short(v)}</text>`;
       }
-      svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" style="${isCur ? 'fill:var(--ink);font-weight:600' : ''}">${dShort(pStart(mo.y, mo.m))}${isCur ? '*' : ''}</text>`;
+      svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" style="${isCur ? 'fill:var(--ink);font-weight:600' : ''}">${isCur ? 'Bu dönem' : dShort(pStart(mo.y, mo.m))}</text>`;
       svg += `<rect class="hit" data-i="${i}" x="${L + gw * i}" y="0" width="${gw}" height="${H}" fill="transparent" rx="10"/>`;
     });
-    $('#saveChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Son 6 ayda harçlıktan artan para">${svg}</svg>`;
-    $('#saveDetail').textContent = 'Ayrıntı için bir döneme dokun. * devam eden dönem';
+    $('#saveChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dönemlere göre harçlıktan artan para">${svg}</svg>`;
+    $('#saveDetail').textContent = 'Ayrıntı için bir döneme dokun.';
     renderGoals(s.total);
     $$('#saveChart .hit').forEach(r => r.onpointerdown = r.onpointerenter = () => {
       const mo = months[+r.dataset.i];
@@ -1200,7 +1209,6 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     $('#txNote').placeholder = txKind === 'gelir' ? 'ör. Bayram harçlığı' : 'Not ekle';
     $('#txCats').innerHTML = catOrder().map(([k, e, n]) => `<button class="cat ${k === txCat ? 'on' : ''}" data-c="${k}"><i>${e}</i>${n}</button>`).join('');
     $$('#txCats .cat').forEach(c => c.onclick = () => { txCat = c.dataset.c; $$('#txCats .cat').forEach(x => x.classList.toggle('on', x === c)); });
-    const on = $('#txCats .cat.on'); if (on) $('#txCats').scrollLeft = Math.max(0, on.offsetLeft - 20 - 70);
   }
   function openTx(t) {
     txEdit = t || null;
@@ -1502,7 +1510,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const on = $('.tabbar .tab.on'), g = $('#glide');
     if (on && g) g.style.transform = `translateX(${on.offsetLeft}px)`;
   }
-  addEventListener('resize', moveGlide);
+  let rsz; addEventListener('resize', () => { moveGlide(); clearTimeout(rsz); rsz = setTimeout(() => { if (view === 'birikim' && Math.round($('#saveChart').clientWidth) !== chartW) renderBirikim(); }, 200); });
   // Kayıt eklenince + düğmesinden sarı parçacıklar
   function celebrate() {
     const b = $('#addBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
@@ -1629,6 +1637,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     db.qaSeen = [...seen].slice(-300);
     save(); return n;
   }
+  $('#qaBtn2').onclick = () => $('#qaBtn').onclick();
   $('#qaBtn').onclick = async () => {
     let text = '';
     try { text = await navigator.clipboard.readText(); } catch { toast("Pano okunamadı. Safari sorarsa 'Yapıştır'a dokun"); return; }
@@ -1740,7 +1749,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const cfg = lockCfg(), fid = await canFid();
     $('#lockInfo').textContent = !cfg ? 'Açınca Filiz her açılışta ve uygulamaya her dönüşünde Face ID ister. Face ID olmazsa 4 haneli PIN ile açılır.'
       : cfg.cred ? 'Açık: Face ID ya da PIN ile açılıyor.' : 'Açık: PIN ile açılıyor.' + (fid ? ' Face ID de ekleyebilirsin.' : '');
-    $('#lockToggle').textContent = cfg ? 'Kilidi kapat' : 'Kilidi aç';
+    $('#lockToggle').textContent = cfg ? 'Kilidi kapat' : 'Kilit kur';
     $('#lockFidBtn').hidden = !cfg || !fid;
     $('#lockFidBtn').textContent = cfg?.cred ? "Face ID'yi kaldır" : 'Face ID ekle';
   }
