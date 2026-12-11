@@ -5,7 +5,9 @@
 - `index.html`: uygulamanın tamamı (stil, arayüz, mantık tek dosyada)
 - `ekstre.js`: banka ekstresi (PDF/Excel/CSV) okuma
 - `lib/`: pdf.js ve SheetJS, değiştirilmeden kullanılan hazır kütüphaneler
-- `sw.js`: service worker (şu an boş)
+- `sw.js`: service worker; uygulama dosyalarını önbelleğe alır, internetsiz açılmayı sağlar (önce ağ, sonra önbellek)
+- `tests/denetim.js`: 26 maddelik uçtan uca denetim
+- `gizlilik.html`: gizlilik ve kullanım koşulları
 - Veriler tarayıcının `localStorage`'ında `filiz-` ile başlayan anahtarlarda durur.
 
 ## Working preferences

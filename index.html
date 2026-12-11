@@ -154,7 +154,6 @@ html.reveal::view-transition-old(root), html.reveal::view-transition-new(root) {
 .item .ic { width: 40px; height: 40px; border-radius: 12px; background: var(--track); display: grid; place-items: center; font-size: 19px; flex: none; }
 .item .ic.logo { background: var(--bc); color: #fff; font-weight: 800; font-size: 17px; overflow: hidden; }
 .item .ic.logo > * { grid-area: 1 / 1; }
-.item .ic.logo img { width: 32px; height: 32px; object-fit: contain; }
 .item .mid { flex: 1; min-width: 0; }
 .item .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item .s { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
@@ -768,7 +767,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   ];
   const CAT = Object.fromEntries(CATS.map(([k, e, n]) => [k, { e, n }]));
   CAT.abonelik = { e: '🔁', n: 'Abonelik' };
-  // Abonelik logoları: addaki anahtar kelimeden sitenin simgesini bul; bulunamazsa renkli baş harf
+  // Abonelik simgesi: addaki anahtar kelimeden marka rengi, üstünde baş harf (dışarıdan resim çekilmez)
   const BRANDS = [
     ['s sport', '#e30613'], ['hbo', '#5822b4'], ['spotify', '#1db954'],
     ['youtube', '#ff0000'], ['prime video', '#1a98ff'], ['amazon', '#ff9900'],
@@ -810,7 +809,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   let db;
   try { db = norm(JSON.parse(localStorage.getItem(KEY))); } catch { db = blank(); }
   let saveWarned = false;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); saveWarned = false; } catch { if (!saveWarned) { saveWarned = true; alert('Kaydedilemedi: cihazda yer kalmamış olabilir. Ayarlar\'dan yedek al, sonra biraz yer aç.'); } } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); saveWarned = false; return true; } catch { if (!saveWarned) { saveWarned = true; alert('Kaydedilemedi: cihazda yer kalmamış olabilir. Ayarlar\'dan yedek al, sonra biraz yer aç.'); } return false; } };
 
   // ---------- Harçlık dönemi (ör. 15'inden ertesi ayın 14'üne) ----------
   const dIn = (y, m) => new Date(y, m + 1, 0).getDate();
@@ -1336,7 +1335,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       const d = JSON.parse(await f.text());
       if (!Array.isArray(d.tx) || !Array.isArray(d.subs)) throw 0;
       if (!confirm(`Yedekte ${d.tx.length} kayıt var. Şu anki verilerin yerine geçsin mi?`)) return;
-      db = { ...norm(d), setup: true }; save(); render(); toast('Yedek yüklendi');
+      db = { ...norm(d), setup: true }; const saved = save(); render(); if (saved) toast('Yedek yüklendi');
     } catch { alert('Bu dosya geçerli bir Filiz yedeği değil.'); }
     e.target.value = '';
   };
@@ -1691,16 +1690,16 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function paintNudge() {
-    if (!standalone && db.setup && Date.now() > +(localStorage.getItem('filiz-install-snooze') || 0)) {
+    const days = db.lastBackup ? Math.floor((Date.now() - db.lastBackup) / 864e5) : null;
+    const snooze = +(localStorage.getItem('filiz-nudge-snooze') || 0);
+    const show = db.tx.length >= 3 && (days === null || days >= 7) && Date.now() > snooze;
+    if (!show && !standalone && db.setup && Date.now() > +(localStorage.getItem('filiz-install-snooze') || 0)) {
       $('#nudge').innerHTML = `<div class="nudge"><span style="font-size:22px">📲</span>
       <span class="grow"><b>Ana ekrana ekle</b>${ios ? 'Safari\'de Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokun.' : 'Tarayıcı menüsünden “Uygulamayı yükle”yi seç.'} Uygulama gibi açılır, verilerin silinmez.</span>
       <button class="x" id="nudgeX" aria-label="Sonra">✕</button></div>`;
       $('#nudgeX').onclick = () => { localStorage.setItem('filiz-install-snooze', Date.now() + 7 * 864e5); paintNudge(); };
       return;
     }
-    const days = db.lastBackup ? Math.floor((Date.now() - db.lastBackup) / 864e5) : null;
-    const snooze = +(localStorage.getItem('filiz-nudge-snooze') || 0);
-    const show = db.tx.length >= 3 && (days === null || days >= 7) && Date.now() > snooze;
     $('#nudge').innerHTML = show ? `<div class="nudge"><span style="font-size:22px">☁️</span>
       <span class="grow"><b>Yedek alma zamanı</b>${days === null ? 'Henüz hiç yedek almadın.' : `Son yedeğin ${days} gün önce.`}</span>
       <button class="btn brand sm" id="nudgeGo">Yedek al</button><button class="x" id="nudgeX" aria-label="Sonra">✕</button></div>` : '';
