@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gizlilik ve kullanım koşulları · Filiz</title>
+<meta name="description" content="Filiz hiçbir kişisel veriyi toplamaz. Girdiğin her şey yalnızca senin cihazında saklanır.">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml">
+<style>
+  :root { color-scheme: light dark; --ink: #1c1c1e; --ink-2: #555; --page: #f2f2f7; --card: #fff; --brand-ink: #7a5d00; }
+  @media (prefers-color-scheme: dark) { :root { --ink: #fff; --ink-2: #a1a1a6; --page: #000; --card: #141414; --brand-ink: #f5c400; } }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 680px; margin: 0 auto; padding: calc(28px + env(safe-area-inset-top)) 22px 60px; }
+  a { color: var(--brand-ink); font-weight: 600; }
+  .top { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 20px; min-height: 44px; }
+  .top img { width: 32px; height: 32px; }
+  h1 { font-size: 32px; line-height: 1.15; letter-spacing: -0.03em; margin: 22px 0 6px; }
+  h2 { font-size: 20px; margin: 30px 0 6px; }
+  .muted { color: var(--ink-2); }
+  .card { background: var(--card); border-radius: 18px; padding: 16px 18px; margin: 18px 0; }
+  li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <a class="top" href="./"><img src="icons/logo.svg" alt="">Filiz</a>
+  <h1>Gizlilik ve kullanım koşulları</h1>
+  <p class="muted">Son güncelleme: 11 Aralık 2026</p>
+
+  <div class="card"><b>Kısaca:</b> Filiz senden hiçbir bilgi toplamaz. Hesap açman gerekmez. Girdiğin her şey yalnızca kendi cihazındaki tarayıcıda saklanır. Filiz'i geliştiren kişi de dahil kimse verilerini göremez.</div>
+
+  <h2>Hangi veriler, nerede saklanır?</h2>
+  <p>Harçlık tutarın, harcamaların, aboneliklerin, hedeflerin ve ayarların cihazındaki tarayıcının kendi deposunda (localStorage) durur. Bu veriler hiçbir sunucuya gönderilmez. Filiz'in bir sunucusu, veritabanı ya da kullanıcı hesabı yoktur.</p>
+
+  <h2>Neler kullanılmaz?</h2>
+  <ul>
+    <li>Reklam yoktur.</li>
+    <li>İstatistik ya da takip aracı (analytics) yoktur.</li>
+    <li>Çerez kullanılmaz.</li>
+    <li>Verilerin satılmaz ve kimseyle paylaşılmaz, çünkü elimizde değildir.</li>
+  </ul>
+
+  <h2>İnternet bağlantısı ne için kullanılır?</h2>
+  <p>Yalnızca uygulamanın kendi dosyalarını indirmek için. Filiz, GitHub Pages üzerinden yayınlanır. GitHub, her web sitesinde olduğu gibi, sayfayı açtığında IP adresin gibi teknik bilgileri görebilir. Bunun için <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHub'ın gizlilik bildirimine</a> bakabilirsin. Uygulama bir kez açıldıktan sonra internetsiz de çalışır.</p>
+
+  <h2>Banka ekstresi</h2>
+  <p>Ekstre dosyası (PDF, Excel ya da CSV) yalnızca senin cihazında okunur ve hiçbir yere yüklenmez. PDF şifresi de yalnızca dosyayı açmak için kullanılır, saklanmaz.</p>
+
+  <h2>Uygulama kilidi (Face ID ve PIN)</h2>
+  <p>Face ID doğrulamasını cihazının kendisi yapar. Yüz verin Filiz'e hiç gelmez. PIN'in açık hâliyle değil, geri çevrilemeyen bir özet (hash) olarak saklanır. Kilit, verilerini başkalarının gözünden saklayan bir perdedir. Verilerin cihazda şifrelenmez.</p>
+
+  <h2>Yedekler</h2>
+  <p>"Yedek al" dediğinde verilerin bir dosya olarak cihazına iner. Bu dosyayı nereye koyacağın (ör. iCloud Drive) senin seçimindir. O andan sonra dosyanın güvenliği o hizmetin kurallarına bağlıdır.</p>
+
+  <h2>Verilerini nasıl silersin?</h2>
+  <p>Filiz'de <b>Plan → Ayarlar → Tüm verileri sil</b>'e dokun. Tarayıcının site verilerini silmek ya da uygulamayı ana ekrandan kaldırmak da verileri siler. Yedeğin yoksa silinen veriler geri getirilemez.</p>
+
+  <h2>Kullanım koşulları</h2>
+  <ul>
+    <li>Filiz ücretsizdir ve "olduğu gibi" sunulur.</li>
+    <li>Gösterilen tutarlar ve öneriler senin girdiğin bilgilere dayanır. Bunlar finansal danışmanlık değildir. Önemli kararlarda bankanın gösterdiği tutarı esas al.</li>
+    <li>Verilerin yalnızca cihazında durduğu için cihaz kaybolursa ya da tarayıcı verileri silinirse kayıtlar da gider. Düzenli yedek almanı öneririz.</li>
+  </ul>
+
+  <h2>İletişim</h2>
+  <p>Soru, öneri ya da hata bildirimi için <a href="https://github.com/ati-oss/Finans/issues" rel="noopener">GitHub üzerinden yazabilirsin</a>.</p>
+
+  <p style="margin-top:36px"><a href="./">← Filiz'e dön</a></p>
+</main>
+</body>
+</html>

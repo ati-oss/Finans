@@ -21,7 +21,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  // Yalnızca kendi dosyalarımız; abonelik logoları gibi dış istekler olduğu gibi geçer
+  // Yalnızca kendi dosyalarımız
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   const fromCache = () => caches.match(req, { ignoreSearch: true })
     .then(hit => hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined));

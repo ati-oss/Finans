@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Filiz</title>
+<title>Filiz · Öğrenci bütçe ve birikim uygulaması</title>
+<meta name="description" content="Harçlığını, kartını ve aboneliklerini tek yerde izle; her gün ne kadar harcayabileceğini gör, birikim hedefine ulaş. Ücretsiz, reklamsız, verilerin yalnızca senin cihazında.">
+<link rel="canonical" href="https://ati-oss.github.io/Finans/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Filiz">
+<meta property="og:locale" content="tr_TR">
+<meta property="og:title" content="Filiz · Harçlığın nereye gidiyor, artık biliyorsun">
+<meta property="og:description" content="Öğrenciler için sade bütçe ve birikim uygulaması. Ücretsiz, reklamsız, hesap açmadan; verilerin yalnızca senin cihazında.">
+<meta property="og:url" content="https://ati-oss.github.io/Finans/">
+<meta property="og:image" content="https://ati-oss.github.io/Finans/icons/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -143,8 +155,6 @@ html.reveal::view-transition-old(root), html.reveal::view-transition-new(root) {
 .item .ic.logo { background: var(--bc); color: #fff; font-weight: 800; font-size: 17px; overflow: hidden; }
 .item .ic.logo > * { grid-area: 1 / 1; }
 .item .ic.logo img { width: 32px; height: 32px; object-fit: contain; }
-.item .ic.logo.ok { background: transparent; }
-.item .ic.logo.ok span { visibility: hidden; }
 .item .mid { flex: 1; min-width: 0; }
 .item .t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .item .s { font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
@@ -420,7 +430,7 @@ html.locked header, html.locked main, html.locked .tabbar { visibility: hidden; 
 .nudge { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
 .nudge .grow { flex: 1; color: var(--ink-2); }
 .nudge b { color: var(--ink); display: block; font-size: 15px; }
-.nudge .x { background: none; border: 0; color: var(--ink-2); font-size: 18px; padding: 4px; cursor: pointer; }
+.nudge .x { background: none; border: 0; color: var(--ink-2); font-size: 18px; padding: 4px; cursor: pointer; min-width: 44px; min-height: 44px; margin: -8px -8px -8px 0; }
 /* Erişilebilirlik: görünüşü değiştirmeden dokunma alanını en az 44 piksele büyüt */
 .qa, .month button, .link { position: relative; }
 .qa::before, .month button::before, .link::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
@@ -449,7 +459,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 </head>
 <body>
 <script>try { if (localStorage.getItem('filiz-lock')) document.documentElement.classList.add('locked'); } catch (e) {}</script>
-<div class="lock" id="lock" aria-modal="true" role="dialog">
+<div class="lock" id="lock" aria-modal="true" role="dialog" aria-labelledby="lockTitle">
   <img src="icons/logo.svg" alt="">
   <h2 id="lockTitle">Filiz kilitli</h2>
   <p id="lockMsg">PIN'ini gir ya da Face ID kullan</p>
@@ -634,6 +644,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       <p class="small" id="lastBackup" style="margin:10px 0 0"></p>
     </div>
     <button class="btn danger" id="wipeBtn">Tüm verileri sil</button>
+    <p class="small" style="margin:18px 0 0"><a class="link" href="gizlilik.html" style="display:inline-block;padding:12px 0">Gizlilik ve kullanım koşulları</a></p>
   </section>
 </main>
 
@@ -667,9 +678,9 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 </div>
 
 <!-- Ekstre önizleme -->
-<div class="sheet" id="sImp" role="dialog" aria-modal="true">
+<div class="sheet" id="sImp" role="dialog" aria-modal="true" aria-labelledby="impTitle">
   <div class="grab"></div>
-  <h3>Ekstreden ekle</h3>
+  <h3 id="impTitle">Ekstreden ekle</h3>
   <p class="muted" style="margin:0 0 10px" id="impInfo"></p>
   <label class="l">Bu ekstre hangisinin?</label>
   <div class="seg" id="impSource"><span class="pill"></span><button data-s="hesap">Banka hesabı</button><button data-s="kart">Kredi kartı</button></div>
@@ -684,9 +695,9 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 </div>
 
 <!-- Bakiye düzeltme -->
-<div class="sheet" id="sBal" role="dialog" aria-modal="true">
+<div class="sheet" id="sBal" role="dialog" aria-modal="true" aria-labelledby="balTitle">
   <div class="grab"></div>
-  <h3>Hesabında şu an ne kadar var?</h3>
+  <h3 id="balTitle">Hesabında şu an ne kadar var?</h3>
   <p class="muted" style="margin:0 0 6px" id="balInfo"></p>
   <div class="amount"><input id="balAmt" class="num" inputmode="decimal" placeholder="₺0" autocomplete="off"></div>
   <div class="acts"><span class="grow"></span>
@@ -696,7 +707,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 </div>
 
 <!-- Abonelik -->
-<div class="sheet" id="sSub" role="dialog" aria-modal="true">
+<div class="sheet" id="sSub" role="dialog" aria-modal="true" aria-labelledby="subTitle">
   <div class="grab"></div>
   <h3 id="subTitle">Abonelik ekle</h3>
   <label class="l" for="subName">Adı</label><input id="subName" placeholder="ör. Spotify, iCloud, YouTube Premium">
@@ -714,7 +725,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 </div>
 
 <!-- Hedef -->
-<div class="sheet" id="sGoal" role="dialog" aria-modal="true">
+<div class="sheet" id="sGoal" role="dialog" aria-modal="true" aria-labelledby="goalTitle">
   <div class="grab"></div>
   <h3 id="goalTitle">Hedef ekle</h3>
   <p class="muted" style="margin:0">Biriktirip almak istediğin bir şey: kulaklık, tatil, konser bileti…</p>
@@ -731,10 +742,10 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 </div>
 
 <!-- İlk açılış -->
-<div class="sheet" id="sSetup" role="dialog" aria-modal="true">
+<div class="sheet" id="sSetup" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
   <div class="grab"></div>
   <div style="text-align:center;margin:6px 0 10px"><img src="icons/logo.svg" alt="" width="64" height="64"></div>
-  <h3 style="text-align:center">Filiz'e hoş geldin</h3>
+  <h3 id="setupTitle" style="text-align:center">Filiz'e hoş geldin</h3>
   <p class="muted" style="text-align:center;margin:0 0 6px">Üç soruyla başlayalım. Hepsini sonra Plan'dan değiştirebilirsin.</p>
   <label class="l" for="suAllow">Aylık harçlığın (₺)</label><input id="suAllow" class="num" inputmode="decimal" placeholder="ör. 10000">
   <label class="l" for="suDay">Harçlık ayın kaçında yatıyor?</label><input id="suDay" class="num" inputmode="numeric" placeholder="ör. 15">
@@ -759,28 +770,27 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   CAT.abonelik = { e: '🔁', n: 'Abonelik' };
   // Abonelik logoları: addaki anahtar kelimeden sitenin simgesini bul; bulunamazsa renkli baş harf
   const BRANDS = [
-    ['s sport', 'ssportplus.com', '#e30613'], ['hbo', 'hbomax.com', '#5822b4'], ['spotify', 'spotify.com', '#1db954'],
-    ['youtube', 'youtube.com', '#ff0000'], ['prime video', 'primevideo.com', '#1a98ff'], ['amazon', 'amazon.com.tr', '#ff9900'],
-    ['prime', 'amazon.com.tr', '#ff9900'], ['netflix', 'netflix.com', '#e50914'], ['disney', 'disneyplus.com', '#113ccf'],
-    ['icloud', 'icloud.com', '#3693f3'], ['apple', 'apple.com', '#111111'], ['google', 'one.google.com', '#4285f4'],
-    ['gemini', 'gemini.google.com', '#4285f4'], ['chatgpt', 'chatgpt.com', '#10a37f'], ['claude', 'claude.ai', '#d97757'],
-    ['nba', 'nba.com', '#1d428a'], ['exxen', 'exxen.com', '#ffcc00'], ['blutv', 'blutv.com', '#0091ff'], ['tod', 'todtv.com.tr', '#6c2bd9'],
-    ['tabii', 'tabii.com', '#e4002b'], ['gain', 'gain.tv', '#ff2d55'], ['mubi', 'mubi.com', '#001489'], ['duolingo', 'duolingo.com', '#58cc02'],
-    ['playstation', 'playstation.com', '#003791'], ['xbox', 'xbox.com', '#107c10'], ['steam', 'steampowered.com', '#1b2838'],
-    ['twitch', 'twitch.tv', '#9146ff'], ['discord', 'discord.com', '#5865f2'], ['canva', 'canva.com', '#00c4cc'],
-    ['adobe', 'adobe.com', '#fa0f00'], ['notion', 'notion.so', '#111111'], ['microsoft', 'microsoft.com', '#0078d4'],
-    ['office', 'microsoft.com', '#0078d4'], ['getir', 'getir.com', '#5d3ebc'], ['yemeksepeti', 'yemeksepeti.com', '#ea004b'],
-    ['trendyol', 'trendyol.com', '#f27a1a'], ['hepsiburada', 'hepsiburada.com', '#ff6000'], ['skool', 'skool.com', '#f8d481'],
-    ['fizy', 'fizy.com', '#ffc900'], ['deezer', 'deezer.com', '#a238ff'], ['bein', 'beinconnect.com.tr', '#5c2d91'], ['uber', 'uber.com', '#000000']
+    ['s sport', '#e30613'], ['hbo', '#5822b4'], ['spotify', '#1db954'],
+    ['youtube', '#ff0000'], ['prime video', '#1a98ff'], ['amazon', '#ff9900'],
+    ['prime', '#ff9900'], ['netflix', '#e50914'], ['disney', '#113ccf'],
+    ['icloud', '#3693f3'], ['apple', '#111111'], ['google', '#4285f4'],
+    ['gemini', '#4285f4'], ['chatgpt', '#10a37f'], ['claude', '#d97757'],
+    ['nba', '#1d428a'], ['exxen', '#ffcc00'], ['blutv', '#0091ff'], ['tod', '#6c2bd9'],
+    ['tabii', '#e4002b'], ['gain', '#ff2d55'], ['mubi', '#001489'], ['duolingo', '#58cc02'],
+    ['playstation', '#003791'], ['xbox', '#107c10'], ['steam', '#1b2838'],
+    ['twitch', '#9146ff'], ['discord', '#5865f2'], ['canva', '#00c4cc'],
+    ['adobe', '#fa0f00'], ['notion', '#111111'], ['microsoft', '#0078d4'],
+    ['office', '#0078d4'], ['getir', '#5d3ebc'], ['yemeksepeti', '#ea004b'],
+    ['trendyol', '#f27a1a'], ['hepsiburada', '#ff6000'], ['skool', '#f8d481'],
+    ['fizy', '#ffc900'], ['deezer', '#a238ff'], ['bein', '#5c2d91'], ['uber', '#000000']
   ];
   const PALETTE = ['#2f9e6e', '#3b7ddd', '#c2410c', '#7c3aed', '#db2777', '#0e7490', '#a16207'];
   function subIcon(name) {
     const n = String(name || '').toLocaleLowerCase('tr');
     const b = BRANDS.find(([k]) => n.includes(k));
-    const color = b ? b[2] : PALETTE[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length];
+    const color = b ? b[1] : PALETTE[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length];
     const letter = esc((String(name || '?').trim()[0] || '?').toLocaleUpperCase('tr'));
-    const img = b ? `<img src="https://www.google.com/s2/favicons?domain=${b[1]}&sz=64" alt="" loading="lazy" onload="this.parentNode.classList.add('ok')" onerror="this.remove()">` : '';
-    return `<div class="ic logo" style="--bc:${color}"><span>${letter}</span>${img}</div>`;
+    return `<div class="ic logo" style="--bc:${color}"><span>${letter}</span></div>`;
   }
   const GOAL_EMOJI = ['🎯', '✈️', '🎧', '💻', '📱', '🎟️', '👟', '🛟'];
 
@@ -795,9 +805,12 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     startMonth: null,
     tx: [], subs: [], goals: [], withdrawals: [], lastBackup: null
   });
+  // Kayıtlı veri ya da yedek bozuksa listeler boş başlasın, uygulama yine açılsın
+  const norm = d => { const o = { ...blank(), ...(d && typeof d === 'object' && !Array.isArray(d) ? d : {}) }; for (const k of ['tx', 'subs', 'goals', 'withdrawals']) o[k] = Array.isArray(o[k]) ? o[k].filter(x => x && typeof x === 'object') : []; return o; };
   let db;
-  try { db = { ...blank(), ...JSON.parse(localStorage.getItem(KEY)) }; } catch { db = blank(); }
-  const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+  try { db = norm(JSON.parse(localStorage.getItem(KEY))); } catch { db = blank(); }
+  let saveWarned = false;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); saveWarned = false; } catch { if (!saveWarned) { saveWarned = true; alert('Kaydedilemedi: cihazda yer kalmamış olabilir. Ayarlar\'dan yedek al, sonra biraz yer aç.'); } } };
 
   // ---------- Harçlık dönemi (ör. 15'inden ertesi ayın 14'üne) ----------
   const dIn = (y, m) => new Date(y, m + 1, 0).getDate();
@@ -1323,7 +1336,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       const d = JSON.parse(await f.text());
       if (!Array.isArray(d.tx) || !Array.isArray(d.subs)) throw 0;
       if (!confirm(`Yedekte ${d.tx.length} kayıt var. Şu anki verilerin yerine geçsin mi?`)) return;
-      db = { ...blank(), ...d, setup: true }; save(); render(); toast('Yedek yüklendi');
+      db = { ...norm(d), setup: true }; save(); render(); toast('Yedek yüklendi');
     } catch { alert('Bu dosya geçerli bir Filiz yedeği değil.'); }
     e.target.value = '';
   };
@@ -1674,7 +1687,17 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 
   // ---------- Yedek hatırlatma ----------
   // Haftada bir yedek alınmadıysa Özet'in üstünde küçük bir hatırlatma
+  // Ana ekrana eklenmemişse önce bunu öner: Safari, 7 gün açılmayan sitelerin verisini silebilir
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function paintNudge() {
+    if (!standalone && db.setup && Date.now() > +(localStorage.getItem('filiz-install-snooze') || 0)) {
+      $('#nudge').innerHTML = `<div class="nudge"><span style="font-size:22px">📲</span>
+      <span class="grow"><b>Ana ekrana ekle</b>${ios ? 'Safari\'de Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokun.' : 'Tarayıcı menüsünden “Uygulamayı yükle”yi seç.'} Uygulama gibi açılır, verilerin silinmez.</span>
+      <button class="x" id="nudgeX" aria-label="Sonra">✕</button></div>`;
+      $('#nudgeX').onclick = () => { localStorage.setItem('filiz-install-snooze', Date.now() + 7 * 864e5); paintNudge(); };
+      return;
+    }
     const days = db.lastBackup ? Math.floor((Date.now() - db.lastBackup) / 864e5) : null;
     const snooze = +(localStorage.getItem('filiz-nudge-snooze') || 0);
     const show = db.tx.length >= 3 && (days === null || days >= 7) && Date.now() > snooze;
@@ -1795,6 +1818,8 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   // Açılışta ve 1 dakikadan uzun arka planda kalınca kilitle
   // Arka plana geçerken hemen perdele (uygulama değiştiricide de içerik görünmesin). Geri dönünce Face ID kendiliğinden
   // başlar; sistem penceresi gibi 3 saniyeden kısa ayrılmalarda perde sessizce kalkar.
+  // Uygulama arka planda açık kalıp ertesi gün açılırsa tarihler dünde kalmasın
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && dstr(new Date()) !== todayStr()) location.reload(); });
   let hiddenAt = 0, hideLock = false;
   document.addEventListener('visibilitychange', () => {
     if (!lockCfg()) return;
