@@ -372,7 +372,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .seg.mini button.on { color: var(--on-brand); }
 .seg.mini .pill { background: var(--brand); }
 .cats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px 2px; padding: 2px 0 6px; }
-.cats::-webkit-scrollbar { display: none; }
+@media (max-width: 360px) { .cats { grid-template-columns: repeat(4, 1fr); } }
 .cat { min-width: 0; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: 11.5px; font-weight: 600; display: grid; justify-items: center; gap: 5px; cursor: pointer; padding: 0; }
 .cat i { font-style: normal; width: 46px; height: 46px; border-radius: 50%; background: var(--track); display: grid; place-items: center; font-size: 22px; transition: transform .3s var(--spring), background .2s, box-shadow .2s; }
 .cat.on { color: var(--ink); }
@@ -1079,6 +1079,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#hSearch').oninput = () => renderHarcama(true);
 
   // ---------- Birikim ----------
+  let chartW = 0; // son çizilen grafik genişliği
 
   // Hedefler: toplam birikim her hedefe ne kadar yetiyor
   function renderGoals(total) {
@@ -1121,7 +1122,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     for (let i = 5; i >= 0; i--) { const d = new Date(cy, cm - i, 1); const mo = month(d.getFullYear(), d.getMonth()); if (mo.active || i === 0) months.push(mo); }
     const vals = months.map(mo => mo.active ? mo.left : 0), n = months.length;
     // Ekrandaki gerçek genişlikte çiz: yazılar küçülmesin
-    const W = Math.round($('#saveChart').clientWidth) || 340, T = 22, B = Math.min(...vals) < 0 ? 50 : 30, H = 150 + T + B, L = 8, R = 8;
+    const W = chartW = Math.round($('#saveChart').clientWidth) || 340, T = 22, B = Math.min(...vals) < 0 ? 50 : 30, H = 150 + T + B, L = 8, R = 8;
     const maxV = Math.max(1, ...vals), minV = Math.min(0, ...vals);
     const ph = H - T - B, y = v => T + (maxV - v) / (maxV - minV) * ph, y0 = y(0);
     const gw = (W - L - R) / n, bw = Math.min(44, gw * 0.55);
@@ -1509,7 +1510,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const on = $('.tabbar .tab.on'), g = $('#glide');
     if (on && g) g.style.transform = `translateX(${on.offsetLeft}px)`;
   }
-  let rsz; addEventListener('resize', () => { moveGlide(); clearTimeout(rsz); rsz = setTimeout(() => { if (view === 'birikim') renderBirikim(); }, 200); });
+  let rsz; addEventListener('resize', () => { moveGlide(); clearTimeout(rsz); rsz = setTimeout(() => { if (view === 'birikim' && Math.round($('#saveChart').clientWidth) !== chartW) renderBirikim(); }, 200); });
   // Kayıt eklenince + düğmesinden sarı parçacıklar
   function celebrate() {
     const b = $('#addBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
