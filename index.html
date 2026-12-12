@@ -312,6 +312,9 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { border: 1.5px solid transparent; background: var(--track); color: var(--ink); border-radius: 999px; padding: 8px 12px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: transform .15s var(--ease), background .2s, border-color .2s; }
 .chip:active { transform: scale(.95); }
+.quick { margin: 4px 0 12px; }
+.quick .k { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+.quick .chip { min-height: 44px; }
 .chip.on { background: var(--brand); border-color: var(--brand-ink); color: var(--on-brand); animation: pop .35s var(--spring); }
 @keyframes pop { 50% { transform: scale(1.08); } }
 .imp-list { margin-top: 10px; }
@@ -689,6 +692,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   </div>
   <div class="amount"><input id="txAmt" class="num" inputmode="decimal" placeholder="₺0" autocomplete="off"></div>
   <div class="seg mini center" id="txSource"><span class="pill"></span><button data-s="hesap">Hesap</button><button data-s="kart">Kart</button></div>
+  <div class="quick" id="txQuick" hidden><span class="k">Tek dokunuşla ekle</span><div class="chips"></div></div>
   <div class="cats" id="txCats"></div>
   <div class="txmeta">
     <input id="txNote" placeholder="Not ekle" autocomplete="off" aria-label="Not">
@@ -773,7 +777,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     <div><label class="l" for="suCur">Para birimi</label><select id="suCur"></select></div>
   </div>
   <label class="l" for="suAllow">Aylık harçlığın (₺)</label><input id="suAllow" class="num" inputmode="decimal" placeholder="ör. 10000">
-  <label class="l" for="suDay">Harçlık ayın kaçında yatıyor?</label><input id="suDay" class="num" inputmode="numeric" placeholder="ör. 15">
+  <label class="l" for="suDay">Harçlık ya da burs ayın kaçında yatıyor?</label><input id="suDay" class="num" inputmode="numeric" placeholder="ör. 15">
   <label class="l" for="suTarget">Her ay ne kadar biriktirmek istersin? (₺)</label><input id="suTarget" class="num" inputmode="decimal" placeholder="ör. 1500">
   <div class="acts"><button class="btn brand block" id="suGo">Başlayalım</button></div>
 </div>
@@ -1041,7 +1045,14 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       daily.hidden = false;
       if (mo.left < 0) { daily.className = 'daily bad'; daily.textContent = '⛔ ' + T('Harçlığı {a} aştın', { a: tl0(-mo.left) }); }
       else if (free <= 0) { daily.className = 'daily bad'; daily.textContent = '⚠️ ' + T('Birikim hedefinin {a} altındasın', { a: tl0(-free) }); }
-      else { daily.className = 'daily'; daily.textContent = T('Günde {a} harcayabilirsin', { a: tl0(free / daysLeft) }); }
+      else {
+        // Günlük pay günün başına göre sabit kalsın; bugünkü harcama ondan düşsün (abonelik ve bakiye düzeltmesi hariç)
+        const td = todayStr(), spent = mo.all.filter(t => t.kind === 'gider' && t.source === 'hesap' && t.date === td && !t.subId && !SYS_NOTES.includes(t.note)).reduce((a, t) => a + t.amount, 0);
+        const left = (free + spent) / daysLeft - spent;
+        daily.className = left < 0 ? 'daily bad' : 'daily';
+        daily.textContent = !spent ? T('Günde {a} harcayabilirsin', { a: tl0(free / daysLeft) })
+          : left >= 0 ? T('Bugün {a} daha harcayabilirsin', { a: tl0(left) }) : '⚠️ ' + T('Bugünkü payını {a} aştın', { a: tl0(-left) });
+      }
     } else if (mo.active && isPast()) {
       daily.hidden = false;
       daily.className = mo.left >= 0 ? 'daily' : 'daily bad';
@@ -1282,8 +1293,26 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const top = CATS.filter(c => n[c[0]]).sort((a, b) => n[b[0]] - n[a[0]] || CATS.indexOf(a) - CATS.indexOf(b)).slice(0, 4);
     return [...top, ...CATS.filter(c => !top.includes(c))];
   }
+  // Son 60 günde en az iki kez aynen eklediğin harcamalar (ör. her sabah aynı kahve)
+  function quickList() {
+    const since = dstr(new Date(today0.getTime() - 60 * 864e5)), g = {};
+    db.tx.forEach(t => {
+      if (t.kind !== 'gider' || t.date < since || SYS_NOTES.includes(t.note)) return;
+      const k = [t.cat, t.amount, t.source, t.note || ''].join('|');
+      (g[k] ||= { t, n: 0 }).n++; if (t.date > g[k].t.date) g[k].t = t;
+    });
+    return Object.values(g).filter(x => x.n > 1).sort((a, b) => b.n - a.n || (b.t.date > a.t.date ? 1 : -1)).slice(0, 3).map(x => x.t);
+  }
   function paintTx() {
     seg($('#txKind'), 'k', txKind); seg($('#txSource'), 's', txSource);
+    const ql = txEdit || txKind === 'gelir' ? [] : quickList(), qe = $('#txQuick');
+    qe.hidden = !ql.length;
+    qe.lastChild.innerHTML = ql.map((t, i) => `<button class="chip" data-i="${i}">${(CAT[t.cat] || CAT.diger).e} ${esc(t.note || (CAT[t.cat] || CAT.diger).n)} · ${tl(t.amount)}</button>`).join('');
+    qe.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+      const t = ql[b.dataset.i];
+      txSource = t.source; txCat = t.cat; $('#txAmt').value = numIn(t.amount); $('#txNote').value = t.note || '';
+      $('#txSave').onclick();
+    });
     $('#txSource').hidden = $('#txCats').hidden = txKind === 'gelir';
     $('#txNote').placeholder = T(txKind === 'gelir' ? 'ör. Bayram harçlığı' : 'Not ekle');
     $('#txCats').innerHTML = catOrder().map(([k, e, n]) => `<button class="cat ${k === txCat ? 'on' : ''}" data-c="${k}"><i>${e}</i>${T(n)}</button>`).join('');

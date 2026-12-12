@@ -270,7 +270,6 @@ window.FILIZ_I18N = {
 "Filiz'e hoş geldin": "Selamat datang di Filiz",
 "Üç soruyla başlayalım. Hepsini sonra Plan'dan değiştirebilirsin.": "Kita mulai dengan tiga pertanyaan. Semuanya bisa diubah nanti di Rencana.",
 "Aylık harçlığın (₺)": "Uang saku bulananmu (₺)",
-"Harçlık ayın kaçında yatıyor?": "Tanggal berapa uang saku masuk?",
 "Her ay ne kadar biriktirmek istersin? (₺)": "Berapa yang ingin kamu tabung tiap bulan? (₺)",
 "Başlayalım": "Ayo mulai",
 "Kestirmeden gelenleri al": "Ambil catatan dari Pintasan",
@@ -288,5 +287,9 @@ window.FILIZ_I18N = {
 "ör. 15": "mis. 15",
 "ör. 1500": "mis. 100",
 "Harçlık": "Uang saku",
-"Bakiye düzeltmesi": "Penyesuaian saldo"
+"Bakiye düzeltmesi": "Penyesuaian saldo",
+"Harçlık ya da burs ayın kaçında yatıyor?": "Tanggal berapa uang saku atau beasiswa masuk?",
+"Bugün {a} daha harcayabilirsin": "Hari ini kamu masih bisa belanja {a}",
+"Bugünkü payını {a} aştın": "Lebih {a} dari jatah hari ini",
+"Tek dokunuşla ekle": "Tambah dengan sekali ketuk",
 };

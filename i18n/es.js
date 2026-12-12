@@ -270,7 +270,6 @@ window.FILIZ_I18N = {
 "Filiz'e hoş geldin": "Te damos la bienvenida a Filiz",
 "Üç soruyla başlayalım. Hepsini sonra Plan'dan değiştirebilirsin.": "Empecemos con tres preguntas. Puedes cambiarlo todo luego en Plan.",
 "Aylık harçlığın (₺)": "Tu paga mensual (₺)",
-"Harçlık ayın kaçında yatıyor?": "¿Qué día llega tu paga?",
 "Her ay ne kadar biriktirmek istersin? (₺)": "¿Cuánto quieres ahorrar cada mes? (₺)",
 "Başlayalım": "Empezar",
 "Kestirmeden gelenleri al": "Traer registros de Atajos",
@@ -288,5 +287,9 @@ window.FILIZ_I18N = {
 "ör. 15": "p. ej. 15",
 "ör. 1500": "p. ej. 100",
 "Harçlık": "Paga",
-"Bakiye düzeltmesi": "Ajuste de saldo"
+"Bakiye düzeltmesi": "Ajuste de saldo",
+"Harçlık ya da burs ayın kaçında yatıyor?": "¿Qué día llega tu paga o beca?",
+"Bugün {a} daha harcayabilirsin": "Hoy puedes gastar {a} más",
+"Bugünkü payını {a} aştın": "Te pasaste {a} de lo de hoy",
+"Tek dokunuşla ekle": "Añadir con un toque",
 };
