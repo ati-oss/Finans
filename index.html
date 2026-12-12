@@ -314,7 +314,7 @@ label.l { display: block; font-size: 13px; color: var(--ink-2); margin: 14px 0 6
 .chip:active { transform: scale(.95); }
 .quick { margin: 4px 0 12px; }
 .quick .k { display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
-.quick .chip { min-height: 44px; }
+.quick .chip { min-height: 44px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chip.on { background: var(--brand); border-color: var(--brand-ink); color: var(--on-brand); animation: pop .35s var(--spring); }
 @keyframes pop { 50% { transform: scale(1.08); } }
 .imp-list { margin-top: 10px; }
@@ -1310,6 +1310,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     qe.lastChild.innerHTML = ql.map((t, i) => `<button class="chip" data-i="${i}">${(CAT[t.cat] || CAT.diger).e} ${esc(t.note || (CAT[t.cat] || CAT.diger).n)} · ${tl(t.amount)}</button>`).join('');
     qe.querySelectorAll('.chip').forEach(b => b.onclick = () => {
       const t = ql[b.dataset.i];
+      qe.querySelectorAll('.chip').forEach(x => x.onclick = null); // çift dokunuş iki kayıt eklemesin
       txSource = t.source; txCat = t.cat; $('#txAmt').value = numIn(t.amount); $('#txNote').value = t.note || '';
       $('#txSave').onclick();
     });

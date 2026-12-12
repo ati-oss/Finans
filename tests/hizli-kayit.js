@@ -2,13 +2,14 @@
 const { chromium, devices } = require('playwright');
 const assert = require('assert');
 (async () => {
-  const b = await chromium.launch(); const ds = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+  const b = await chromium.launch(); const ds = n => { const d = new Date(); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
   const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
   const tx = []; let i = 0; const add = (amount, cat, note, date, source = 'hesap') => tx.push({ id: 'x' + i++, created: i, kind: 'gider', amount, source, cat, date, note });
   [1, 2, 3].forEach(n => add(45, 'kafe', 'Kahve', ds(n))); [2, 5].forEach(n => add(25, 'ulasim', '', ds(n)));
   add(300, 'market', 'Market', ds(4)); add(60, 'yemek', 'Yemekhane', today);
   const d = new Date();
-  const db = { setup: true, payDay: 1, allowance: 6000, cardLimit: 0, target: 500, startSavings: 0, startMonth: `${d.getFullYear()}-${String(d.getMonth()).padStart(2,'0')}`, tx, subs: [], goals: [], withdrawals: [], lastBackup: Date.now() };
+  const db = { setup: true, payDay: (d => (d.setDate(d.getDate() - 10), d.getDate()))(new Date()), // dönem son 10 günü kapsasın
+    allowance: 6000, cardLimit: 0, target: 500, startSavings: 0, startMonth: `${d.getFullYear()}-${String(d.getMonth()).padStart(2,'0')}`, tx, subs: [], goals: [], withdrawals: [], lastBackup: Date.now() };
   for (const [name, dev] of [['iphone', devices['iPhone 13']], ['ipad', devices['iPad Pro 11']]]) {
     const ctx = await b.newContext({ ...dev, locale: 'tr-TR' }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.addInitScript(db => { if (!localStorage.getItem('filiz-v1')) localStorage.setItem('filiz-v1', JSON.stringify(db)); localStorage.setItem('filiz-lang','tr'); sessionStorage.setItem('filiz-splash', '1'); }, db);
