@@ -591,6 +591,11 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       <div class="h3row"><h3>Hedeflerin</h3><button class="link" id="addGoal">+ Ekle</button></div>
       <div class="rows" id="goalList"></div>
     </div>
+
+    <div class="card">
+      <div class="h3row"><h3>Arkadaş hesapları</h3><button class="link" id="addDebt">+ Ekle</button></div>
+      <div class="rows" id="debtList"></div>
+    </div>
   </section>
 
   <!-- PLAN -->
@@ -766,12 +771,31 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   </div>
 </div>
 
+<!-- Arkadaş hesabı -->
+<div class="sheet" id="sDebt" role="dialog" aria-modal="true" aria-labelledby="debtTitle">
+  <div class="grab"></div>
+  <h3 id="debtTitle">Arkadaş hesabı ekle</h3>
+  <div class="seg" id="debtDir"><span class="pill"></span><button data-d="alacak">Bana borçlu</button><button data-d="borc">Ben borçluyum</button></div>
+  <label class="l" for="debtName">Kim?</label><input id="debtName" placeholder="ör. Ayşe" autocomplete="off">
+  <div class="row2">
+    <div><label class="l" for="debtAmt">Tutar (₺)</label><input id="debtAmt" class="num" inputmode="decimal"></div>
+    <div><label class="l" for="debtNote">Ne için?</label><input id="debtNote" placeholder="ör. Pizza" autocomplete="off"></div>
+  </div>
+  <div class="row2" id="debtActs" hidden style="margin-top:16px"><button class="btn block" id="debtPaid">Ödendi ✓</button><button class="btn block" id="debtPing">Hatırlat</button></div>
+  <div class="acts">
+    <span class="grow"></span>
+    <button class="btn" data-close>Vazgeç</button>
+    <button class="btn brand" id="debtSave">Kaydet</button>
+  </div>
+</div>
+
 <!-- İlk açılış -->
 <div class="sheet" id="sSetup" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
   <div class="grab"></div>
   <div style="text-align:center;margin:6px 0 10px"><img src="icons/logo.svg" alt="" width="64" height="64"></div>
   <h3 id="setupTitle" style="text-align:center">Filiz'e hoş geldin</h3>
   <p class="muted" style="text-align:center;margin:0 0 6px">Üç soruyla başlayalım. Hepsini sonra Plan'dan değiştirebilirsin.</p>
+  <p class="muted" style="text-align:center;margin:0 0 6px;font-size:13px">🔒 Hesap açmak yok, verilerin yalnızca bu cihazda.</p>
   <div class="row2">
     <div><label class="l" for="suLang">Dil</label><select id="suLang"></select></div>
     <div><label class="l" for="suCur">Para birimi</label><select id="suCur"></select></div>
@@ -813,7 +837,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   const CATS = [
     ['yemek', '🍔', 'Yemek'], ['kafe', '☕', 'Kafe'], ['market', '🛒', 'Market'], ['ulasim', '🚌', 'Ulaşım'],
     ['okul', '📚', 'Okul'], ['giyim', '👕', 'Giyim'], ['eglence', '🎉', 'Eğlence'], ['bakim', '🧴', 'Bakım'],
-    ['teknoloji', '🎧', 'Teknoloji'], ['hediye', '🎁', 'Hediye'], ['diger', '📦', 'Diğer']
+    ['teknoloji', '🎧', 'Teknoloji'], ['hediye', '🎁', 'Hediye'], ['kira', '🏠', 'Kira & yurt'], ['diger', '📦', 'Diğer']
   ];
   const CAT = Object.fromEntries(CATS.map(([k, e, n]) => [k, { e, n: T(n) }]));
   CAT.abonelik = { e: '🔁', n: T('Abonelik') };
@@ -852,10 +876,10 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   const blank = () => ({
     setup: false, payDay: 15, allowance: 10000, cardLimit: 22500, target: 1500, startSavings: 0,
     startMonth: null,
-    tx: [], subs: [], goals: [], withdrawals: [], lastBackup: null
+    tx: [], subs: [], goals: [], withdrawals: [], debts: [], lastBackup: null
   });
   // Kayıtlı veri ya da yedek bozuksa listeler boş başlasın, uygulama yine açılsın
-  const norm = d => { const o = { ...blank(), ...(d && typeof d === 'object' && !Array.isArray(d) ? d : {}) }; for (const k of ['tx', 'subs', 'goals', 'withdrawals']) o[k] = Array.isArray(o[k]) ? o[k].filter(x => x && typeof x === 'object') : []; return o; };
+  const norm = d => { const o = { ...blank(), ...(d && typeof d === 'object' && !Array.isArray(d) ? d : {}) }; for (const k of ['tx', 'subs', 'goals', 'withdrawals', 'debts']) o[k] = Array.isArray(o[k]) ? o[k].filter(x => x && typeof x === 'object') : []; return o; };
   let db;
   try { db = norm(JSON.parse(localStorage.getItem(KEY))); } catch { db = blank(); }
   let saveWarned = false;
@@ -1198,7 +1222,26 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     });
     $$('#goalList .gbar i').forEach(i => grow(i, +i.dataset.w));
   }
+  // Arkadaş hesapları: bütçeden ayrı bir not defteri; kim kime ne kadar borçlu
+  function renderDebts() {
+    const box = $('#debtList');
+    if (!db.debts.length) {
+      box.innerHTML = `<div class="goals-empty">${T('Yemeği bölüştünüz, biri kahveni ısmarladı…<br>Kim kime borçlu, burada tut; kimse unutmasın.')}<br><button class="btn brand" id="debtFirst">${T('İlk hesabı ekle')}</button></div>`;
+      $('#debtFirst').onclick = () => openDebt();
+      return;
+    }
+    box.innerHTML = db.debts.map((d, j) => `<div class="item" data-debt="${esc(d.id)}" role="button" tabindex="0" style="--j:${j}">
+      <div class="ic">${esc(([...String(d.name ?? '')][0] || '?').toLocaleUpperCase(LOC))}</div>
+      <div class="mid"><div class="t">${esc(d.name)}</div><div class="s">${T(d.dir === 'alacak' ? 'Sana borçlu' : 'Sen borçlusun')}${d.note ? ' · ' + esc(d.note) : ''}</div></div>
+      <div class="amt num ${d.dir === 'alacak' ? 'in' : ''}">${d.dir === 'alacak' ? '+' : '−'}${tl(d.amount)}</div></div>`).join('');
+    box.querySelectorAll('.item').forEach(n => {
+      const open = () => openDebt(db.debts.find(d => d.id === n.dataset.debt));
+      n.onclick = open;
+      n.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
+    });
+  }
   function renderBirikim() {
+    renderDebts();
     const s = savings();
     countTo($('#saveTotal'), s.total);
     const curLeft = s.cur.left;
@@ -1392,6 +1435,34 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     save(); hide(); render(); toast(T('Hedef kaydedildi 🎯'));
   };
   $('#addGoal').onclick = () => openGoal();
+
+  // Arkadaş hesabı formu
+  let debtEdit = null, debtDir = 'alacak';
+  function openDebt(d) {
+    debtEdit = d || null; debtDir = d?.dir || 'alacak';
+    $('#debtTitle').textContent = T(d ? 'Hesabı düzenle' : 'Arkadaş hesabı ekle');
+    $('#debtName').value = d?.name || ''; $('#debtAmt').value = d ? numIn(d.amount) : ''; $('#debtNote').value = d?.note || '';
+    $('#debtActs').hidden = !d; $('#debtPing').hidden = d?.dir !== 'alacak';
+    show('#sDebt'); requestAnimationFrame(() => seg($('#debtDir'), 'd', debtDir));
+  }
+  $$('#debtDir button').forEach(b => b.onclick = () => { debtDir = b.dataset.d; seg($('#debtDir'), 'd', debtDir); });
+  $('#addDebt').onclick = () => openDebt();
+  $('#debtSave').onclick = () => {
+    const name = $('#debtName').value.trim(), amount = parseAmt($('#debtAmt').value), note = $('#debtNote').value.trim();
+    if (!name) { toast(T('Kimin hesabı olduğunu yaz')); $('#debtName').focus(); return; }
+    if (isNaN(amount) || amount <= 0) { toast(T('Tutarı yaz')); $('#debtAmt').focus(); return; }
+    const rec = { name, amount, note, dir: debtDir };
+    if (debtEdit) Object.assign(debtEdit, rec); else db.debts.push({ id: uid(), ...rec });
+    save(); hide(); render(); toast(T('Kaydedildi'));
+  };
+  $('#debtPaid').onclick = () => { if (!confirm(T('{n} ile hesap kapansın mı?', { n: debtEdit.name }))) return; db.debts = db.debts.filter(d => d !== debtEdit); save(); hide(); render(); toast(T('Hesap kapatıldı ✓')); };
+  // Nazik hatırlatma: paylaşım menüsü (WhatsApp vb.), yoksa panoya kopyala
+  $('#debtPing').onclick = async () => {
+    const d = debtEdit, text = d.note ? T('Selam {n}, {w} için {a} kalmıştı; müsait olunca gönderebilir misin? 🙂', { n: d.name, w: d.note, a: tl(d.amount) })
+      : T('Selam {n}, sende {a} kalmıştı; müsait olunca gönderebilir misin? 🙂', { n: d.name, a: tl(d.amount) });
+    try { await navigator.share({ text }); }
+    catch (e) { if (e?.name === 'AbortError') return; try { await navigator.clipboard.writeText(text); toast(T('Mesaj panoya kopyalandı')); } catch { prompt('', text); } }
+  };
   $('#goalDel').onclick = () => { if (!confirm(T("'{n}' hedefi silinsin mi?", { n: goalEdit.name }))) return; db.goals = db.goals.filter(g => g !== goalEdit); save(); hide(); render(); toast(T('Hedef silindi')); };
 
   // İlk kurulum

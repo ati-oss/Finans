@@ -124,7 +124,8 @@
     ['teknoloji', 'playstatio|apple|mediamarkt|media markt|teknosa|vatan|itopya|incehesap|samsung|xiaomi|vodafone|turkcell|turk telekom|steam|playstation|google play|app store'],
     ['eglence', 'youtube|s sport|sinema|cinema|cinemaximum|paribu cineverse|biletix|passo|mobilet|bowling|konser|tiyatro|oyun|netflix|spotify|disney|exxen|blutv|bar\\b|pub'],
     ['okul', 'kirtasiye|kitap|d&r|dr\\b|idefix|universite|okul|harc|fotokopi|nobel|kitapyurdu'],
-    ['hediye', 'toyzz|cicek|ciceksepeti|hediye|gift']
+    ['hediye', 'toyzz|cicek|ciceksepeti|hediye|gift'],
+    ['kira', '\\bkira\\b|\\byurdu\\b|aidat|\\bkyk\\b']
   ].map(([k, w]) => [k, new RegExp(w)]);
   function guessCat(desc) {
     const d = fold(desc);

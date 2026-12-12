@@ -2,7 +2,7 @@
 
 **Harçlığın nereye gidiyor, artık biliyorsun.**
 
-Filiz, üniversite öğrencileri için sade bir bütçe ve birikim uygulaması. Harçlığını, kredi kartını ve aboneliklerini tek yerde izlersin, her gün ne kadar harcayabileceğini görürsün, artan paranla hedeflerine ulaşırsın.
+Filiz, üniversite öğrencileri için sade bir bütçe ve birikim uygulaması. Harçlığını, bursunu, kredi kartını ve aboneliklerini tek yerde izlersin, her gün ne kadar harcayabileceğini görürsün, artan paranla hedeflerine ulaşırsın.
 
 Ücretsiz, reklamsız, hesap açmadan. Verilerin yalnızca senin cihazında.
 
@@ -22,6 +22,8 @@ Filiz, üniversite öğrencileri için sade bir bütçe ve birikim uygulaması. 
 - **Aboneliklerini unutma.** Spotify, YouTube, iCloud gibi aylık ödemeler her ay kendiliğinden hesaba katılır.
 - **Paran nereye gitti, gör.** Harcamaların kategorilere göre ayrılır.
 - **Birikimini büyüt.** Her ay harçlıktan artan para birikimine eklenir. Hedef koyar, ne kadar yaklaştığını izlersin.
+- **Tek dokunuşla ekle.** Sık girdiğin harcamalar (her sabahki kahve, otobüs) bir dokunuşla eklenir.
+- **Arkadaş hesaplarını tut.** Yemeği bölüştünüz, biri kahveni ısmarladı: kim kime borçlu, burada durur. Tek dokunuşla nazik bir hatırlatma mesajı gönderirsin.
 - **Ekstreden hızlı ekle.** Bankanın PDF, Excel ya da CSV ekstresini yükle, harcamalar tek seferde eklensin.
 - **Kilitle.** Face ID ya da PIN ile uygulamayı başkalarının gözünden koru.
 - **İnternetsiz çalışır.** Bir kez açtıktan sonra bağlantı olmadan da kullanabilirsin.
