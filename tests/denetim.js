@@ -11,7 +11,7 @@ const X = '<img src=x onerror="window.__xss=1">';
 (async () => {
   const b = await chromium.launch();
   const mk = async (init, opts = {}) => {
-    const ctx = await b.newContext({ ...devices['iPhone 13'], acceptDownloads: true, ...opts });
+    const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'tr-TR', acceptDownloads: true, ...opts });
     const ext = [];
     await ctx.route(/^https?:/, r => { const u = r.request().url(); if (!u.startsWith(BASE)) { ext.push(u); return r.abort(); } r.continue(); });
     const p = await ctx.newPage(); const errs = [];
