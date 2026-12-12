@@ -1230,8 +1230,8 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       $('#debtFirst').onclick = () => openDebt();
       return;
     }
-    box.innerHTML = db.debts.map((d, j) => `<div class="item" data-debt="${d.id}" role="button" tabindex="0" style="--j:${j}">
-      <div class="ic">${esc([...d.name][0].toLocaleUpperCase(LOC))}</div>
+    box.innerHTML = db.debts.map((d, j) => `<div class="item" data-debt="${esc(d.id)}" role="button" tabindex="0" style="--j:${j}">
+      <div class="ic">${esc(([...String(d.name ?? '')][0] || '?').toLocaleUpperCase(LOC))}</div>
       <div class="mid"><div class="t">${esc(d.name)}</div><div class="s">${T(d.dir === 'alacak' ? 'Sana borçlu' : 'Sen borçlusun')}${d.note ? ' · ' + esc(d.note) : ''}</div></div>
       <div class="amt num ${d.dir === 'alacak' ? 'in' : ''}">${d.dir === 'alacak' ? '+' : '−'}${tl(d.amount)}</div></div>`).join('');
     box.querySelectorAll('.item').forEach(n => {
@@ -1452,10 +1452,10 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     if (!name) { toast(T('Kimin hesabı olduğunu yaz')); $('#debtName').focus(); return; }
     if (isNaN(amount) || amount <= 0) { toast(T('Tutarı yaz')); $('#debtAmt').focus(); return; }
     const rec = { name, amount, note, dir: debtDir };
-    if (debtEdit) Object.assign(debtEdit, rec); else db.debts.push({ id: uid(), date: todayStr(), ...rec });
+    if (debtEdit) Object.assign(debtEdit, rec); else db.debts.push({ id: uid(), ...rec });
     save(); hide(); render(); toast(T('Kaydedildi'));
   };
-  $('#debtPaid').onclick = () => { db.debts = db.debts.filter(d => d !== debtEdit); save(); hide(); render(); toast(T('Hesap kapatıldı ✓')); };
+  $('#debtPaid').onclick = () => { if (!confirm(T('{n} ile hesap kapansın mı?', { n: debtEdit.name }))) return; db.debts = db.debts.filter(d => d !== debtEdit); save(); hide(); render(); toast(T('Hesap kapatıldı ✓')); };
   // Nazik hatırlatma: paylaşım menüsü (WhatsApp vb.), yoksa panoya kopyala
   $('#debtPing').onclick = async () => {
     const d = debtEdit, text = d.note ? T('Selam {n}, {w} için {a} kalmıştı; müsait olunca gönderebilir misin? 🙂', { n: d.name, w: d.note, a: tl(d.amount) })

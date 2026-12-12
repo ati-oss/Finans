@@ -313,4 +313,5 @@ window.FILIZ_I18N = {
 "Selam {n}, {w} için {a} kalmıştı; müsait olunca gönderebilir misin? 🙂": "Hi {n}, you still owe {a} for {w}; could you send it when you can? 🙂",
 "Selam {n}, sende {a} kalmıştı; müsait olunca gönderebilir misin? 🙂": "Hi {n}, you still owe me {a}; could you send it when you can? 🙂",
 "Mesaj panoya kopyalandı": "Message copied",
+"{n} ile hesap kapansın mı?": "Settle the IOU with {n}?",
 };

@@ -313,4 +313,5 @@ window.FILIZ_I18N = {
 "Selam {n}, {w} için {a} kalmıştı; müsait olunca gönderebilir misin? 🙂": "Hola {n}, quedaron pendientes {a} de {w}; ¿me los envías cuando puedas? 🙂",
 "Selam {n}, sende {a} kalmıştı; müsait olunca gönderebilir misin? 🙂": "Hola {n}, quedaron pendientes {a}; ¿me los envías cuando puedas? 🙂",
 "Mesaj panoya kopyalandı": "Mensaje copiado",
+"{n} ile hesap kapansın mı?": "¿Saldar la cuenta con {n}?",
 };

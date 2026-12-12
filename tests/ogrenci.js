@@ -27,7 +27,7 @@ const SHOT = process.argv[2];
     if (SHOT) await p.screenshot({ path: `${SHOT}/ogr-${name}-hesap.png` });
     await p.click('#debtPing'); await p.waitForTimeout(200);
     const msg = await p.evaluate(() => window.__shared); console.log(name, msg); assert.equal(msg, 'Selam Ayşe, Pizza için ₺150 kalmıştı; müsait olunca gönderebilir misin? 🙂');
-    await p.click('#debtPaid'); await p.waitForTimeout(500);
+    p.once('dialog', dl => dl.accept()); await p.click('#debtPaid'); await p.waitForTimeout(500);
     const st = await p.evaluate(() => JSON.parse(localStorage.getItem('filiz-v1')).debts.map(d => d.name)); assert.deepEqual(st, ['Mert']);
     // Yeni kategori
     await p.click('#addBtn'); await p.waitForTimeout(700);

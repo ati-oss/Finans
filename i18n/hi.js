@@ -313,4 +313,5 @@ window.FILIZ_I18N = {
 "Selam {n}, {w} için {a} kalmıştı; müsait olunca gönderebilir misin? 🙂": "हाय {n}, {w} के {a} बाकी हैं; जब हो सके भेज देना? 🙂",
 "Selam {n}, sende {a} kalmıştı; müsait olunca gönderebilir misin? 🙂": "हाय {n}, {a} बाकी हैं; जब हो सके भेज देना? 🙂",
 "Mesaj panoya kopyalandı": "संदेश कॉपी हुआ",
+"{n} ile hesap kapansın mı?": "{n} के साथ हिसाब पूरा करें?",
 };
