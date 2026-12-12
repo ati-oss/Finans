@@ -831,7 +831,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   ];
   const PALETTE = ['#2f9e6e', '#3b7ddd', '#c2410c', '#7c3aed', '#db2777', '#0e7490', '#a16207'];
   function subIcon(name) {
-    const n = String(name || '').toLocaleLowerCase('tr');
+    const n = String(name || '').toLocaleLowerCase(LOC);
     const b = BRANDS.find(([k]) => n.includes(k));
     const color = b ? b[1] : PALETTE[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length];
     const letter = esc((String(name || '?').trim()[0] || '?').toLocaleUpperCase(LOC));
