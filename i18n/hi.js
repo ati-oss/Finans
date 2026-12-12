@@ -270,7 +270,6 @@ window.FILIZ_I18N = {
 "Filiz'e hoş geldin": "Filiz में स्वागत है",
 "Üç soruyla başlayalım. Hepsini sonra Plan'dan değiştirebilirsin.": "तीन सवालों से शुरू करते हैं। सब कुछ बाद में प्लान में बदल सकते हो।",
 "Aylık harçlığın (₺)": "महीने की पॉकेट मनी (₺)",
-"Harçlık ayın kaçında yatıyor?": "पॉकेट मनी किस तारीख को आती है?",
 "Her ay ne kadar biriktirmek istersin? (₺)": "हर महीने कितना बचाना चाहते हो? (₺)",
 "Başlayalım": "शुरू करें",
 "Kestirmeden gelenleri al": "शॉर्टकट वाली एंट्री लाओ",
@@ -288,5 +287,9 @@ window.FILIZ_I18N = {
 "ör. 15": "जैसे 15",
 "ör. 1500": "जैसे 100",
 "Harçlık": "पॉकेट मनी",
-"Bakiye düzeltmesi": "बैलेंस सुधार"
+"Bakiye düzeltmesi": "बैलेंस सुधार",
+"Harçlık ya da burs ayın kaçında yatıyor?": "पॉकेट मनी या स्कॉलरशिप किस तारीख को आती है?",
+"Bugün {a} daha harcayabilirsin": "आज आप {a} और खर्च कर सकते हैं",
+"Bugünkü payını {a} aştın": "आज के हिस्से से {a} ज़्यादा",
+"Tek dokunuşla ekle": "एक टैप में जोड़ें",
 };

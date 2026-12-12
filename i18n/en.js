@@ -270,7 +270,6 @@ window.FILIZ_I18N = {
 "Filiz'e hoş geldin": "Welcome to Filiz",
 "Üç soruyla başlayalım. Hepsini sonra Plan'dan değiştirebilirsin.": "Let's start with three questions. You can change them all later in Plan.",
 "Aylık harçlığın (₺)": "Your monthly allowance (₺)",
-"Harçlık ayın kaçında yatıyor?": "Which day does your allowance arrive?",
 "Her ay ne kadar biriktirmek istersin? (₺)": "How much do you want to save each month? (₺)",
 "Başlayalım": "Let's go",
 "Kestirmeden gelenleri al": "Get entries from Shortcuts",
@@ -288,5 +287,9 @@ window.FILIZ_I18N = {
 "ör. 15": "e.g. 15",
 "ör. 1500": "e.g. 100",
 "Harçlık": "Allowance",
-"Bakiye düzeltmesi": "Balance adjustment"
+"Bakiye düzeltmesi": "Balance adjustment",
+"Harçlık ya da burs ayın kaçında yatıyor?": "Which day does your allowance or grant arrive?",
+"Bugün {a} daha harcayabilirsin": "You can spend {a} more today",
+"Bugünkü payını {a} aştın": "{a} over today's share",
+"Tek dokunuşla ekle": "Add with one tap",
 };
