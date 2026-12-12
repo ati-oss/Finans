@@ -26,6 +26,7 @@ Filiz, üniversite öğrencileri için sade bir bütçe ve birikim uygulaması. 
 - **Kilitle.** Face ID ya da PIN ile uygulamayı başkalarının gözünden koru.
 - **İnternetsiz çalışır.** Bir kez açtıktan sonra bağlantı olmadan da kullanabilirsin.
 - **Koyu ve açık tema.** Tek dokunuşla geçiş.
+- **6 dil, her para birimi.** Türkçe, English, Español, Português, हिन्दी ve Bahasa Indonesia. Dil ve para birimi cihazından seçilir, Ayarlar'dan değiştirilebilir.
 
 ## Nasıl kurulur?
 
@@ -48,3 +49,11 @@ Verilerin yalnızca cihazında durduğu için **Plan → Ayarlar → Yedek al** 
 ## Soru ve öneriler
 
 Bir hata bulduysan ya da önerin varsa [buradan yazabilirsin](https://github.com/ati-oss/Finans/issues).
+
+## English
+
+**Filiz** is a simple, free budgeting and savings app for students. Track your allowance, card spending and subscriptions in one place, see how much you can spend today, and grow your savings toward your goals. No ads, no account; your data stays on your device.
+
+- Available in English, Spanish, Portuguese, Hindi, Indonesian and Turkish, with any currency.
+- Open it at **[ati-oss.github.io/Finans](https://ati-oss.github.io/Finans/)**, then add it to your home screen (Safari: Share → Add to Home Screen).
+- [Privacy and terms of use](privacy.html)

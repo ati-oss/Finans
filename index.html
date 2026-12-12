@@ -29,6 +29,19 @@
     document.querySelector('meta[name="theme-color"]').setAttribute('content', '#f2f2f7');
   }
 } catch (e) {} })();</script>
+<script>(function () {
+  // Dil: kayıtlıysa o; eski kullanıcı (verisi var) Türkçe kalır; yoksa cihaz dili; desteklenmiyorsa İngilizce
+  var S = ['tr', 'en', 'es', 'pt', 'hi', 'id'], L = null;
+  try {
+    L = localStorage.getItem('filiz-lang');
+    if (S.indexOf(L) < 0) {
+      L = localStorage.getItem('filiz-v1') ? 'tr' : ((navigator.languages || [navigator.language]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return S.indexOf(x) >= 0; })[0] || 'en');
+      localStorage.setItem('filiz-lang', L);
+    }
+  } catch (e) { L = 'en'; }
+  document.documentElement.lang = L; window.FILIZ_LANG = L;
+  if (L !== 'tr') document.write('<script src="i18n/' + L + '.js"><\/script>');
+})();</script>
 <meta name="apple-mobile-web-app-title" content="Filiz">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/logo.svg" type="image/svg+xml">
@@ -233,6 +246,7 @@ html.reveal::view-transition-old(root), html.reveal::view-transition-new(root) {
 .field .k { font-weight: 600; }
 .field .k small { display: block; font-weight: 400; color: var(--ink-2); font-size: 13px; }
 .field input { width: 130px; text-align: right; }
+.field select { width: 180px; }
 
 /* Form elemanları */
 input, select {
@@ -511,7 +525,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
         </div>
       </div>
       <div class="daily" id="daily"></div>
-      <button class="fixbal" id="fixBal">Bankadaki tutar farklı mı? <u>Düzelt</u></button>
+      <button class="fixbal" id="fixBal" data-t>Bankadaki tutar farklı mı? <u>Düzelt</u></button>
     </div>
 
     <div class="card" id="periodCard">
@@ -624,6 +638,14 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     </div>
 
     <div class="card">
+      <div class="h3row"><h3>Dil ve para birimi</h3></div>
+      <div class="rows">
+        <div class="field"><label class="k" for="langSel">Dil</label><select id="langSel"></select></div>
+        <div class="field"><label class="k" for="curSel">Para birimi</label><select id="curSel"></select></div>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="h3row"><h3>Uygulama kilidi</h3></div>
       <p class="muted" style="margin:0 0 14px" id="lockInfo"></p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -634,7 +656,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 
     <div class="card">
       <div class="h3row"><h3>Yedek</h3></div>
-      <p class="muted" style="margin:0 0 14px">Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da Safari verisi silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.</p>
+      <p class="muted" style="margin:0 0 14px" data-t>Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da Safari verisi silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn primary sm" id="exportBtn">Yedek al</button>
         <button class="btn sm" id="importBtn">Yedeği yükle</button>
@@ -643,7 +665,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       <p class="small" id="lastBackup" style="margin:10px 0 0"></p>
     </div>
     <button class="btn danger" id="wipeBtn">Tüm verileri sil</button>
-    <p class="small" style="margin:18px 0 0"><a class="link" href="gizlilik.html" style="display:inline-block;padding:12px 0">Gizlilik ve kullanım koşulları</a></p>
+    <p class="small" style="margin:18px 0 0"><a class="link" id="privLink" href="gizlilik.html" style="display:inline-block;padding:12px 0">Gizlilik ve kullanım koşulları</a></p>
   </section>
 </main>
 
@@ -746,6 +768,10 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   <div style="text-align:center;margin:6px 0 10px"><img src="icons/logo.svg" alt="" width="64" height="64"></div>
   <h3 id="setupTitle" style="text-align:center">Filiz'e hoş geldin</h3>
   <p class="muted" style="text-align:center;margin:0 0 6px">Üç soruyla başlayalım. Hepsini sonra Plan'dan değiştirebilirsin.</p>
+  <div class="row2">
+    <div><label class="l" for="suLang">Dil</label><select id="suLang"></select></div>
+    <div><label class="l" for="suCur">Para birimi</label><select id="suCur"></select></div>
+  </div>
   <label class="l" for="suAllow">Aylık harçlığın (₺)</label><input id="suAllow" class="num" inputmode="decimal" placeholder="ör. 10000">
   <label class="l" for="suDay">Harçlık ayın kaçında yatıyor?</label><input id="suDay" class="num" inputmode="numeric" placeholder="ör. 15">
   <label class="l" for="suTarget">Her ay ne kadar biriktirmek istersin? (₺)</label><input id="suTarget" class="num" inputmode="decimal" placeholder="ör. 1500">
@@ -757,6 +783,26 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 <script src="ekstre.js"></script>
 <script>
 (() => {
+  // ---------- Dil ve para birimi ----------
+  const LANG = window.FILIZ_LANG || 'tr', D = LANG === 'tr' ? null : (window.FILIZ_I18N || {});
+  const MISS = window.__i18nMiss = new Set(); // testler eksik çeviriyi buradan okur
+  // Türkçe metin anahtardır; {ad} yer tutucuları değerle doldurulur
+  const T = (k, v) => { let x = k; if (D) { if (D[k] != null) x = D[k]; else MISS.add(k); } return v ? x.replace(/\{(\w+)\}/g, (m, n) => n in v ? v[n] : m) : x; };
+  const LANGS = [['tr', 'Türkçe'], ['en', 'English'], ['es', 'Español'], ['pt', 'Português'], ['hi', 'हिन्दी'], ['id', 'Bahasa Indonesia']];
+  const NAVL = navigator.language || '';
+  const LOC = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', pt: 'pt-BR', hi: 'hi-IN', id: 'id-ID' }[LANG] && NAVL.toLowerCase().startsWith(LANG + '-') ? NAVL : { tr: 'tr-TR', en: 'en-US', es: 'es-ES', pt: 'pt-BR', hi: 'hi-IN', id: 'id-ID' }[LANG];
+  // Para birimi: kayıtlıysa o; eski kullanıcı TRY; yoksa cihazın ülkesinden, o da yoksa dilden
+  const REGION_CUR = { TR: 'TRY', US: 'USD', GB: 'GBP', IN: 'INR', BR: 'BRL', PT: 'EUR', ES: 'EUR', DE: 'EUR', FR: 'EUR', IT: 'EUR', NL: 'EUR', IE: 'EUR', MX: 'MXN', AR: 'ARS', CO: 'COP', CL: 'CLP', PE: 'PEN', ID: 'IDR', CA: 'CAD', AU: 'AUD', NZ: 'NZD', PH: 'PHP', NG: 'NGN', ZA: 'ZAR', PK: 'PKR', SG: 'SGD', MY: 'MYR', AE: 'AED', SA: 'SAR', CH: 'CHF', JP: 'JPY' };
+  let CUR = localStorage.getItem('filiz-cur');
+  try { new Intl.NumberFormat('en', { style: 'currency', currency: CUR }); } catch { CUR = null; }
+  if (!CUR) {
+    CUR = localStorage.getItem('filiz-v1') ? 'TRY' : REGION_CUR[(NAVL.split('-')[1] || '').toUpperCase()] || { tr: 'TRY', en: 'USD', es: 'EUR', pt: 'BRL', hi: 'INR', id: 'IDR' }[LANG];
+    try { localStorage.setItem('filiz-cur', CUR); } catch { }
+  }
+  const SYM = (new Intl.NumberFormat(LOC, { style: 'currency', currency: CUR }).formatToParts(0).find(p => p.type === 'currency') || {}).value || CUR;
+  const DEC = (new Intl.NumberFormat(LOC).formatToParts(1.5).find(p => p.type === 'decimal') || {}).value || '.';
+  const numIn = v => String(v).replace('.', DEC); // forma yazılan tutar, cihazın ondalık işaretiyle
+
   // ---------- Veri ----------
   const KEY = 'filiz-v1';
   let catsOpen = false, subsOpen = false; // Özet'teki kısaltılmış listeler açık mı
@@ -765,8 +811,8 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     ['okul', '📚', 'Okul'], ['giyim', '👕', 'Giyim'], ['eglence', '🎉', 'Eğlence'], ['bakim', '🧴', 'Bakım'],
     ['teknoloji', '🎧', 'Teknoloji'], ['hediye', '🎁', 'Hediye'], ['diger', '📦', 'Diğer']
   ];
-  const CAT = Object.fromEntries(CATS.map(([k, e, n]) => [k, { e, n }]));
-  CAT.abonelik = { e: '🔁', n: 'Abonelik' };
+  const CAT = Object.fromEntries(CATS.map(([k, e, n]) => [k, { e, n: T(n) }]));
+  CAT.abonelik = { e: '🔁', n: T('Abonelik') };
   // Abonelik simgesi: addaki anahtar kelimeden marka rengi, üstünde baş harf (dışarıdan resim çekilmez)
   const BRANDS = [
     ['s sport', '#e30613'], ['hbo', '#5822b4'], ['spotify', '#1db954'],
@@ -785,10 +831,10 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   ];
   const PALETTE = ['#2f9e6e', '#3b7ddd', '#c2410c', '#7c3aed', '#db2777', '#0e7490', '#a16207'];
   function subIcon(name) {
-    const n = String(name || '').toLocaleLowerCase('tr');
+    const n = String(name || '').toLocaleLowerCase(LOC);
     const b = BRANDS.find(([k]) => n.includes(k));
     const color = b ? b[1] : PALETTE[[...n].reduce((a, ch) => a + ch.charCodeAt(0), 0) % PALETTE.length];
-    const letter = esc((String(name || '?').trim()[0] || '?').toLocaleUpperCase('tr'));
+    const letter = esc((String(name || '?').trim()[0] || '?').toLocaleUpperCase(LOC));
     return `<div class="ic logo" style="--bc:${color}"><span>${letter}</span></div>`;
   }
   const GOAL_EMOJI = ['🎯', '✈️', '🎧', '💻', '📱', '🎟️', '👟', '🛟'];
@@ -809,7 +855,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   let db;
   try { db = norm(JSON.parse(localStorage.getItem(KEY))); } catch { db = blank(); }
   let saveWarned = false;
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); saveWarned = false; return true; } catch { if (!saveWarned) { saveWarned = true; alert('Kaydedilemedi: cihazda yer kalmamış olabilir. Ayarlar\'dan yedek al, sonra biraz yer aç.'); } return false; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); saveWarned = false; return true; } catch { if (!saveWarned) { saveWarned = true; alert(T('Kaydedilemedi: cihazda yer kalmamış olabilir. Ayarlar\'dan yedek al, sonra biraz yer aç.')); } return false; } };
 
   // ---------- Harçlık dönemi (ör. 15'inden ertesi ayın 14'üne) ----------
   const dIn = (y, m) => new Date(y, m + 1, 0).getDate();
@@ -820,8 +866,8 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   const pDays = (y, m) => Math.round((pEnd(y, m) - pStart(y, m)) / 864e5) + 1;
   const curPeriod = () => now.getDate() >= Math.min(db.payDay || 1, dIn(now.getFullYear(), now.getMonth()))
     ? [now.getFullYear(), now.getMonth()] : (now.getMonth() === 0 ? [now.getFullYear() - 1, 11] : [now.getFullYear(), now.getMonth() - 1]);
-  const AYK = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-  const dShort = d => `${d.getDate()} ${AYK[d.getMonth()]}`;
+  const dShort = d => d.toLocaleDateString(LOC, { day: 'numeric', month: 'short' });
+  const dLong = d => d.toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
   const pLabel = (y, m) => `${dShort(pStart(y, m))} – ${dShort(pEnd(y, m))}`;
   const today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   // Eski kayıtları yeni döneme taşı: başlangıç dönemi yoksa şimdiki dönemden başlat
@@ -832,13 +878,22 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   const $ = s => document.querySelector(s);
   const $$ = s => [...document.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt0 = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
-  const fmt2 = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt0 = new Intl.NumberFormat(LOC, { style: 'currency', currency: CUR, minimumFractionDigits: 0, maximumFractionDigits: 0 });
+  const fmt2 = new Intl.NumberFormat(LOC, { style: 'currency', currency: CUR, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const PCT = new Intl.NumberFormat(LOC, { style: 'percent', maximumFractionDigits: 0 });
+  const pct = v => PCT.format(v / 100);
   const tl = v => (Math.abs(v - Math.round(v)) < 0.005 ? fmt0 : fmt2).format(v);
   const tl0 = v => fmt0.format(v);
-  const short = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1000 ? (a / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' bin' : Math.round(a)); };
-  const parseAmt = s => { s = String(s ?? '').trim().replace(/[\s₺]/g, ''); if (!s) return NaN; if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); const v = Number(s); return isFinite(v) ? Math.round(v * 100) / 100 : NaN; };
-  const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const CMP = new Intl.NumberFormat(LOC, { notation: 'compact', maximumFractionDigits: 1 });
+  const short = v => (v < 0 ? '−' : '') + CMP.format(Math.abs(Math.round(v)));
+  // Tutar okuma: dec ondalık işaretidir (cihaz dili). "1.234,56" ve "1,234.56" ikisi de doğru okunur.
+  const parseAmt = (s, dec = DEC) => {
+    s = String(s ?? '').trim().replace(/[^\d.,-]/g, ''); if (!s) return NaN;
+    if (dec === ',') { if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ''); }
+    else s = /^-?\d+,\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, ''); // "12,50" yine 12.5
+    const v = Number(s); return isFinite(v) ? Math.round(v * 100) / 100 : NaN;
+  };
+  const AY = [...Array(12)].map((_, i) => new Date(2026, i, 1).toLocaleDateString(LOC, { month: 'long' }));
   const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -930,22 +985,25 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     v.classList.remove('on'); void v.offsetWidth; v.classList.add('on');
   }
 
+  // Uygulamanın kendi yazdığı notlar (veride Türkçe saklanır) ekranda çevrilir
+  const SYS_NOTES = ['Harçlık', 'Bakiye düzeltmesi'];
+  const sysNote = n => SYS_NOTES.includes(n) ? T(n) : n;
   function itemHTML(t, j, noDate) {
     const c = CAT[t.cat] || CAT.diger;
     const d = new Date(t.date + 'T12:00:00');
-    const when = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
-    const src = t.allow ? 'Otomatik' : t.kind === 'gelir' ? 'Ek para' : (t.source === 'kart' ? 'Kart' : 'Hesap');
-    const title = t.kind === 'gelir' ? (t.note || 'Ek para') : (t.cat === 'abonelik' ? t.note : (t.note || c.n));
+    const when = dShort(d);
+    const src = t.allow ? T('Otomatik') : t.kind === 'gelir' ? T('Ek para') : (t.source === 'kart' ? T('Kart') : T('Hesap'));
+    const title = t.kind === 'gelir' ? (sysNote(t.note) || T('Ek para')) : (t.cat === 'abonelik' ? t.note : (sysNote(t.note) || c.n));
     return `<div class="item" data-id="${esc(t.id)}" style="--j:${j}">
       ${t.cat === 'abonelik' ? subIcon(t.note) : `<div class="ic">${t.allow ? '💰' : t.kind === 'gelir' ? '💸' : c.e}</div>`}
       <div class="mid"><div class="t">${esc(title)}</div>
-        <div class="s">${t.kind === 'gider' ? `<span class="dot" style="background:var(--${t.source})"></span>` : ''}${src}${noDate ? '' : ` · ${when}`}${t.cat === 'abonelik' ? ' · her ay' : ''}</div></div>
+        <div class="s">${t.kind === 'gider' ? `<span class="dot" style="background:var(--${t.source})"></span>` : ''}${src}${noDate ? '' : ` · ${when}`}${t.cat === 'abonelik' ? ' · ' + T('her ay') : ''}</div></div>
       <div class="amt num ${t.kind === 'gelir' ? 'in' : ''}">${t.kind === 'gelir' ? '+' : '−'}${tl(t.amount)}</div></div>`;
   }
   function bindItems(root) {
     root.querySelectorAll('.item[data-id]').forEach(n => n.onclick = () => {
       const id = n.dataset.id;
-      if (id.startsWith('allow:')) { setView('plan'); toast('Harçlık tutarını ve gününü buradan değiştirebilirsin'); }
+      if (id.startsWith('allow:')) { setView('plan'); toast(T('Harçlık tutarını ve gününü buradan değiştirebilirsin')); }
       else if (id.startsWith('sub:')) openSub(db.subs.find(s => s.id === id.slice(4)));
       else openTx(db.tx.find(t => t.id === id));
     });
@@ -957,12 +1015,12 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const mo = month(cur.y, cur.m);
     paintNudge();
     const h = now.getHours();
-    $('#hello').textContent = h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
+    $('#hello').textContent = T(h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar');
     const nextPay = new Date(pEnd(cur.y, cur.m).getTime() + 864e5);
     const toPay = Math.round((nextPay - today0) / 864e5);
     $('#helloSub').textContent = isNow()
-      ? (toPay === 1 ? 'Yeni harçlığın yarın yatıyor 🎉' : `Yeni harçlığa ${toPay} gün var · ${nextPay.getDate()} ${AY[nextPay.getMonth()]}`)
-      : `${pLabel(cur.y, cur.m)} dönemine bakıyorsun.`;
+      ? (toPay === 1 ? T('Yeni harçlığın yarın yatıyor 🎉') : T('Yeni harçlığa {n} gün var · {d}', { n: toPay, d: dLong(nextPay) }))
+      : T('{p} dönemine bakıyorsun.', { p: pLabel(cur.y, cur.m) });
 
     const used = mo.income > 0 ? mo.hesap / mo.income : 0;
     const C = 2 * Math.PI * 56, fg = $('#ringFg');
@@ -970,24 +1028,24 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     fg.style.stroke = used > 1 ? '#d70015' : used > 0.85 ? '#b84300' : 'var(--on-brand)';
     fg.style.transition = 'none'; fg.style.strokeDashoffset = C; void fg.getBoundingClientRect();
     fg.style.transition = ''; requestAnimationFrame(() => fg.style.strokeDashoffset = C * (1 - Math.min(1, used)));
-    countTo($('#ringPct'), Math.round(used * 100), v => mo.active ? '%' + Math.round(v) : '—');
+    countTo($('#ringPct'), Math.round(used * 100), v => mo.active ? pct(Math.round(v)) : '—');
     // Filiz'e başlamadan önceki dönemlerde harçlık sayılmaz: kalan yerine harcananı göster
-    $('#heroCap').textContent = mo.active ? 'Hesabında bu dönem kalan' : 'Bu dönem hesaptan harcadığın';
+    $('#heroCap').textContent = T(mo.active ? 'Hesabında bu dönem kalan' : 'Bu dönem hesaptan harcadığın');
     countTo($('#heroLeft'), mo.active ? mo.left : mo.hesap);
-    $('#heroOf').textContent = mo.active ? `Harcanan ${tl0(mo.hesap)} / ${tl0(mo.income)}` : 'Filiz\'i kullanmaya başlamadan önceki dönem';
+    $('#heroOf').textContent = mo.active ? T('Harcanan {a} / {b}', { a: tl0(mo.hesap), b: tl0(mo.income) }) : T('Filiz\'i kullanmaya başlamadan önceki dönem');
 
     const daily = $('#daily');
     if (isNow()) {
       const daysLeft = Math.round((pEnd(cur.y, cur.m) - today0) / 864e5) + 1;
       const free = mo.left - db.target;
       daily.hidden = false;
-      if (mo.left < 0) { daily.className = 'daily bad'; daily.textContent = `⛔ Harçlığı ${tl0(-mo.left)} aştın`; }
-      else if (free <= 0) { daily.className = 'daily bad'; daily.textContent = `⚠️ Birikim hedefinin ${tl0(-free)} altındasın`; }
-      else { daily.className = 'daily'; daily.textContent = `Günde ${tl0(free / daysLeft)} harcayabilirsin`; }
+      if (mo.left < 0) { daily.className = 'daily bad'; daily.textContent = '⛔ ' + T('Harçlığı {a} aştın', { a: tl0(-mo.left) }); }
+      else if (free <= 0) { daily.className = 'daily bad'; daily.textContent = '⚠️ ' + T('Birikim hedefinin {a} altındasın', { a: tl0(-free) }); }
+      else { daily.className = 'daily'; daily.textContent = T('Günde {a} harcayabilirsin', { a: tl0(free / daysLeft) }); }
     } else if (mo.active && isPast()) {
       daily.hidden = false;
       daily.className = mo.left >= 0 ? 'daily' : 'daily bad';
-      daily.textContent = mo.left >= 0 ? `✓ Bu dönem ${tl0(mo.left)} biriktirdin` : `⛔ Bu dönem ${tl0(-mo.left)} fazla harcadın`;
+      daily.textContent = mo.left >= 0 ? '✓ ' + T('Bu dönem {a} biriktirdin', { a: tl0(mo.left) }) : '⛔ ' + T('Bu dönem {a} fazla harcadın', { a: tl0(-mo.left) });
     } else daily.hidden = true;
 
     $('#fixBal').hidden = !isNow();
@@ -995,7 +1053,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     $('#kartCard').hidden = !db.cardLimit && !mo.kart;
     countTo($('#kartSpent'), mo.kart);
     const ku = db.cardLimit ? mo.kart / db.cardLimit : 0;
-    $('#kartOf').textContent = db.cardLimit ? `${tl0(db.cardLimit)} sınırdan ${tl0(Math.max(0, db.cardLimit - mo.kart))} kaldı` : 'Sınır koymak için: Plan → Kart harcama sınırı';
+    $('#kartOf').textContent = db.cardLimit ? T('{a} sınırdan {b} kaldı', { a: tl0(db.cardLimit), b: tl0(Math.max(0, db.cardLimit - mo.kart)) }) : T('Sınır koymak için: Plan → Kart harcama sınırı');
 
     renderPeriod(mo, used);
     const kb = $('#kartBar'); kb.style.background = ku > 1 ? 'var(--critical)' : 'var(--kart)'; grow(kb, ku * 100);
@@ -1005,14 +1063,14 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     mo.out.forEach(t => by[t.cat] = (by[t.cat] || 0) + t.amount);
     const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
     const total = mo.hesap + mo.kart, max = rows[0]?.[1] || 1;
-    $('#totalSpent').textContent = total ? `Toplam ${tl0(total)}` : '';
+    $('#totalSpent').textContent = total ? T('Toplam {a}', { a: tl0(total) }) : '';
     const TOP = 5, hidden = rows.length > TOP + 1 && !catsOpen ? rows.slice(TOP) : [];
     const shown = hidden.length ? rows.slice(0, TOP) : rows;
     $('#catBars').innerHTML = rows.length ? shown.map(([k, v]) => {
       const c = CAT[k] || CAT.diger;
-      return `<div class="cbar"><div class="e">${c.e}</div><div><div class="nm"><span>${c.n}</span><span class="num">%${Math.round(v / total * 100)}</span></div><div class="tr"><i data-w="${v / max * 100}"></i></div></div><div class="v num">${tl0(v)}</div></div>`;
-    }).join('') + (hidden.length ? `<button class="more" id="catMore"><span>Diğer <b>${hidden.length} kategori</b> · ${tl0(hidden.reduce((a, [, v]) => a + v, 0))}</span><span class="chev">Tümünü göster</span></button>`
-      : rows.length > TOP + 1 ? `<button class="more" id="catMore"><span class="chev">Daha az göster</span></button>` : '') : `<div class="empty"><div class="e">🌿</div>Bu dönem henüz harcama yok.<br>Ortadaki <b>+</b> ile ekleyebilirsin.</div>`;
+      return `<div class="cbar"><div class="e">${c.e}</div><div><div class="nm"><span>${c.n}</span><span class="num">${pct(Math.round(v / total * 100))}</span></div><div class="tr"><i data-w="${v / max * 100}"></i></div></div><div class="v num">${tl0(v)}</div></div>`;
+    }).join('') + (hidden.length ? `<button class="more" id="catMore"><span>${T('Diğer <b>{n} kategori</b>', { n: hidden.length })} · ${tl0(hidden.reduce((a, [, v]) => a + v, 0))}</span><span class="chev">${T('Tümünü göster')}</span></button>`
+      : rows.length > TOP + 1 ? `<button class="more" id="catMore"><span class="chev">${T('Daha az göster')}</span></button>` : '') : `<div class="empty"><div class="e">🌿</div>${T('Bu dönem henüz harcama yok.<br>Ortadaki <b>+</b> ile ekleyebilirsin.')}</div>`;
     $$('#catBars i').forEach(i => grow(i, +i.dataset.w));
     if ($('#catMore')) $('#catMore').onclick = () => { catsOpen = !catsOpen; renderOzet(); };
 
@@ -1024,14 +1082,14 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const list = paid.length ? subs.filter(x => !isPaid(x)) : subs;
     $('#ozetSubs').innerHTML = subs.length ? list.map((x, j) => {
       const d = new Date(x.date + 'T12:00:00'), days = Math.round((d - today0) / 864e5 - 0.5);
-      const when = !isNow() ? dShort(d) : days < 0 ? `${dShort(d)} · ödendi` : days === 0 ? 'bugün çekilecek' : `${dShort(d)} · ${days} gün sonra`;
+      const when = !isNow() ? dShort(d) : days < 0 ? `${dShort(d)} · ${T('ödendi')}` : days === 0 ? T('bugün çekilecek') : `${dShort(d)} · ${T('{n} gün sonra', { n: days })}`;
       return `<div class="item" data-id="sub:${x.subId}" style="--j:${j}">${subIcon(x.note)}
         <div class="mid"><div class="t">${esc(x.note)}</div>
-        <div class="s"><span class="dot" style="background:var(--${x.source})"></span>${x.source === 'kart' ? 'Kart' : 'Hesap'} · ${when}</div></div>
+        <div class="s"><span class="dot" style="background:var(--${x.source})"></span>${x.source === 'kart' ? T('Kart') : T('Hesap')} · ${when}</div></div>
         <div class="amt num">${tl(x.amount)}</div></div>`;
-    }).join('') + (paid.length ? `<button class="more" id="subMore"><span><b>${paid.length} abonelik</b> bu dönem ödendi · ${tl(paid.reduce((a, x) => a + x.amount, 0))}</span><span class="chev">Göster</span></button>`
-      : isNow() && subsOpen && subs.some(isPaid) ? `<button class="more" id="subMore"><span class="chev">Ödenenleri gizle</span></button>` : '')
-      : `<div class="empty"><div class="e">🔁</div>Bu dönemde abonelik yok.<br>Spotify, Netflix, iCloud gibi her ay ödediklerini ekle.</div>`;
+    }).join('') + (paid.length ? `<button class="more" id="subMore"><span>${T('<b>{n} abonelik</b> bu dönem ödendi', { n: paid.length })} · ${tl(paid.reduce((a, x) => a + x.amount, 0))}</span><span class="chev">${T('Göster')}</span></button>`
+      : isNow() && subsOpen && subs.some(isPaid) ? `<button class="more" id="subMore"><span class="chev">${T('Ödenenleri gizle')}</span></button>` : '')
+      : `<div class="empty"><div class="e">🔁</div>${T('Bu dönemde abonelik yok.<br>Spotify, Netflix, iCloud gibi her ay ödediklerini ekle.')}</div>`;
     bindItems($('#ozetSubs'));
     if ($('#subMore')) $('#subMore').onclick = () => { subsOpen = !subsOpen; renderOzet(); };
 
@@ -1042,8 +1100,8 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const start = pStart(cur.y, cur.m), end = pEnd(cur.y, cur.m), total = pDays(cur.y, cur.m);
     const nowP = isNow(), past = isPast();
     const elapsed = nowP ? Math.round((today0 - start) / 864e5) + 1 : past ? total : 0;
-    $('#pRange').textContent = `${start.getDate()} ${AY[start.getMonth()]} – ${end.getDate()} ${AY[end.getMonth()]}`;
-    $('#tlTimeTxt').textContent = nowP ? `${elapsed}. gün / ${total} gün` : past ? `${total} gün, bitti` : 'henüz başlamadı';
+    $('#pRange').textContent = `${dLong(start)} – ${dLong(end)}`;
+    $('#tlTimeTxt').textContent = nowP ? T('{a}. gün / {b} gün', { a: elapsed, b: total }) : past ? T('{b} gün, bitti', { b: total }) : T('henüz başlamadı');
     $('#tlSpendTxt').textContent = mo.active ? `${tl0(mo.hesap)} / ${tl0(mo.income)}` : tl0(mo.hesap);
     grow($('#tlTime'), elapsed / total * 100);
     const sp = $('#tlSpend'); sp.style.background = used > 1 ? 'var(--critical)' : 'var(--hesap)'; grow(sp, used * 100);
@@ -1053,18 +1111,18 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const pace = $('#pPace');
     pace.hidden = !mo.active || elapsed < 3; // ilk günlerin tahmini yanıltıcı
     pace.innerHTML = nowP
-      ? (proj >= 0 ? `Bu hızla dönem sonunda <b>${tl0(proj)}</b> artar.` : `Bu hızla dönem sonunda <b>${tl0(-proj)}</b> eksik kalır.`)
-      : `Günde ortalama <b>${tl0(mo.hesap / total)}</b> harcadın.`;
+      ? (proj >= 0 ? T('Bu hızla dönem sonunda <b>{a}</b> artar.', { a: tl0(proj) }) : T('Bu hızla dönem sonunda <b>{a}</b> eksik kalır.', { a: tl0(-proj) }))
+      : T('Günde ortalama <b>{a}</b> harcadın.', { a: tl0(mo.hesap / total) });
   }
 
   // ---------- Harcamalar ----------
   // Aramada Türkçe harfler doğru küçülsün (İ → i, I → ı)
-  const low = v => String(v ?? '').toLocaleLowerCase('tr-TR');
+  const low = v => String(v ?? '').toLocaleLowerCase(LOC);
   function txMatches(t, q) {
     const c = CAT[t.cat] || CAT.diger;
-    const amt = String(t.amount), amtTr = amt.replace('.', ',');
-    const qNum = q.replace(/\./g, ''); // "1.200" gibi binlik noktalı yazımı da bul
-    return [t.note, t.kind === 'gelir' ? 'gelir ek para' : c.n, t.source === 'kart' ? 'kart' : 'hesap'].some(x => low(x).includes(q))
+    const amt = String(t.amount), amtTr = numIn(amt);
+    const qNum = q.replace(DEC === ',' ? /\./g : /,/g, ''); // "1.200" gibi binlik ayraçlı yazımı da bul
+    return [sysNote(t.note), t.kind === 'gelir' ? T('Gelir') + ' ' + T('Ek para') : c.n, t.source === 'kart' ? T('Kart') : T('Hesap')].some(x => low(x).includes(q))
       || (/\d/.test(q) && [amt, amtTr].some(x => x.includes(q) || x.includes(qNum)));
   }
   function renderHarcama(quiet) {
@@ -1074,12 +1132,12 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const list = sortTx(mo.all.filter(t => (!hFilter || (t.kind === 'gider' && t.source === hFilter)) && (!q || txMatches(t, q))));
     const sum = list.filter(t => t.kind === 'gider').reduce((a, t) => a + t.amount, 0);
     $('#hSub').textContent = q
-      ? `${pLabel(cur.y, cur.m)} içinde ${list.length} sonuç · ${tl0(sum)} harcama`
-      : `${pLabel(cur.y, cur.m)} · ${list.length} kayıt · ${tl0(sum)} harcama`;
+      ? T('{p} içinde {n} sonuç · {a} harcama', { p: pLabel(cur.y, cur.m), n: list.length, a: tl0(sum) })
+      : T('{p} · {n} kayıt · {a} harcama', { p: pLabel(cur.y, cur.m), n: list.length, a: tl0(sum) });
     if (!list.length) {
       $('#txGroups').innerHTML = q
-        ? `<div class="card"><div class="empty"><div class="e">🔍</div>“${esc($('#hSearch').value.trim())}” ile eşleşen kayıt yok.<br>Başka bir kelime ya da tutar dene.</div></div>`
-        : `<div class="card"><div class="empty"><div class="e">🧾</div>Bu dönem için kayıt yok.<br>Ortadaki <b>+</b> ile ilk harcamanı ekle.</div></div>`;
+        ? `<div class="card"><div class="empty"><div class="e">🔍</div>${T('“{q}” ile eşleşen kayıt yok.<br>Başka bir kelime ya da tutar dene.', { q: esc($('#hSearch').value.trim()) })}</div></div>`
+        : `<div class="card"><div class="empty"><div class="e">🧾</div>${T('Bu dönem için kayıt yok.<br>Ortadaki <b>+</b> ile ilk harcamanı ekle.')}</div></div>`;
       return;
     }
     const g = {};
@@ -1089,7 +1147,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     let j = 0;
     $('#txGroups').innerHTML = `<div class="card txlist ${quiet ? 'quiet' : ''}">` + Object.entries(g).map(([d, items]) => {
       const dd = new Date(d + 'T12:00:00');
-      const lbl = d === todayStr() ? 'Bugün' : d === isoLocal(yest) ? 'Dün' : dd.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' });
+      const lbl = d === todayStr() ? T('Bugün') : d === isoLocal(yest) ? T('Dün') : dd.toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'long' });
       const daySum = items.filter(t => t.kind === 'gider').reduce((a, t) => a + t.amount, 0);
       return `<section class="day"><h3 class="dh"><span>${lbl}</span><span class="num">${daySum ? tl(daySum) : ''}</span></h3>
         <div class="rows">${items.map(t => itemHTML(t, j++, true)).join('')}</div></section>`;
@@ -1106,7 +1164,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   function renderGoals(total) {
     const box = $('#goalList');
     if (!db.goals.length) {
-      box.innerHTML = `<div class="goals-empty">Biriktirip almak istediğin bir şey ekle: kulaklık, tatil, konser bileti…<br>Birikimin büyüdükçe ne kadar yaklaştığını burada görürsün.<br><button class="btn brand" id="goalFirst">İlk hedefini ekle</button></div>`;
+      box.innerHTML = `<div class="goals-empty">${T('Biriktirip almak istediğin bir şey ekle: kulaklık, tatil, konser bileti…<br>Birikimin büyüdükçe ne kadar yaklaştığını burada görürsün.')}<br><button class="btn brand" id="goalFirst">${T('İlk hedefini ekle')}</button></div>`;
       $('#goalFirst').onclick = () => openGoal();
       return;
     }
@@ -1114,13 +1172,13 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     box.innerHTML = goals.map((g, j) => {
       const ratio = g.price > 0 ? Math.max(0, Math.min(1, total / g.price)) : 0, left = g.price - total, done = left <= 0;
       const months = !done && db.target > 0 ? Math.ceil(left / db.target) : 0;
-      const sub = done ? 'Birikimin yetiyor 🎉'
-        : `${tl0(left)} kaldı${months ? ` · ayda ${tl0(db.target)} ile yaklaşık ${months} ay` : ''}`;
+      const sub = done ? T('Birikimin yetiyor 🎉')
+        : T('{a} kaldı', { a: tl0(left) }) + (months ? ' · ' + T('ayda {a} ile yaklaşık {n} ay', { a: tl0(db.target), n: months }) : '');
       return `<div class="item goal ${done ? 'done' : ''}" data-goal="${g.id}" role="button" tabindex="0" style="--j:${j}">
         <div class="ic">${esc(g.emoji || '🎯')}</div>
         <div class="mid"><div class="t">${esc(g.name)} <span class="num" style="color:var(--ink-2);font-weight:500">· ${tl0(g.price)}</span></div>
         <div class="s">${sub}</div><div class="gbar"><i data-w="${ratio * 100}"></i></div></div>
-        <div class="pct num">%${Math.floor(ratio * 100)}</div></div>`;
+        <div class="pct num">${pct(Math.floor(ratio * 100))}</div></div>`;
     }).join('');
     box.querySelectorAll('.goal').forEach(n => {
       const open = () => openGoal(db.goals.find(g => g.id === n.dataset.goal));
@@ -1134,8 +1192,8 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     countTo($('#saveTotal'), s.total);
     const curLeft = s.cur.left;
     $('#saveSub').innerHTML = curLeft >= 0
-      ? `Bu dönem şu ana kadar harçlığından <b>${tl0(curLeft)}</b> duruyor.<br>Yeni harçlık yatınca birikimine eklenecek.`
-      : `Bu dönem harçlığını <b>${tl0(-curLeft)}</b> aştın, bu fark birikiminden düşecek.`;
+      ? T('Bu dönem şu ana kadar harçlığından <b>{a}</b> duruyor.<br>Yeni harçlık yatınca birikimine eklenecek.', { a: tl0(curLeft) })
+      : T('Bu dönem harçlığını <b>{a}</b> aştın, bu fark birikiminden düşecek.', { a: tl0(-curLeft) });
 
     // son 6 ay grafiği
     const months = [];
@@ -1143,9 +1201,9 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     for (let i = 5; i >= 0; i--) { const d = new Date(cy, cm - i, 1); const mo = month(d.getFullYear(), d.getMonth()); if (mo.active || i === 0) months.push(mo); }
     const vals = months.map(mo => mo.active ? mo.left : 0), n = months.length;
     // Ekrandaki gerçek genişlikte çiz: yazılar küçülmesin
-    const W = chartW = Math.round($('#saveChart').clientWidth) || 340, T = 22, B = Math.min(...vals) < 0 ? 50 : 30, H = 150 + T + B, L = 8, R = 8;
+    const W = chartW = Math.round($('#saveChart').clientWidth) || 340, TP = 22, B = Math.min(...vals) < 0 ? 50 : 30, H = 150 + TP + B, L = 8, R = 8;
     const maxV = Math.max(1, ...vals), minV = Math.min(0, ...vals);
-    const ph = H - T - B, y = v => T + (maxV - v) / (maxV - minV) * ph, y0 = y(0);
+    const ph = H - TP - B, y = v => TP + (maxV - v) / (maxV - minV) * ph, y0 = y(0);
     const gw = (W - L - R) / n, bw = Math.min(44, gw * 0.55);
     let svg = `<line x1="${L}" x2="${W - R}" y1="${y0}" y2="${y0}" stroke="var(--ink-3)" stroke-opacity=".5"/>`;
     months.forEach((mo, i) => {
@@ -1159,46 +1217,46 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
         svg += `<path class="colb ${v < 0 ? 'neg' : ''}" style="animation-delay:${i * 70}ms" d="${d}" fill="${col}" fill-opacity="${isCur ? .45 : 1}"/>`;
         svg += `<text class="lbl" x="${cx}" y="${v >= 0 ? top - 7 : y0 + h + 15}" text-anchor="middle">${short(v)}</text>`;
       }
-      svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" style="${isCur ? 'fill:var(--ink);font-weight:600' : ''}">${isCur ? 'Bu dönem' : dShort(pStart(mo.y, mo.m))}</text>`;
+      svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" style="${isCur ? 'fill:var(--ink);font-weight:600' : ''}">${isCur ? T('Bu dönem') : dShort(pStart(mo.y, mo.m))}</text>`;
       svg += `<rect class="hit" data-i="${i}" x="${L + gw * i}" y="0" width="${gw}" height="${H}" fill="transparent" rx="10"/>`;
     });
-    $('#saveChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Dönemlere göre harçlıktan artan para">${svg}</svg>`;
-    $('#saveDetail').textContent = 'Ayrıntı için bir döneme dokun.';
+    $('#saveChart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Dönemlere göre harçlıktan artan para')}">${svg}</svg>`;
+    $('#saveDetail').textContent = T('Ayrıntı için bir döneme dokun.');
     renderGoals(s.total);
     $$('#saveChart .hit').forEach(r => r.onpointerdown = r.onpointerenter = () => {
       const mo = months[+r.dataset.i];
       $$('#saveChart .hit').forEach(x => x.setAttribute('fill', x === r ? 'var(--track)' : 'transparent'));
       r.parentNode.insertBefore(r, r.parentNode.firstChild);
       $('#saveDetail').innerHTML = mo.active
-        ? `<b>${pLabel(mo.y, mo.m)}</b> · Gelir ${tl0(mo.income)} · Hesaptan harcama ${tl0(mo.hesap)} · <b style="color:${mo.left < 0 ? 'var(--bad-ink)' : 'var(--brand-ink)'}">${mo.left < 0 ? 'Eksi ' : 'Artan '}${tl0(Math.abs(mo.left))}</b>`
-        : `<b>${pLabel(mo.y, mo.m)}</b> · Filiz'i kullanmaya başlamadan önce`;
+        ? `<b>${pLabel(mo.y, mo.m)}</b> · ${T('Gelir {a}', { a: tl0(mo.income) })} · ${T('Hesaptan harcama {a}', { a: tl0(mo.hesap) })} · <b style="color:${mo.left < 0 ? 'var(--bad-ink)' : 'var(--brand-ink)'}">${T(mo.left < 0 ? 'Eksi {a}' : 'Artan {a}', { a: tl0(Math.abs(mo.left)) })}</b>`
+        : `<b>${pLabel(mo.y, mo.m)}</b> · ${T('Filiz\'i kullanmaya başlamadan önce')}`;
     });
 
   }
 
   // ---------- Plan ----------
   function renderPlan() {
-    const set = (id, v) => $(id).value = String(v).replace('.', ',');
+    const set = (id, v) => $(id).value = numIn(v);
     set('#pDay', db.payDay); set('#pAllow', db.allowance); set('#pCard', db.cardLimit); set('#pTarget', db.target); set('#pStart', db.startSavings);
     const act = db.subs.filter(s => !s.end || s.end >= ymKey(now.getFullYear(), now.getMonth()));
     const ck = ymKey(now.getFullYear(), now.getMonth()), tot = act.reduce((a, s) => a + subAmt(s, ck), 0);
     $('#subs').innerHTML = act.length ? act.map((s, j) => `<div class="item" data-id="sub:${s.id}" style="--j:${j}">${subIcon(s.name)}
-      <div class="mid"><div class="t">${esc(s.name)}</div><div class="s"><span class="dot" style="background:var(--${s.source})"></span>${s.source === 'kart' ? 'Kart' : 'Hesap'} · her ayın ${s.day}. günü${s.next && s.next.from > ymKey(now.getFullYear(), now.getMonth()) ? ` · ${AY[+s.next.from.slice(5) - 1]} ayından ${tl(s.next.amount)}` : ''}</div></div>
-      <div class="amt num">${tl(subAmt(s, ck))}</div></div>`).join('') + `<div class="field"><span class="muted">Aylık toplam</span><b class="num">${tl(tot)}</b></div>`
-      : `<div class="empty">Abonelik yok. Spotify, Netflix, iCloud gibi her ay ödediklerini ekle; her ay kendiliğinden hesaba katılır.</div>`;
+      <div class="mid"><div class="t">${esc(s.name)}</div><div class="s"><span class="dot" style="background:var(--${s.source})"></span>${s.source === 'kart' ? T('Kart') : T('Hesap')} · ${T('her ayın {d}. günü', { d: s.day })}${s.next && s.next.from > ymKey(now.getFullYear(), now.getMonth()) ? ' · ' + T('{m} ayından {a}', { m: AY[+s.next.from.slice(5) - 1], a: tl(s.next.amount) }) : ''}</div></div>
+      <div class="amt num">${tl(subAmt(s, ck))}</div></div>`).join('') + `<div class="field"><span class="muted">${T('Aylık toplam')}</span><b class="num">${tl(tot)}</b></div>`
+      : `<div class="empty">${T('Abonelik yok. Spotify, Netflix, iCloud gibi her ay ödediklerini ekle; her ay kendiliğinden hesaba katılır.')}</div>`;
     bindItems($('#subs'));
   }
   function renderAyarlar() {
     paintLockCard(); paintTheme();
-    $('#lastBackup').textContent = db.lastBackup ? `Son yedek: ${new Date(db.lastBackup).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Henüz yedek alınmadı.';
+    $('#lastBackup').textContent = db.lastBackup ? T('Son yedek: {d}', { d: new Date(db.lastBackup).toLocaleDateString(LOC, { day: 'numeric', month: 'long', year: 'numeric' }) }) : T('Henüz yedek alınmadı.');
   }
   $('#pDay').onchange = () => {
     const v = parseInt($('#pDay').value);
-    if (!(v >= 1 && v <= 31)) { toast('1 ile 31 arasında bir gün yaz'); renderPlan(); return; }
-    db.payDay = v; cur = (([y, m]) => ({ y, m }))(curPeriod()); save(); toast('Harçlık günü kaydedildi');
+    if (!(v >= 1 && v <= 31)) { toast(T('1 ile 31 arasında bir gün yaz')); renderPlan(); return; }
+    db.payDay = v; cur = (([y, m]) => ({ y, m }))(curPeriod()); save(); toast(T('Harçlık günü kaydedildi'));
   };
   [['#pAllow', 'allowance'], ['#pCard', 'cardLimit'], ['#pTarget', 'target'], ['#pStart', 'startSavings']].forEach(([id, k]) => {
-    $(id).onchange = () => { const v = parseAmt($(id).value); if (isNaN(v) || v < 0) { toast('Geçerli bir tutar yaz'); renderPlan(); return; } db[k] = v; save(); toast('Kaydedildi'); };
+    $(id).onchange = () => { const v = parseAmt($(id).value); if (isNaN(v) || v < 0) { toast(T('Geçerli bir tutar yaz')); renderPlan(); return; } db[k] = v; save(); toast(T('Kaydedildi')); };
   });
   $('#addSub').onclick = $('#addSub2').onclick = () => openSub();
 
@@ -1227,17 +1285,17 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   function paintTx() {
     seg($('#txKind'), 'k', txKind); seg($('#txSource'), 's', txSource);
     $('#txSource').hidden = $('#txCats').hidden = txKind === 'gelir';
-    $('#txNote').placeholder = txKind === 'gelir' ? 'ör. Bayram harçlığı' : 'Not ekle';
-    $('#txCats').innerHTML = catOrder().map(([k, e, n]) => `<button class="cat ${k === txCat ? 'on' : ''}" data-c="${k}"><i>${e}</i>${n}</button>`).join('');
+    $('#txNote').placeholder = T(txKind === 'gelir' ? 'ör. Bayram harçlığı' : 'Not ekle');
+    $('#txCats').innerHTML = catOrder().map(([k, e, n]) => `<button class="cat ${k === txCat ? 'on' : ''}" data-c="${k}"><i>${e}</i>${T(n)}</button>`).join('');
     $$('#txCats .cat').forEach(c => c.onclick = () => { txCat = c.dataset.c; $$('#txCats .cat').forEach(x => x.classList.toggle('on', x === c)); });
   }
   function openTx(t) {
     txEdit = t || null;
     txKind = t?.kind || 'gider'; txSource = t?.source || txSource; txCat = t?.cat || catOrder()[0][0];
-    $('#txTitle').textContent = t ? 'Kaydı düzenle' : 'Yeni kayıt';
-    $('#txAmt').value = t ? String(t.amount).replace('.', ',') : '';
+    $('#txTitle').textContent = T(t ? 'Kaydı düzenle' : 'Yeni kayıt');
+    $('#txAmt').value = t ? numIn(t.amount) : '';
     $('#txDate').value = t?.date || (isNow() ? todayStr() : dstr(pStart(cur.y, cur.m)));
-    $('#txNote').value = t?.note || '';
+    $('#txNote').value = sysNote(t?.note || '');
     $('#txDel').hidden = !t;
     show('#sTx'); requestAnimationFrame(() => paintTx());
     if (!t) setTimeout(() => $('#txAmt').focus(), 380);
@@ -1246,24 +1304,24 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $$('#txSource button').forEach(b => b.onclick = () => { txSource = b.dataset.s; paintTx(); });
   $('#txSave').onclick = () => {
     const amount = parseAmt($('#txAmt').value);
-    if (isNaN(amount) || amount <= 0) { toast('Tutarı yaz'); $('#txAmt').focus(); return; }
+    if (isNaN(amount) || amount <= 0) { toast(T('Tutarı yaz')); $('#txAmt').focus(); return; }
     const rec = { kind: txKind, amount, source: txKind === 'gelir' ? 'hesap' : txSource, cat: txKind === 'gelir' ? 'gelir' : txCat, date: $('#txDate').value || todayStr(), note: $('#txNote').value.trim() };
     if (txEdit) Object.assign(txEdit, rec); else db.tx.push({ id: uid(), created: Date.now(), ...rec });
     save(); hide();
     const [yy, mm] = periodOf(rec.date); cur = { y: yy, m: mm };
     if (!txEdit) $('#hSearch').value = ''; // eklenen kayıt aramada gizli kalmasın
-    render(); toast(txEdit ? 'Güncellendi' : 'Eklendi ✓'); if (!txEdit) setTimeout(celebrate, 250);
+    render(); toast(T(txEdit ? 'Güncellendi' : 'Eklendi ✓')); if (!txEdit) setTimeout(celebrate, 250);
   };
-  $('#txDel').onclick = () => { const what = txEdit.note || (txEdit.kind === 'gelir' ? 'Gelir' : (CAT[txEdit.cat]?.n || 'Harcama'));
-    if (!confirm(`${what} · ${tl(txEdit.amount)} kaydı silinsin mi?`)) return; db.tx = db.tx.filter(x => x !== txEdit); save(); hide(); render(); toast('Silindi'); };
+  $('#txDel').onclick = () => { const what = sysNote(txEdit.note) || (txEdit.kind === 'gelir' ? T('Gelir') : (CAT[txEdit.cat]?.n || T('Harcama')));
+    if (!confirm(T('{w} · {a} kaydı silinsin mi?', { w: what, a: tl(txEdit.amount) }))) return; db.tx = db.tx.filter(x => x !== txEdit); save(); hide(); render(); toast(T('Silindi')); };
   $('#addBtn').onclick = () => openTx();
 
   // Abonelik formu
   let subEdit = null, subSource = 'hesap';
   function openSub(s) {
     subEdit = s || null; subSource = s?.source || 'hesap';
-    $('#subTitle').textContent = s ? 'Aboneliği düzenle' : 'Abonelik ekle';
-    $('#subName').value = s?.name || ''; $('#subAmt').value = s ? String(s.amount).replace('.', ',') : ''; $('#subDay').value = s?.day || '';
+    $('#subTitle').textContent = T(s ? 'Aboneliği düzenle' : 'Abonelik ekle');
+    $('#subName').value = s?.name || ''; $('#subAmt').value = s ? numIn(s.amount) : ''; $('#subDay').value = s?.day || '';
     $('#subDel').hidden = !s;
     show('#sSub'); requestAnimationFrame(() => seg($('#subSource'), 's', subSource));
   }
@@ -1271,17 +1329,17 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#subSave').onclick = () => {
     const name = $('#subName').value.trim(), amount = parseAmt($('#subAmt').value);
     const day = Math.min(31, Math.max(1, parseInt($('#subDay').value) || 1));
-    if (!name) { toast('Adını yaz'); return; }
-    if (isNaN(amount) || amount <= 0) { toast('Tutarı yaz'); return; }
+    if (!name) { toast(T('Adını yaz')); return; }
+    if (isNaN(amount) || amount <= 0) { toast(T('Tutarı yaz')); return; }
     if (subEdit) { if (amount !== subEdit.amount) delete subEdit.next; Object.assign(subEdit, { name, amount, day, source: subSource }); }
     else db.subs.push({ id: uid(), name, amount, day, source: subSource, start: ymKey(now.getFullYear(), now.getMonth()) });
-    save(); hide(); render(); toast('Kaydedildi');
+    save(); hide(); render(); toast(T('Kaydedildi'));
   };
   $('#subDel').onclick = () => {
-    if (!confirm(`${subEdit.name} iptal edildi olarak işaretlensin mi? Bu ayki ödemesi kayıtlarda kalır, gelecek aylarda sayılmaz.`)) return;
+    if (!confirm(T('{n} iptal edildi olarak işaretlensin mi? Bu ayki ödemesi kayıtlarda kalır, gelecek aylarda sayılmaz.', { n: subEdit.name }))) return;
     const k = ymKey(now.getFullYear(), now.getMonth());
     if (subEdit.start >= k) db.subs = db.subs.filter(s => s !== subEdit); else subEdit.end = k;
-    save(); hide(); render(); toast(`${subEdit.name} iptal edildi, gelecek aylarda sayılmayacak`);
+    save(); hide(); render(); toast(T('{n} iptal edildi, gelecek aylarda sayılmayacak', { n: subEdit.name }));
   };
 
   // Hedef formu
@@ -1292,38 +1350,38 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   }
   function openGoal(g) {
     goalEdit = g || null; goalEmoji = g?.emoji || GOAL_EMOJI[0];
-    $('#goalTitle').textContent = g ? 'Hedefi düzenle' : 'Hedef ekle';
-    $('#goalName').value = g?.name || ''; $('#goalPrice').value = g ? String(g.price).replace('.', ',') : '';
+    $('#goalTitle').textContent = T(g ? 'Hedefi düzenle' : 'Hedef ekle');
+    $('#goalName').value = g?.name || ''; $('#goalPrice').value = g ? numIn(g.price) : '';
     $('#goalDel').hidden = !g; paintGoalEmoji(); show('#sGoal');
   }
   $('#goalSave').onclick = () => {
     const name = $('#goalName').value.trim(), price = parseAmt($('#goalPrice').value);
-    if (!name) { toast('Hedefin adını yaz'); return; }
-    if (isNaN(price) || price <= 0) { toast('Tutarı yaz'); return; }
+    if (!name) { toast(T('Hedefin adını yaz')); return; }
+    if (isNaN(price) || price <= 0) { toast(T('Tutarı yaz')); return; }
     if (goalEdit) Object.assign(goalEdit, { name, price, emoji: goalEmoji }); else db.goals.push({ id: uid(), name, price, emoji: goalEmoji });
-    save(); hide(); render(); toast('Hedef kaydedildi 🎯');
+    save(); hide(); render(); toast(T('Hedef kaydedildi 🎯'));
   };
   $('#addGoal').onclick = () => openGoal();
-  $('#goalDel').onclick = () => { if (!confirm(`'${goalEdit.name}' hedefi silinsin mi?`)) return; db.goals = db.goals.filter(g => g !== goalEdit); save(); hide(); render(); toast('Hedef silindi'); };
+  $('#goalDel').onclick = () => { if (!confirm(T("'{n}' hedefi silinsin mi?", { n: goalEdit.name }))) return; db.goals = db.goals.filter(g => g !== goalEdit); save(); hide(); render(); toast(T('Hedef silindi')); };
 
   // İlk kurulum
   $('#suGo').onclick = () => {
     const vals = ['#suAllow', '#suTarget'].map(id => parseAmt($(id).value || '0'));
-    if (vals.some(v => isNaN(v) || v < 0)) { toast('Tutarlara yalnızca rakam yaz (ör. 10000)'); return; }
-    if (!(vals[0] > 0)) { toast('Aylık harçlığını yaz'); $('#suAllow').focus(); return; }
+    if (vals.some(v => isNaN(v) || v < 0)) { toast(T('Tutarlara yalnızca rakam yaz (ör. 10000)')); return; }
+    if (!(vals[0] > 0)) { toast(T('Aylık harçlığını yaz')); $('#suAllow').focus(); return; }
     [db.allowance, db.target] = vals; db.cardLimit = 0; db.startSavings = 0; // ikisi Plan'dan eklenir
     const pd = parseInt($('#suDay').value); db.payDay = pd >= 1 && pd <= 31 ? pd : 15;
     db.startMonth = ymKey(...curPeriod()); cur = (([y, m]) => ({ y, m }))(curPeriod());
-    db.setup = true; save(); hide(); render(); toast('Hazırsın! İlk harcamanı + ile ekle');
+    db.setup = true; save(); hide(); render(); toast(T('Hazırsın! İlk harcamanı + ile ekle'));
   };
 
   // Yedek
   $('#exportBtn').onclick = async () => {
     db.lastBackup = Date.now(); save();
-    const name = `filiz-yedek-${todayStr()}.json`;
+    const name = `filiz-${T('yedek')}-${todayStr()}.json`;
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
     const file = new File([blob], name, { type: 'application/json' });
-    try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Filiz yedeği' }); renderPlan(); return; } }
+    try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: T('Filiz yedeği') }); renderPlan(); return; } }
     catch (e) { if (e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000); renderPlan();
@@ -1334,9 +1392,9 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     try {
       const d = JSON.parse(await f.text());
       if (!Array.isArray(d.tx) || !Array.isArray(d.subs)) throw 0;
-      if (!confirm(`Yedekte ${d.tx.length} kayıt var. Şu anki verilerin yerine geçsin mi?`)) return;
-      db = { ...norm(d), setup: true }; const saved = save(); render(); if (saved) toast('Yedek yüklendi');
-    } catch { alert('Bu dosya geçerli bir Filiz yedeği değil.'); }
+      if (!confirm(T('Yedekte {n} kayıt var. Şu anki verilerin yerine geçsin mi?', { n: d.tx.length }))) return;
+      db = { ...norm(d), setup: true }; const saved = save(); render(); if (saved) toast(T('Yedek yüklendi'));
+    } catch { alert(T('Bu dosya geçerli bir Filiz yedeği değil.')); }
     e.target.value = '';
   };
   // ---------- Ekstre yükleme ----------
@@ -1353,7 +1411,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     await loadPDF();
     const task = pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), isEvalSupported: false });
     task.onPassword = (give, reason) => {
-      const pw = prompt(reason === 2 ? 'Şifre yanlış. Tekrar dene:' : 'Bu PDF şifreli. Bankanın verdiği PDF şifresini yaz (sadece bu cihazda kullanılır):');
+      const pw = prompt(T(reason === 2 ? 'Şifre yanlış. Tekrar dene:' : 'Bu PDF şifreli. Bankanın verdiği PDF şifresini yaz (sadece bu cihazda kullanılır):'));
       if (pw === null) { task.destroy(); return; } give(pw);
     };
     const pdf = await task.promise, lines = [];
@@ -1412,14 +1470,14 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#stmtBtn').onclick = () => $('#stmtFile').click();
   $('#stmtFile').onchange = async e => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    toast('Okunuyor…');
+    toast(T('Okunuyor…'));
     let rows, end;
     try { ({ rows, end } = await readStatement(f)); }
     catch (err) {
-      if (err && err.name === 'PasswordException') { alert('Bu PDF şifreli. Dosyayı tekrar seçip şifresini gir.'); return; }
-      alert('Bu dosya okunamadı. Bankanın uygulamasından PDF, Excel ya da CSV olarak indirip tekrar dene.'); return;
+      if (err && err.name === 'PasswordException') { alert(T('Bu PDF şifreli. Dosyayı tekrar seçip şifresini gir.')); return; }
+      alert(T('Bu dosya okunamadı. Bankanın uygulamasından PDF, Excel ya da CSV olarak indirip tekrar dene.')); return;
     }
-    if (!rows.length) { alert('Dosyada tarih ve tutar içeren satır bulunamadı. Başka bir biçimde (Excel/CSV) indirip tekrar dene.'); return; }
+    if (!rows.length) { alert(T('Dosyada tarih ve tutar içeren satır bulunamadı. Başka bir biçimde (Excel/CSV) indirip tekrar dene.')); return; }
     const have = new Set(db.tx.filter(t => t.imp).flatMap(t => [t.imp, `${t.date}|${t.amount}`]));
     const day = d => Math.round(new Date(d + 'T12:00:00') / 864e5);
     const manual = db.tx.filter(t => !t.imp && t.kind === 'gider' && t.note !== 'Bakiye düzeltmesi');
@@ -1468,20 +1526,20 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     return diff;
   }
   function paintImp() {
-    const opts = CATS.map(([k, e, n]) => `<option value="${k}">${e} ${n}</option>`).join('');
+    const opts = CATS.map(([k, e, n]) => `<option value="${k}">${e} ${T(n)}</option>`).join('');
     const first = imp.rows[imp.rows.length - 1].date, last = imp.rows[0].date;
-    const fd = d => new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' });
-    $('#impInfo').textContent = `${imp.rows.length} hareket bulundu (${fd(first)} – ${fd(last)}). İşaretli olanlar eklenecek. Kategoriyi değiştirmek için üstüne dokun.`;
-    $('#impDir').textContent = imp.flip ? 'Artı (+) tutarlar harcama sayılıyor.' : 'Eksi (−) tutarlar harcama sayılıyor.';
+    const fd = d => new Date(d + 'T12:00:00').toLocaleDateString(LOC, { day: 'numeric', month: 'short', year: 'numeric' });
+    $('#impInfo').textContent = T('{n} hareket bulundu ({a} – {b}). İşaretli olanlar eklenecek. Kategoriyi değiştirmek için üstüne dokun.', { n: imp.rows.length, a: fd(first), b: fd(last) });
+    $('#impDir').textContent = T(imp.flip ? 'Artı (+) tutarlar harcama sayılıyor.' : 'Eksi (−) tutarlar harcama sayılıyor.');
     $('#impList').innerHTML = imp.rows.map((r, i) => {
       const out = impOut(r), on = impOn(r);
-      const why = r.dup ? 'Zaten eklenmiş' : r.sub ? 'Abonelik, zaten sayılıyor' : !out ? 'Para girişi, eklenmez' : '';
+      const why = r.dup ? T('Zaten eklenmiş') : r.sub ? T('Abonelik, zaten sayılıyor') : !out ? T('Para girişi, eklenmez') : '';
       return `<div class="imp-row ${on ? '' : 'off'}" data-i="${i}">
-        <input type="checkbox" aria-label="Ekle" ${on ? 'checked' : ''} ${out ? '' : 'disabled'}>
-        <span class="d">${esc(r.desc || 'Açıklamasız')}</span>
+        <input type="checkbox" aria-label="${T('Ekle')}" ${on ? 'checked' : ''} ${out ? '' : 'disabled'}>
+        <span class="d">${esc(r.desc || T('Açıklamasız'))}</span>
         <span class="a num ${out ? '' : 'in'}">${out ? '−' : '+'}${tl(Math.abs(r.amount))}</span>
-        <span class="meta"><span>${new Date(r.date + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}</span>
-          ${out ? `<select aria-label="Kategori">${opts}</select>` : ''}${why ? `<span>${why}</span>` : ''}</span></div>`;
+        <span class="meta"><span>${dShort(new Date(r.date + 'T12:00:00'))}</span>
+          ${out ? `<select aria-label="${T('Kategori')}">${opts}</select>` : ''}${why ? `<span>${why}</span>` : ''}</span></div>`;
     }).join('');
     $$('#impList .imp-row').forEach(el => {
       const r = imp.rows[+el.dataset.i], sel = el.querySelector('select'), cb = el.querySelector('input');
@@ -1492,13 +1550,13 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   }
   function paintImpFoot() {
     const sel = imp.rows.filter(impOn), tot = sel.reduce((a, r) => a + Math.abs(r.amount), 0);
-    $('#impSave').textContent = sel.length ? `${sel.length} harcama ekle` : impSyncOk() && $('#impSync').checked ? 'Bakiyeyi eşitle' : 'Ekle';
+    $('#impSave').textContent = sel.length ? T('{n} harcama ekle', { n: sel.length }) : T(impSyncOk() && $('#impSync').checked ? 'Bakiyeyi eşitle' : 'Ekle');
     const plan = impAdjPlan(), was = plan.reduce((a, x) => a + x.t.amount, 0), cut = plan.reduce((a, x) => a + x.cut, 0);
     const sync = impSyncOk();
     $('#impSyncWrap').hidden = !sync;
-    if (sync) $('#impSyncTxt').textContent = `Kalan parayı ekstredeki bakiyeye eşitle (${new Date(imp.end.date + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}: ${tl(imp.end.amount)}). Gelen paraları ayrıca girmene gerek kalmaz.`;
+    if (sync) $('#impSyncTxt').textContent = T('Kalan parayı ekstredeki bakiyeye eşitle ({d}: {a}). Gelen paraları ayrıca girmene gerek kalmaz.', { d: dShort(new Date(imp.end.date + 'T12:00:00')), a: tl(imp.end.amount) });
     $('#impAdjWrap').hidden = !plan.length || (sync && $('#impSync').checked);
-    if (plan.length) $('#impAdjTxt').textContent = `Bakiye düzeltmesinden düş (${tl(was)} → ${tl(Math.max(0, was - cut))}). Bu harcamalar zaten onun içindeydi, kalan bakiyen değişmez.`;
+    if (plan.length) $('#impAdjTxt').textContent = T('Bakiye düzeltmesinden düş ({a} → {b}). Bu harcamalar zaten onun içindeydi, kalan bakiyen değişmez.', { a: tl(was), b: tl(Math.max(0, was - cut)) });
   }
   $$('#impSource button').forEach(b => b.onclick = () => { imp.source = b.dataset.s; seg($('#impSource'), 's', imp.source); paintImpFoot(); });
   $('#impSync').onchange = paintImpFoot;
@@ -1506,7 +1564,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#impSave').onclick = () => {
     const sel = imp.rows.filter(impOn);
     const sync = !$('#impSyncWrap').hidden && $('#impSync').checked;
-    if (!sel.length && !sync) { toast('Eklenecek harcama seçmedin'); return; }
+    if (!sel.length && !sync) { toast(T('Eklenecek harcama seçmedin')); return; }
     if (!sync && !$('#impAdjWrap').hidden && $('#impAdj').checked) impAdjPlan().forEach(({ t, cut }) => {
       t.amount = Math.round((t.amount - cut) * 100) / 100;
       if (t.amount < 0.005) db.tx = db.tx.filter(x => x !== t);
@@ -1517,12 +1575,12 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const diff = sync ? syncBalance(imp.end) : 0;
     if (sync) { const [y, m] = curPeriod(); cur = { y, m }; }
     save(); hide(); render();
-    toast(sync ? `${sel.length ? sel.length + ' harcama eklendi · ' : ''}Bakiye ${tl(imp.end.amount)}` : `${sel.length} harcama eklendi`);
+    toast(sync ? (sel.length ? T('{n} harcama eklendi', { n: sel.length }) + ' · ' : '') + T('Bakiye {a}', { a: tl(imp.end.amount) }) : T('{n} harcama eklendi', { n: sel.length }));
   };
 
   $('#wipeBtn').onclick = () => {
-    if (!confirm('Tüm veriler silinsin mi? Geri alınamaz.')) return;
-    if (!confirm('Son kez soruyorum: harcamalar, abonelikler, hedefler ve ayarlar bu cihazdan silinecek. Yedeğin yoksa geri getirilemez.')) return;
+    if (!confirm(T('Tüm veriler silinsin mi? Geri alınamaz.'))) return;
+    if (!confirm(T('Son kez soruyorum: harcamalar, abonelikler, hedefler ve ayarlar bu cihazdan silinecek. Yedeğin yoksa geri getirilemez.'))) return;
     db = blank(); db.startMonth = ymKey(...curPeriod()); save(); setView('ozet'); show('#sSetup');
   };
 
@@ -1571,7 +1629,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   function applyTheme() {
     const t = themeCfg(), m = t.mode === 'system' ? (sysLight.matches ? 'light' : 'dark') : t.mode, h = document.documentElement;
     h.dataset.theme = m;
-    $('#themeBtn').setAttribute('aria-label', m === 'light' ? 'Koyu temaya geç' : 'Açık temaya geç');
+    $('#themeBtn').setAttribute('aria-label', T(m === 'light' ? 'Koyu temaya geç' : 'Açık temaya geç'));
     $('meta[name="theme-color"]').setAttribute('content', m === 'light' ? '#f2f2f7' : '#000000');
     $('meta[name="apple-mobile-web-app-status-bar-style"]').setAttribute('content', m === 'light' ? 'default' : 'black-translucent');
   }
@@ -1611,14 +1669,14 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#fixBal').onclick = e => {
     e.stopPropagation();
     const mo = month(...curPeriod());
-    $('#balInfo').textContent = `Uygulamaya göre bu dönem kalan: ${tl(mo.left)}. Gerçek tutarı yaz, aradaki fark "Bakiye düzeltmesi" olarak kaydedilir.`;
+    $('#balInfo').textContent = T('Uygulamaya göre bu dönem kalan: {a}. Gerçek tutarı yaz, aradaki fark "Bakiye düzeltmesi" olarak kaydedilir.', { a: tl(mo.left) });
     $('#balAmt').value = ''; show('#sBal'); setTimeout(() => $('#balAmt').focus(), 300);
   };
   $('#balSave').onclick = () => {
     const v = parseAmt($('#balAmt').value);
-    if (isNaN(v)) { toast('Tutarı yaz'); return; }
+    if (isNaN(v)) { toast(T('Tutarı yaz')); return; }
     const d = setBalance(v); hide(); render();
-    toast(d ? `${tl(Math.abs(d))} fark ${d > 0 ? 'harcama' : 'gelir'} olarak eklendi` : 'Bakiye zaten doğru');
+    toast(d ? T(d > 0 ? '{a} fark harcama olarak eklendi' : '{a} fark gelir olarak eklendi', { a: tl(Math.abs(d)) }) : T('Bakiye zaten doğru'));
   };
   // ---------- Kestirmeden hızlı ekleme (pano üzerinden) ----------
   // Kestirme panoya şu satırları ekler; Filiz'deki düğmeye basınca hepsi kaydedilir:
@@ -1635,7 +1693,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   function parseSms(text) {
     const f = Ekstre.fold(text).toLowerCase();
     const m = text.match(/(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:TL|TRY|₺)/i) || text.match(/(?:TL|TRY|₺)\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/i);
-    const amount = m ? parseAmt(m[1]) : NaN;
+    const amount = m ? parseAmt(m[1], ',') : NaN;
     if (!(amount > 0)) return null;
     let kind = null;
     if (/hesabinizdan|gonderdiginiz|giden|cikis|cekil|borclan/.test(f)) kind = 'gider';
@@ -1676,12 +1734,12 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#qaBtn2').onclick = () => $('#qaBtn').onclick();
   $('#qaBtn').onclick = async () => {
     let text = '';
-    try { text = await navigator.clipboard.readText(); } catch { toast("Pano okunamadı. Safari sorarsa 'Yapıştır'a dokun"); return; }
-    if (!/FILIZ(SMS)?;/.test(text)) { toast('Kestirmeden bekleyen kayıt yok'); return; }
+    try { text = await navigator.clipboard.readText(); } catch { toast(T("Pano okunamadı. Safari sorarsa 'Yapıştır'a dokun")); return; }
+    if (!/FILIZ(SMS)?;/.test(text)) { toast(T('Kestirmeden bekleyen kayıt yok')); return; }
     const n = qaAdd(text);
-    if (!n) { toast('Yeni kayıt yok, hepsi eklenmiş'); return; }
+    if (!n) { toast(T('Yeni kayıt yok, hepsi eklenmiş')); return; }
     try { await navigator.clipboard.writeText(''); } catch { }
-    render(); celebrate(); toast(`${n} kayıt eklendi`);
+    render(); celebrate(); toast(T('{n} kayıt eklendi', { n }));
   };
 
   // ---------- Yedek hatırlatma ----------
@@ -1695,14 +1753,14 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const show = db.tx.length >= 3 && (days === null || days >= 7) && Date.now() > snooze;
     if (!show && !standalone && db.setup && Date.now() > +(localStorage.getItem('filiz-install-snooze') || 0)) {
       $('#nudge').innerHTML = `<div class="nudge"><span style="font-size:22px">📲</span>
-      <span class="grow"><b>Ana ekrana ekle</b>${ios ? 'Safari\'de Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokun.' : 'Tarayıcı menüsünden “Uygulamayı yükle”yi seç.'} Uygulama gibi açılır, verilerin silinmez.</span>
-      <button class="x" id="nudgeX" aria-label="Sonra">✕</button></div>`;
+      <span class="grow"><b>${T('Ana ekrana ekle')}</b>${T(ios ? 'Safari\'de Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokun.' : 'Tarayıcı menüsünden “Uygulamayı yükle”yi seç.')} ${T('Uygulama gibi açılır, verilerin silinmez.')}</span>
+      <button class="x" id="nudgeX" aria-label="${T('Sonra')}">✕</button></div>`;
       $('#nudgeX').onclick = () => { localStorage.setItem('filiz-install-snooze', Date.now() + 7 * 864e5); paintNudge(); };
       return;
     }
     $('#nudge').innerHTML = show ? `<div class="nudge"><span style="font-size:22px">☁️</span>
-      <span class="grow"><b>Yedek alma zamanı</b>${days === null ? 'Henüz hiç yedek almadın.' : `Son yedeğin ${days} gün önce.`}</span>
-      <button class="btn brand sm" id="nudgeGo">Yedek al</button><button class="x" id="nudgeX" aria-label="Sonra">✕</button></div>` : '';
+      <span class="grow"><b>${T('Yedek alma zamanı')}</b>${days === null ? T('Henüz hiç yedek almadın.') : T('Son yedeğin {n} gün önce.', { n: days })}</span>
+      <button class="btn brand sm" id="nudgeGo">${T('Yedek al')}</button><button class="x" id="nudgeX" aria-label="${T('Sonra')}">✕</button></div>` : '';
     if (!show) return;
     $('#nudgeGo').onclick = () => $('#exportBtn').onclick().then(() => paintNudge());
     $('#nudgeX').onclick = () => { localStorage.setItem('filiz-nudge-snooze', Date.now() + 3 * 864e5); paintNudge(); };
@@ -1722,7 +1780,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   const canFid = async () => !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.().catch(() => false));
   async function fidCreate() {
     const c = await navigator.credentials.create({ publicKey: {
-      challenge: rnd(32), rp: { name: 'Filiz' }, user: { id: rnd(16), name: 'Filiz kilidi', displayName: 'Filiz kilidi' },
+      challenge: rnd(32), rp: { name: 'Filiz' }, user: { id: rnd(16), name: T('Filiz kilidi'), displayName: T('Filiz kilidi') },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
       authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' },
       timeout: 60000, attestation: 'none' } });
@@ -1736,14 +1794,14 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   function lockShow(mode, done, auto) {
     lk = { ...lk, mode, pin: '', first: '', done };
     const cfg = lockCfg(), setting = mode === 'set' || mode === 'confirm';
-    $('#lockTitle').textContent = setting ? 'PIN belirle' : mode === 'check' ? 'Kimliğini doğrula' : 'Filiz kilitli';
-    $('#lockMsg').textContent = setting ? '4 haneli bir PIN seç. Face ID olmazsa bununla açarsın.' : cfg?.cred ? "PIN'ini gir ya da Face ID kullan" : "PIN'ini gir";
+    $('#lockTitle').textContent = T(setting ? 'PIN belirle' : mode === 'check' ? 'Kimliğini doğrula' : 'Filiz kilitli');
+    $('#lockMsg').textContent = T(setting ? '4 haneli bir PIN seç. Face ID olmazsa bununla açarsın.' : cfg?.cred ? "PIN'ini gir ya da Face ID kullan" : "PIN'ini gir");
     $('#lockFid').hidden = setting || !cfg?.cred;
     const face = mode === 'unlock' && !!cfg?.cred;
     $('#lock').classList.toggle('face', face);
     if (face) $('#lockMsg').textContent = '';
     $('#lockForgot').hidden = setting || mode === 'check';
-    $('#lockDel').textContent = setting || mode === 'check' ? 'Vazgeç' : 'Sil';
+    $('#lockDel').textContent = T(setting || mode === 'check' ? 'Vazgeç' : 'Sil');
     paintDots(); $('#lock').classList.add('on');
     if (!setting && cfg?.cred && auto !== false) tryFid(true);
   }
@@ -1757,7 +1815,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const cfg = lockCfg(); if (!cfg?.cred) return;
     if (lk.busy) return; lk.busy = true;
     try { await fidCheck(cfg.cred); lk.busy = false; lockPass(); }
-    catch { lk.busy = false; $('#lockMsg').textContent = auto ? 'Açmak için dokun' : "Face ID olmadı. Tekrar dene ya da PIN'ini gir."; }
+    catch { lk.busy = false; $('#lockMsg').textContent = T(auto ? 'Açmak için dokun' : "Face ID olmadı. Tekrar dene ya da PIN'ini gir."); }
   }
   function lockPass() { lk.fails = 0; const done = lk.done; lk.mode = null; lockHide(); done && done(true); }
   async function lockKey(k) {
@@ -1766,14 +1824,14 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       if (!lk.pin && (lk.mode !== 'unlock')) { const done = lk.done; lk.mode = null; $('#lock').classList.remove('on'); done && done(false); return; }
       lk.pin = lk.pin.slice(0, -1); paintDots(); return;
     }
-    if (Date.now() < lk.until) { $('#lockMsg').textContent = `Çok fazla deneme. ${Math.ceil((lk.until - Date.now()) / 1000)} sn bekle.`; return; }
+    if (Date.now() < lk.until) { $('#lockMsg').textContent = T('Çok fazla deneme. {n} sn bekle.', { n: Math.ceil((lk.until - Date.now()) / 1000) }); return; }
     if (lk.pin.length >= 4) return;
     lk.pin += k; paintDots();
     if (lk.pin.length < 4) return;
     await new Promise(r => setTimeout(r, 120));
-    if (lk.mode === 'set') { lk.first = lk.pin; lk.pin = ''; lk.mode = 'confirm'; paintDots(); $('#lockMsg').textContent = 'Aynı PIN\'i tekrar gir'; return; }
+    if (lk.mode === 'set') { lk.first = lk.pin; lk.pin = ''; lk.mode = 'confirm'; paintDots(); $('#lockMsg').textContent = T('Aynı PIN\'i tekrar gir'); return; }
     if (lk.mode === 'confirm') {
-      if (lk.pin !== lk.first) { lk.mode = 'set'; lk.first = ''; lockFail('Eşleşmedi, baştan seç'); return; }
+      if (lk.pin !== lk.first) { lk.mode = 'set'; lk.first = ''; lockFail(T('Eşleşmedi, baştan seç')); return; }
       const salt = b64(rnd(16)), cfg = { salt, pin: await pinHash(lk.pin, salt) };
       localStorage.setItem(LK, JSON.stringify(cfg)); lockPass(); return;
     }
@@ -1781,37 +1839,37 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     if (cfg && await pinHash(lk.pin, cfg.salt) === cfg.pin) return lockPass();
     lk.fails++;
     if (lk.fails % 5 === 0) lk.until = Date.now() + 30000;
-    lockFail(lk.fails % 5 === 0 ? '5 yanlış deneme. 30 sn bekle.' : 'Yanlış PIN');
+    lockFail(T(lk.fails % 5 === 0 ? '5 yanlış deneme. 30 sn bekle.' : 'Yanlış PIN'));
   }
   $$('#lockPad button').forEach(b => b.onclick = () => b.id === 'lockDel' ? lockKey('del') : b.id === 'lockFid' ? tryFid(false) : lockKey(b.textContent));
   $('#lockFidBig').onclick = e => { e.stopPropagation(); tryFid(false); };
   // Face ID ekranında herhangi bir yere dokunmak da Face ID'yi başlatır
   $('#lock').addEventListener('click', e => { if ($('#lock').classList.contains('face') && !e.target.closest('button')) tryFid(false); });
-  $('#lockUsePin').onclick = e => { e.stopPropagation(); $('#lock').classList.remove('face'); $('#lockMsg').textContent = "PIN'ini gir"; };
-  $('#lockForgot').onclick = () => alert("PIN'ini unuttuysan ve Face ID de açmıyorsa, kilit kaldırılamaz. Uygulamayı silip yeniden ekleyerek baştan başlayabilir, sonra Plan → Ayarlar (⚙️) → Yedeği yükle ile son yedeğini geri alabilirsin.");
+  $('#lockUsePin').onclick = e => { e.stopPropagation(); $('#lock').classList.remove('face'); $('#lockMsg').textContent = T("PIN'ini gir"); };
+  $('#lockForgot').onclick = () => alert(T("PIN'ini unuttuysan ve Face ID de açmıyorsa, kilit kaldırılamaz. Uygulamayı silip yeniden ekleyerek baştan başlayabilir, sonra Plan → Ayarlar (⚙️) → Yedeği yükle ile son yedeğini geri alabilirsin."));
 
   // Plan sekmesindeki kart
   async function paintLockCard() {
     const cfg = lockCfg(), fid = await canFid();
-    $('#lockInfo').textContent = !cfg ? 'Açınca Filiz her açılışta ve uygulamaya her dönüşünde Face ID ister. Face ID olmazsa 4 haneli PIN ile açılır.'
-      : cfg.cred ? 'Açık: Face ID ya da PIN ile açılıyor.' : 'Açık: PIN ile açılıyor.' + (fid ? ' Face ID de ekleyebilirsin.' : '');
-    $('#lockToggle').textContent = cfg ? 'Kilidi kapat' : 'Kilit kur';
+    $('#lockInfo').textContent = !cfg ? T('Açınca Filiz her açılışta ve uygulamaya her dönüşünde Face ID ister. Face ID olmazsa 4 haneli PIN ile açılır.')
+      : cfg.cred ? T('Açık: Face ID ya da PIN ile açılıyor.') : T('Açık: PIN ile açılıyor.') + (fid ? ' ' + T('Face ID de ekleyebilirsin.') : '');
+    $('#lockToggle').textContent = T(cfg ? 'Kilidi kapat' : 'Kilit kur');
     $('#lockFidBtn').hidden = !cfg || !fid;
-    $('#lockFidBtn').textContent = cfg?.cred ? "Face ID'yi kaldır" : 'Face ID ekle';
+    $('#lockFidBtn').textContent = T(cfg?.cred ? "Face ID'yi kaldır" : 'Face ID ekle');
   }
   async function addFid() {
-    try { const cred = await fidCreate(); localStorage.setItem(LK, JSON.stringify({ ...lockCfg(), cred })); toast('Face ID eklendi'); }
-    catch { toast('Face ID eklenemedi. Kilit PIN ile çalışıyor'); }
+    try { const cred = await fidCreate(); localStorage.setItem(LK, JSON.stringify({ ...lockCfg(), cred })); toast(T('Face ID eklendi')); }
+    catch { toast(T('Face ID eklenemedi. Kilit PIN ile çalışıyor')); }
     paintLockCard();
   }
   $('#lockToggle').onclick = () => {
-    if (lockCfg()) lockShow('check', ok => { if (ok) { localStorage.removeItem(LK); toast('Kilit kapatıldı'); } paintLockCard(); });
+    if (lockCfg()) lockShow('check', ok => { if (ok) { localStorage.removeItem(LK); toast(T('Kilit kapatıldı')); } paintLockCard(); });
     // Face ID kaydı dokunuşla başlamalı (iPhone öyle istiyor), bu yüzden ayrı düğmeyle eklenir
-    else lockShow('set', async ok => { if (!ok) return; toast(await canFid() ? "Kilit etkin. Face ID için 'Face ID ekle'ye dokun" : 'PIN kilidi etkin'); paintLockCard(); });
+    else lockShow('set', async ok => { if (!ok) return; toast(T(await canFid() ? "Kilit etkin. Face ID için 'Face ID ekle'ye dokun" : 'PIN kilidi etkin')); paintLockCard(); });
   };
   $('#lockFidBtn').onclick = () => {
     const cfg = lockCfg();
-    if (cfg?.cred) lockShow('check', ok => { if (ok) { const { cred, ...rest } = lockCfg(); localStorage.setItem(LK, JSON.stringify(rest)); toast('Face ID kaldırıldı'); } paintLockCard(); });
+    if (cfg?.cred) lockShow('check', ok => { if (ok) { const { cred, ...rest } = lockCfg(); localStorage.setItem(LK, JSON.stringify(rest)); toast(T('Face ID kaldırıldı')); } paintLockCard(); });
     else addFid();
   };
   // Açılışta ve 1 dakikadan uzun arka planda kalınca kilitle
@@ -1833,6 +1891,28 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     tryFid(true);
   });
   if (lockCfg()) lockShow('unlock'); else document.documentElement.classList.remove('locked');
+
+  // Dil ve para birimi seçicileri (Ayarlar ve ilk kurulum); değişince sayfa yeni ayarla açılır
+  const curNames = (() => { try { return new Intl.DisplayNames([LOC], { type: 'currency' }); } catch { return null; } })();
+  const CURS = [...new Set([CUR, 'TRY', 'USD', 'EUR', 'GBP', 'INR', 'BRL', 'IDR', 'MXN', 'ARS', 'COP', 'CLP', 'PEN', 'CAD', 'AUD', 'JPY', 'CNY', 'KRW', 'RUB', 'SAR', 'AED', 'PKR', 'BDT', 'NGN', 'ZAR', 'PHP', 'MYR', 'SGD', 'CHF', 'SEK', 'NOK', 'PLN', 'EGP', 'VND', 'THB'])];
+  ['#langSel', '#suLang'].forEach(id => {
+    $(id).innerHTML = LANGS.map(([k, n]) => `<option value="${k}" ${k === LANG ? 'selected' : ''}>${n}</option>`).join('');
+    $(id).onchange = e => { localStorage.setItem('filiz-lang', e.target.value); location.reload(); };
+  });
+  ['#curSel', '#suCur'].forEach(id => {
+    $(id).innerHTML = CURS.map(c => `<option value="${c}" ${c === CUR ? 'selected' : ''}>${c} · ${esc(curNames?.of(c) || c)}</option>`).join('');
+    $(id).onchange = e => { localStorage.setItem('filiz-cur', e.target.value); location.reload(); };
+  });
+  // HTML'deki sabit yazılar: data-t olanın içi bütün olarak, diğerleri tek tek; ₺ seçilen para birimine döner
+  if (D || SYM !== '₺') {
+    const tr = x => T(x).replace(/₺/g, SYM);
+    document.title = T(document.title);
+    $$('[data-t]').forEach(el => el.innerHTML = tr(el.innerHTML.trim()));
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script,style,select,[data-t]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+    for (let n; (n = w.nextNode());) { const k = n.nodeValue.trim(); if (k && /\p{L}|₺/u.test(k)) n.nodeValue = n.nodeValue.replace(k, tr(k)); }
+    $$('[placeholder],[aria-label]:not(#themeBtn)').forEach(el => ['placeholder', 'aria-label'].forEach(a => { const v = el.getAttribute(a); if (v) el.setAttribute(a, tr(v)); }));
+  }
+  if (LANG !== 'tr') $('#privLink').href = 'privacy.html';
 
   render();
   if (!db.setup) setTimeout(() => show('#sSetup'), 350);

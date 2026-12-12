@@ -4,7 +4,8 @@
 const CACHE = 'filiz-v1';
 const CORE = [
   './', 'index.html', 'ekstre.js', 'manifest.webmanifest',
-  'icons/logo.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'
+  'icons/logo.svg', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'i18n/en.js', 'i18n/es.js', 'i18n/pt.js', 'i18n/hi.js', 'i18n/id.js', 'privacy.html'
 ];
 
 self.addEventListener('install', e => {
