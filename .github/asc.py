@@ -27,9 +27,12 @@ def env(**kv):
         f.writelines(f'{k}={v}\n' for k, v in kv.items())
 
 if sys.argv[1] == 'cleanup':
-    if E.get('PROFILE_ID'): api('DELETE', 'profiles/' + E['PROFILE_ID'])
-    if E.get('CERT_ID'): api('DELETE', 'certificates/' + E['CERT_ID'])
-    raise SystemExit
+    bad = []
+    for kind, i in (('profiles', E.get('PROFILE_ID')), ('certificates', E.get('CERT_ID'))):
+        if not i: continue
+        try: api('DELETE', f'{kind}/{i}')
+        except SystemExit as e: bad.append(str(e))  # biri olmasa da öbürünü sil
+    raise SystemExit('\n'.join(bad) or None)
 
 bid = E['BUNDLE_ID']
 ids = [d for d in api('GET', 'bundleIds?filter[identifier]=' + bid) if d['attributes']['identifier'] == bid]
