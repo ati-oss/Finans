@@ -41,7 +41,6 @@ info = next(i for i in api('GET', f'apps/{app["id"]}/appInfos') if i['attributes
 step('Kategori: Finans', lambda: api('PATCH', f'appInfos/{info["id"]}', {'data': {'type': 'appInfos', 'id': info['id'],
      'relationships': {'primaryCategory': {'data': {'type': 'appCategories', 'id': 'FINANCE'}}}}}))
 ail = api('GET', f'appInfos/{info["id"]}/appInfoLocalizations')
-vl = api('GET', f'appStoreVersions/{ver["id"]}/appStoreVersionLocalizations')
 SETS = {'iphone': 'APP_IPHONE_67', 'ipad': 'APP_IPAD_PRO_3GEN_129'}
 LDIR = {'tr': 'tr', 'en-US': 'en'}
 
@@ -69,6 +68,8 @@ for loc, m in meta.items():
     step(f'{loc} ad, alt başlık, gizlilik bağlantısı', lambda: upsert('appInfoLocalizations', 'appInfo', info['id'], ail, loc,
          {k: m[k] for k in ('name', 'subtitle', 'privacyPolicyUrl')}))
     box = {}
+    # Uygulama bilgisine yeni dil eklenince Apple sürüm tarafında da o dili kendisi açıyor; listeyi yeniden oku
+    vl = api('GET', f'appStoreVersions/{ver["id"]}/appStoreVersionLocalizations')
     step(f'{loc} açıklama, anahtar kelimeler', lambda: box.update(id=upsert('appStoreVersionLocalizations', 'appStoreVersion', ver['id'], vl, loc,
          {k: m[k] for k in ('description', 'keywords', 'promotionalText', 'supportUrl', 'marketingUrl')})))
     if 'id' in box: step(f'{loc} ekran görüntüleri (iPhone + iPad, 5+5)', lambda: shots(box['id'], LDIR[loc]))
