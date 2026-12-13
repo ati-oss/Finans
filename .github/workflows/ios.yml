@@ -1,0 +1,70 @@
+# main'e her birleştirmede iOS uygulamasını derler, imzalar ve TestFlight'a yükler.
+# Gerekenler (Settings → Secrets → Actions): ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (App Store Connect API anahtarı, Admin rolü)
+name: iOS TestFlight
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, claude/ios]
+    paths: ['index.html', 'ekstre.js', 'i18n/**', 'lib/**', 'icons/**', 'ios/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '.github/workflows/ios.yml']
+concurrency: { group: ios-testflight }
+jobs:
+  testflight:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      BUNDLE_ID: io.github.atioss.filiz
+      KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Web dosyalarını iOS projesine kopyala
+        run: npm ci && npm run www && npx cap sync ios
+      - name: API anahtarı ve takım kimliği
+        env: { P8: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          printf '%s\n' "$P8" > "$KEY"
+          echo "KEY=$KEY" >> "$GITHUB_ENV"
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pyjwt cryptography
+          "$RUNNER_TEMP/v/bin/python" - <<'PY'
+          import os, time, json, jwt, urllib.request
+          tok = jwt.encode({'iss': os.environ['ISSUER'], 'iat': int(time.time()), 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'},
+                           open(os.environ['KEY']).read(), algorithm='ES256', headers={'kid': os.environ['KEY_ID']})
+          def get(path):
+              req = urllib.request.Request('https://api.appstoreconnect.apple.com/v1/' + path, headers={'Authorization': 'Bearer ' + tok})
+              return json.load(urllib.request.urlopen(req))['data']
+          bid = os.environ['BUNDLE_ID']
+          ids = [d for d in get('bundleIds?filter[identifier]=' + bid) if d['attributes']['identifier'] == bid]
+          if not ids: raise SystemExit(f'Bundle ID {bid} developer.apple.com > Identifiers listesinde yok')
+          if not get('apps?filter[bundleId]=' + bid): raise SystemExit(f'App Store Connect\'te {bid} için uygulama kaydı yok')
+          team = ids[0]['attributes']['seedId']
+          print('Takım:', team)
+          open(os.environ['GITHUB_ENV'], 'a').write(f'TEAM={team}\n')
+          PY
+      - name: Arşivle
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} archive | tail -n 40
+          test -d "$RUNNER_TEMP/App.xcarchive"
+      - name: İmzala ve TestFlight'a yükle
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PL
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          PL
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" \
+            -allowProvisioningUpdates -authenticationKeyPath "$KEY" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

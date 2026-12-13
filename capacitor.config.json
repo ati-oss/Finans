@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.atioss.filiz",
+  "appName": "Filiz",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "ios": { "contentInset": "never" }
+}
