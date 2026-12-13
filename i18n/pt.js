@@ -320,7 +320,7 @@ window.FILIZ_I18N = {
   "Hatırlatıcıyı kapat": "Desativar lembrete",
   "Hatırlatıcıyı aç": "Ativar lembrete",
   "Hatırlatıcı kapatıldı": "Lembrete desativado",
-  "Bildirim izni verilmedi": "Permissão de notificação negada",
+  "Ayarlar'da bildirimlere izin ver": "Permita notificações nos Ajustes",
   "Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.": "O que você gastou hoje? Anote em 10 segundos e mantenha seu orçamento em dia.",
   "Hatırlatıcı açıldı ✓": "Lembrete ativado ✓",
   "Hatırlatıcı ayarlanamadı": "Não foi possível ativar o lembrete",

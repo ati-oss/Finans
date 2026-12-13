@@ -320,7 +320,7 @@ window.FILIZ_I18N = {
   "Hatırlatıcıyı kapat": "Turn off reminder",
   "Hatırlatıcıyı aç": "Turn on reminder",
   "Hatırlatıcı kapatıldı": "Reminder turned off",
-  "Bildirim izni verilmedi": "Notification permission denied",
+  "Ayarlar'da bildirimlere izin ver": "Allow notifications in Settings",
   "Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.": "What did you spend today? Log it in 10 seconds and keep your budget up to date.",
   "Hatırlatıcı açıldı ✓": "Reminder on ✓",
   "Hatırlatıcı ayarlanamadı": "Couldn't set the reminder",

@@ -1391,7 +1391,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     save(); hide();
     const [yy, mm] = periodOf(rec.date); cur = { y: yy, m: mm };
     if (!txEdit) $('#hSearch').value = ''; // eklenen kayıt aramada gizli kalmasın
-    render(); toast(T(txEdit ? 'Güncellendi' : 'Eklendi ✓')); NAT?.('Haptics', 'impact', { style: 'LIGHT' }).catch(() => {}); if (!txEdit) setTimeout(celebrate, 250);
+    render(); toast(T(txEdit ? 'Güncellendi' : 'Eklendi ✓')); NAT?.('Filiz', 'haptic').catch(() => {}); if (!txEdit) setTimeout(celebrate, 250);
   };
   $('#txDel').onclick = () => { const what = sysNote(txEdit.note) || (txEdit.kind === 'gelir' ? T('Gelir') : (CAT[txEdit.cat]?.n || T('Harcama')));
     if (!confirm(T('{w} · {a} kaydı silinsin mi?', { w: what, a: tl(txEdit.amount) }))) return; db.tx = db.tx.filter(x => x !== txEdit); save(); hide(); render(); toast(T('Silindi')); };
@@ -1985,6 +1985,15 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   // Açılışta: izin Ayarlar'dan kapatıldıysa kartı kapalı göster; açıksa metni şimdiki dilde yeniden kur
   if (NAT && localStorage.getItem(RK)) NAT('LocalNotifications', 'checkPermissions')
     .then(p => p.display === 'granted' ? remindNote() : localStorage.removeItem(RK)).catch(() => {});
+  // İzin reddedildiyse Ayarlar açılır; geri dönünce izin verildiyse hatırlatıcıyı kendiliğinden kur
+  let remindWait = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !remindWait) return; remindWait = false;
+    NAT('LocalNotifications', 'checkPermissions').then(async p => {
+      if (p.display !== 'granted') return;
+      await remindNote(); localStorage.setItem(RK, '1'); toast(T('Hatırlatıcı açıldı ✓')); paintRemind();
+    }).catch(() => {});
+  });
   $('#remindBtn').onclick = async () => {
     try {
       if (localStorage.getItem(RK)) {
@@ -1992,7 +2001,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
         localStorage.removeItem(RK); toast(T('Hatırlatıcı kapatıldı'));
       } else {
         const p = await NAT('LocalNotifications', 'requestPermissions');
-        if (p.display !== 'granted') { toast(T('Bildirim izni verilmedi')); return; }
+        if (p.display !== 'granted') { remindWait = true; toast(T("Ayarlar'da bildirimlere izin ver")); await NAT('Filiz', 'settings'); return; }
         await remindNote();
         localStorage.setItem(RK, '1'); toast(T('Hatırlatıcı açıldı ✓'));
       }
