@@ -6,7 +6,7 @@ name: iOS TestFlight
 on:
   workflow_dispatch:
   push:
-    branches: [main, claude/ios]
+    branches: [main]
     paths: ['index.html', 'ekstre.js', 'i18n/**', 'lib/**', 'icons/**', 'ios/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '.github/workflows/ios.yml']
 concurrency: { group: ios-testflight }
 jobs:
