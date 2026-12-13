@@ -24,7 +24,7 @@ jobs:
       - name: API anahtarı ve takım kimliği
         env: { P8: '${{ secrets.ASC_KEY_P8 }}' }
         run: |
-          KEY="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
+          export KEY="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"
           printf '%s\n' "$P8" > "$KEY"
           echo "KEY=$KEY" >> "$GITHUB_ENV"
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pyjwt cryptography
