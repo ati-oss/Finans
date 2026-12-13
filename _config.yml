@@ -1,2 +1,2 @@
 # GitHub Pages: iOS klasöründeki Capacitor sembolik bağı yayını bozuyordu
-exclude: [ios, node_modules, package.json, package-lock.json, capacitor.config.json, tests]
+exclude: [ios, docs/app-store, node_modules, package.json, package-lock.json, capacitor.config.json, tests]
