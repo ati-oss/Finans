@@ -11,6 +11,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         configurationForConnecting connectingSceneSession: UISceneSession,
         options: UIScene.ConnectionOptions
     ) -> UISceneConfiguration {
+        // Uygulama kapalıyken simgedeki "Harcama ekle" kısayoluyla açıldıysa
+        if options.shortcutItem?.type == "add" { FilizPlugin.pendingAdd = true }
         let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
         configuration.delegateClass = SceneDelegate.self
         return configuration

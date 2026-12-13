@@ -448,8 +448,8 @@ html.locked header, html.locked main, html.locked .tabbar { visibility: hidden; 
 .nudge b { color: var(--ink); display: block; font-size: 15px; }
 .nudge .x { background: none; border: 0; color: var(--ink-2); font-size: 18px; padding: 4px; cursor: pointer; min-width: 44px; min-height: 44px; margin: -8px -8px -8px 0; }
 /* Erişilebilirlik: görünüşü değiştirmeden dokunma alanını en az 44 piksele büyüt */
-.qa, .month button, .link { position: relative; }
-.qa::before, .month button::before, .link::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+.qa, .month button, .link, .seg button, .chip { position: relative; }
+.qa::before, .month button::before, .link::before, .seg button::before, .chip::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 /* Erişilebilirlik: klavyeyle gezinirken odaklanılan öğe görünsün */
 :focus-visible { outline: 2px solid var(--brand-ink); outline-offset: 2px; }
 /* ---------- Temalar ---------- */
@@ -625,7 +625,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       <input type="file" id="stmtFile" accept=".pdf,.xlsx,.xls,.csv,.txt,.ods,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
     </div>
 
-    <div class="card">
+    <div class="card" id="qaCard">
       <div class="h3row"><h3>Kestirmeden ekle</h3></div>
       <p class="muted" style="margin:0 0 14px">iPhone'daki Kestirmeler uygulaması harcamayı panoya kopyaladıysa buradan Filiz'e alırsın. Kurulumu kullanım kitapçığının 8. bölümünde.</p>
       <button class="btn sm" id="qaBtn2">Panodan al</button>
@@ -670,7 +670,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
 
     <div class="card">
       <div class="h3row"><h3>Yedek</h3></div>
-      <p class="muted" style="margin:0 0 14px" data-t>Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da Safari verisi silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.</p>
+      <p class="muted" style="margin:0 0 14px" id="bkInfo" data-t>Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da Safari verisi silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
         <button class="btn primary sm" id="exportBtn">Yedek al</button>
         <button class="btn sm" id="importBtn">Yedeği yükle</button>
@@ -1219,7 +1219,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
         : T('{a} kaldı', { a: tl0(left) }) + (months ? ' · ' + T('ayda {a} ile yaklaşık {n} ay', { a: tl0(db.target), n: months }) : '');
       return `<div class="item goal ${done ? 'done' : ''}" data-goal="${g.id}" role="button" tabindex="0" style="--j:${j}">
         <div class="ic">${esc(g.emoji || '🎯')}</div>
-        <div class="mid"><div class="t">${esc(g.name)} <span class="num" style="color:var(--ink-2);font-weight:500">· ${tl0(g.price)}</span></div>
+        <div class="mid"><div class="t" style="display:flex;gap:5px"><span style="overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</span><span class="num" style="flex:none;color:var(--ink-2);font-weight:500">· ${tl0(g.price)}</span></div>
         <div class="s">${sub}</div><div class="gbar"><i data-w="${ratio * 100}"></i></div></div>
         <div class="pct num">${pct(Math.floor(ratio * 100))}</div></div>`;
     }).join('');
@@ -1393,6 +1393,16 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     const [yy, mm] = periodOf(rec.date); cur = { y: yy, m: mm };
     if (!txEdit) $('#hSearch').value = ''; // eklenen kayıt aramada gizli kalmasın
     render(); toast(T(txEdit ? 'Güncellendi' : 'Eklendi ✓')); if (!txEdit) setTimeout(celebrate, 250);
+    remindSync();
+    // İlk kayıttan sonra hatırlatıcıyı bir kez öner: izin en iyi bağlamı olan anda sorulur
+    if (NAT && !txEdit && !localStorage.getItem(RK) && !localStorage.getItem('filiz-remind-asked')) {
+      localStorage.setItem('filiz-remind-asked', '1');
+      setTimeout(() => { if (confirm(T("İlk kaydın tamam 🎉 Her akşam 21.00'de kısa bir hatırlatma ister misin?"))) $('#remindBtn').onclick(); }, 1200);
+    }
+    // Birkaç gündür düzenli kullanan birine, mutlu anda bir kez puan sor (iOS yılda en fazla 3 kez gösterir)
+    if (NAT && !txEdit && db.tx.length >= 15 && new Set(db.tx.map(t => t.date)).size >= 5 && Date.now() - (+localStorage.getItem('filiz-review') || 0) > 120 * 864e5) {
+      localStorage.setItem('filiz-review', Date.now()); setTimeout(() => NAT('Filiz', 'review').catch(() => {}), 1500);
+    }
   };
   $('#txDel').onclick = () => { const what = sysNote(txEdit.note) || (txEdit.kind === 'gelir' ? T('Gelir') : (CAT[txEdit.cat]?.n || T('Harcama')));
     if (!confirm(T('{w} · {a} kaydı silinsin mi?', { w: what, a: tl(txEdit.amount) }))) return; db.tx = db.tx.filter(x => x !== txEdit); save(); hide(); render(); toast(T('Silindi')); };
@@ -1469,6 +1479,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#debtPing').onclick = async () => {
     const d = debtEdit, text = d.note ? T('Selam {n}, {w} için {a} kalmıştı; müsait olunca gönderebilir misin? 🙂', { n: d.name, w: d.note, a: tl(d.amount) })
       : T('Selam {n}, sende {a} kalmıştı; müsait olunca gönderebilir misin? 🙂', { n: d.name, a: tl(d.amount) });
+    if (NAT) { NAT('Filiz', 'share', { text }).catch(() => {}); return; }
     try { await navigator.share({ text }); }
     catch (e) { if (e?.name === 'AbortError') return; try { await navigator.clipboard.writeText(text); toast(T('Mesaj panoya kopyalandı')); } catch { prompt('', text); } }
   };
@@ -1692,7 +1703,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     if (!confirm(T('Tüm veriler silinsin mi? Geri alınamaz.'))) return;
     if (!confirm(T('Son kez soruyorum: harcamalar, abonelikler, hedefler ve ayarlar bu cihazdan silinecek. Yedeğin yoksa geri getirilemez.'))) return;
     db = blank(); db.startMonth = ymKey(...curPeriod()); save(); setView('ozet'); show('#sSetup');
-    if (NAT && localStorage.getItem('filiz-remind')) { localStorage.removeItem('filiz-remind'); NAT('LocalNotifications', 'cancel', { notifications: [{ id: 1 }] }).catch(() => {}); }
+    if (NAT && localStorage.getItem('filiz-remind')) { localStorage.removeItem('filiz-remind'); NAT('LocalNotifications', 'cancel', { notifications: RIDS }).catch(() => {}); }
   };
 
   // Sekme çubuğunda kayan sarı gösterge
@@ -1840,7 +1851,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       db.tx.push({ id: uid(), ...r, qa: true, created: t0 + n++ });
     }
     db.qaSeen = [...seen].slice(-300);
-    save(); return n;
+    save(); remindSync(); return n;
   }
   $('#qaBtn2').onclick = () => $('#qaBtn').onclick();
   $('#qaBtn').onclick = async () => {
@@ -1978,17 +1989,44 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   const RK = 'filiz-remind';
   function paintRemind() {
     $('#remindCard').hidden = !NAT; if (!NAT) return;
+    // App Store sürümünde Safari yok
+    $('#bkInfo').innerHTML = T("Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da uygulama silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.");
     const on = !!localStorage.getItem(RK);
     $('#remindInfo').textContent = T(on ? 'Açık: her akşam 21.00\'de harcamalarını yazmayı hatırlatırım.' : 'Her akşam 21.00\'de günün harcamalarını yazmayı hatırlatayım mı?');
     $('#remindBtn').textContent = T(on ? 'Hatırlatıcıyı kapat' : 'Hatırlatıcıyı aç');
   }
-  const remindNote = () => NAT('LocalNotifications', 'schedule', { notifications: [{ id: 1, title: 'Filiz 🌱', body: T('Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.'), schedule: { on: { hour: 21, minute: 0 }, allowWhileIdle: true } }] });
+  // Önümüzdeki 14 akşam için tek tek kurulur: bugün kayıt girildiyse bu akşamki atlanır, uygulama 3 günden uzun açılmazsa metin değişir.
+  // id 1, eski sürümün her gün tekrar eden hatırlatıcısıydı; o da iptal edilir.
+  const RIDS = Array.from({ length: 16 }, (_, i) => ({ id: i + 1 }));
+  async function remindNote() {
+    await NAT('LocalNotifications', 'cancel', { notifications: RIDS });
+    const now = new Date(), today = todayStr(), dayOf = ts => ts && dstr(new Date(ts)) === today;
+    const logged = db.tx.some(t => t.date === today || dayOf(t.created)), list = [];
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 21);
+      if (i === 0 && (logged || now >= d)) continue;
+      list.push({ id: i + 2, title: 'Filiz 🌱', body: T(i > 3 ? 'Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?' : 'Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.'),
+        schedule: { on: { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: 21, minute: 0 }, allowWhileIdle: true } });
+    }
+    return NAT('LocalNotifications', 'schedule', { notifications: list });
+  }
+  const remindSync = () => { if (NAT && localStorage.getItem(RK)) remindNote().catch(() => {}); };
   // Açılışta: izin Ayarlar'dan kapatıldıysa kartı kapalı göster; açıksa metni şimdiki dilde yeniden kur
   if (NAT && localStorage.getItem(RK)) NAT('LocalNotifications', 'checkPermissions')
     .then(p => p.display === 'granted' ? remindNote() : localStorage.removeItem(RK)).catch(() => {});
+  // Kestirme kurulumu kullanım kitapçığında anlatılıyor, o da yalnızca web sürümünde var
+  if (NAT) $('#qaCard').hidden = true;
+  // Simgeye basılı tutunca "Harcama ekle" (iOS ana ekran kısayolu); başlık uygulamanın dilinde kurulur
+  if (NAT) {
+    // Kilit varsa önce o açılsın; yoksa klavye kilit ekranının üstüne çıkar
+    window.filizAdd = () => setTimeout(function go() { if (!db.setup) return; if ($('#lock').classList.contains('on')) return setTimeout(go, 400); openTx(); }, 600);
+    NAT('Filiz', 'shortcut', { title: T('Harcama ekle') }).catch(() => {});
+    NAT('Filiz', 'takeAdd').then(r => r.add && filizAdd()).catch(() => {});
+  }
   // İzin reddedildiyse Ayarlar açılır; geri dönünce izin verildiyse hatırlatıcıyı kendiliğinden kur
   let remindWait = false;
   document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) remindSync(); // 14 günlük pencere her açılışta ileri kayar
     if (document.hidden || !remindWait) return; remindWait = false;
     NAT('LocalNotifications', 'checkPermissions').then(async p => {
       if (p.display !== 'granted') return;
@@ -1998,7 +2036,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#remindBtn').onclick = async () => {
     try {
       if (localStorage.getItem(RK)) {
-        await NAT('LocalNotifications', 'cancel', { notifications: [{ id: 1 }] });
+        await NAT('LocalNotifications', 'cancel', { notifications: RIDS });
         localStorage.removeItem(RK); toast(T('Hatırlatıcı kapatıldı'));
       } else {
         // iOS izni bir kez sorar; daha önce reddedildiyse sormak yerine Ayarlar'ı açarız
