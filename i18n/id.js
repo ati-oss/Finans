@@ -320,6 +320,7 @@ window.FILIZ_I18N = {
   "Hatırlatıcıyı kapat": "Matikan pengingat",
   "Hatırlatıcıyı aç": "Nyalakan pengingat",
   "Hatırlatıcı kapatıldı": "Pengingat dimatikan",
+  "Bildirim izni verilmedi": "Izin notifikasi ditolak",
   "Ayarlar'da bildirimlere izin ver": "Izinkan notifikasi di Pengaturan",
   "Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.": "Hari ini belanja apa? Catat dalam 10 detik biar anggaranmu tetap terkini.",
   "Hatırlatıcı açıldı ✓": "Pengingat aktif ✓",

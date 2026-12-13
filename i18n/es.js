@@ -320,6 +320,7 @@ window.FILIZ_I18N = {
   "Hatırlatıcıyı kapat": "Desactivar recordatorio",
   "Hatırlatıcıyı aç": "Activar recordatorio",
   "Hatırlatıcı kapatıldı": "Recordatorio desactivado",
+  "Bildirim izni verilmedi": "Permiso de notificaciones denegado",
   "Ayarlar'da bildirimlere izin ver": "Permite notificaciones en Ajustes",
   "Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.": "¿Qué gastaste hoy? Anótalo en 10 segundos y mantén tu presupuesto al día.",
   "Hatırlatıcı açıldı ✓": "Recordatorio activado ✓",

@@ -320,6 +320,7 @@ window.FILIZ_I18N = {
   "Hatırlatıcıyı kapat": "रिमाइंडर बंद करें",
   "Hatırlatıcıyı aç": "रिमाइंडर चालू करें",
   "Hatırlatıcı kapatıldı": "रिमाइंडर बंद हो गया",
+  "Bildirim izni verilmedi": "सूचना की अनुमति नहीं मिली",
   "Ayarlar'da bildirimlere izin ver": "सेटिंग्स में सूचनाओं की अनुमति दें",
   "Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.": "आज आपने क्या खर्च किया? 10 सेकंड में लिखें और बजट अपडेट रखें।",
   "Hatırlatıcı açıldı ✓": "रिमाइंडर चालू ✓",
