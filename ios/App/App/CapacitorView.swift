@@ -30,10 +30,14 @@ public class FilizPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "settings", returnType: CAPPluginReturnPromise)
     ]
 
-    // Hafif "impact" çoğu telefonda hissedilmiyordu; "success" belirgin bir çift tık verir
+    // Referansı tutuyoruz: yerel değişken hemen yok olursa iOS titreşimi çalmadan bırakabiliyor
+    private var fb: UINotificationFeedbackGenerator?
+
     @objc func haptic(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
-            let g = UINotificationFeedbackGenerator()
+            let g: UINotificationFeedbackGenerator
+            if #available(iOS 17.5, *), let v = self.bridge?.viewController?.view { g = UINotificationFeedbackGenerator(view: v) } else { g = UINotificationFeedbackGenerator() }
+            self.fb = g
             g.prepare()
             g.notificationOccurred(.success)
             call.resolve()
