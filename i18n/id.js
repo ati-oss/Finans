@@ -193,6 +193,7 @@ window.FILIZ_I18N = {
 "Filiz · Öğrenci bütçe ve birikim uygulaması": "Filiz · Aplikasi anggaran dan tabungan pelajar",
 "Bankadaki tutar farklı mı? <u>Düzelt</u>": "Jumlah di bank berbeda? <u>Perbaiki</u>",
 "Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da Safari verisi silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.": "Datamu hanya ada di perangkat ini, tidak ada yang bisa melihatnya. Cadangkan seminggu sekali agar tidak hilang saat ganti HP atau data Safari terhapus: <b>Cadangkan</b> → <b>Simpan ke File</b> → <b>iCloud Drive</b>. Aku akan mengingatkan di Ringkasan setelah seminggu.",
+"Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da uygulama silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.": "Datamu hanya ada di perangkat ini, tidak ada yang bisa melihatnya. Cadangkan seminggu sekali agar tidak hilang saat ganti HP atau aplikasi terhapus: <b>Cadangkan</b> → <b>Simpan ke File</b> → <b>iCloud Drive</b>. Aku akan mengingatkan di Ringkasan setelah seminggu.",
 "Face ID ile aç": "Buka dengan Face ID",
 "PIN'imi unuttum": "Aku lupa PIN",
 "PIN ile aç": "Buka dengan PIN",
@@ -325,4 +326,6 @@ window.FILIZ_I18N = {
   "Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.": "Hari ini belanja apa? Catat dalam 10 detik biar anggaranmu tetap terkini.",
   "Hatırlatıcı açıldı ✓": "Pengingat aktif ✓",
   "Hatırlatıcı ayarlanamadı": "Pengingat gagal diatur",
+  "Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?": "Sudah beberapa hari kamu tidak mencatat. Kita rapikan dalam semenit?",
+  "İlk kaydın tamam 🎉 Her akşam 21.00'de kısa bir hatırlatma ister misin?": "Catatan pertama selesai 🎉 Mau pengingat singkat setiap malam jam 21.00?",
 };

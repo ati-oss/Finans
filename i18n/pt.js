@@ -193,6 +193,7 @@ window.FILIZ_I18N = {
 "Filiz · Öğrenci bütçe ve birikim uygulaması": "Filiz · App de orçamento e poupança para estudantes",
 "Bankadaki tutar farklı mı? <u>Düzelt</u>": "O banco mostra outro valor? <u>Corrigir</u>",
 "Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da Safari verisi silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.": "Seus dados ficam só neste aparelho; ninguém mais vê. Faça backup toda semana para não perder se trocar de celular ou apagar os dados do Safari: <b>Fazer backup</b> → <b>Salvar em Arquivos</b> → <b>iCloud Drive</b>. Eu aviso no Resumo quando fizer uma semana.",
+"Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da uygulama silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.": "Seus dados ficam só neste aparelho; ninguém mais vê. Faça backup toda semana para não perder se trocar de celular ou apagar o app: <b>Fazer backup</b> → <b>Salvar em Arquivos</b> → <b>iCloud Drive</b>. Eu aviso no Resumo quando fizer uma semana.",
 "Face ID ile aç": "Abrir com Face ID",
 "PIN'imi unuttum": "Esqueci meu PIN",
 "PIN ile aç": "Abrir com PIN",
@@ -325,4 +326,6 @@ window.FILIZ_I18N = {
   "Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.": "O que você gastou hoje? Anote em 10 segundos e mantenha seu orçamento em dia.",
   "Hatırlatıcı açıldı ✓": "Lembrete ativado ✓",
   "Hatırlatıcı ayarlanamadı": "Não foi possível ativar o lembrete",
+  "Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?": "Faz uns dias que você não anota. Vamos pôr em dia em um minuto?",
+  "İlk kaydın tamam 🎉 Her akşam 21.00'de kısa bir hatırlatma ister misin?": "Primeiro registro feito 🎉 Quer um lembrete rápido toda noite às 21h?",
 };

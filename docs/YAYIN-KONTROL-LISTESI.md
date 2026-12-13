@@ -1,6 +1,6 @@
 # Filiz yayın kontrol listesi
 
-Profesyonel bir uygulamanın yayından önce geçtiği kontroller ve Filiz'in her birindeki durumu. Son denetim: 11 Aralık 2026.
+Profesyonel bir uygulamanın yayından önce geçtiği kontroller ve Filiz'in her birindeki durumu. Son denetim: 13 Aralık 2026 (App Store sürümü dahil).
 
 ✅ yapıldı ve geçti · 🔧 eksik bulundu ve düzeltildi · ⏳ bu ortamda yapılamaz, yapılması gerekiyor
 
@@ -86,9 +86,23 @@ Profesyonel bir uygulamanın yayından önce geçtiği kontroller ve Filiz'in he
 
 | Kontrol | Neden ve ne yapılmalı |
 |---|---|
-| ⏳ Gerçek iPhone ve iPad'de deneme | Testler bilgisayardaki Chromium'da yapıldı. Safari'nin kendine özgü davranışlarını görmek için yayından önce gerçek cihazda baştan sona bir tur atılmalı. |
+| ⏳ Gerçek iPad'de deneme | Testler bilgisayardaki Chromium'da yapıldı. Safari'nin kendine özgü davranışlarını görmek için yayından önce gerçek cihazda baştan sona bir tur atılmalı. |
 | ⏳ Gerçek kullanıcılarla deneme | 3–5 arkadaşa linki ver, kurulumdan ilk harcamaya kadar yanlarında izle, takıldıkları yerleri not al. |
 | ⏳ Lisans | Depo herkese açık ama lisans dosyası yok. Lisans olmadan başkalarına kodu kullanma ya da kopyalama izni verilmemiş olur. Açık kaynak olmasını istiyorsan bir lisans seçilmeli. |
 | ⏳ Google Play | Filiz, pwa2play eklentisiyle Play Store paketine dönüştürülebilir. Bunun için 25 dolarlık Google Play geliştirici hesabı gerekir. |
-| ⏳ App Store | Apple, sadece web sitesini saran uygulamaları genelde reddediyor. iPhone'da "Ana Ekrana Ekle" yolu kullanılmalı. |
 | ⏳ Özel alan adı | Şu an adres `ati-oss.github.io/Finans`. `filiz.app` gibi bir alan adı alınırsa tanıtımda daha akılda kalıcı olur. |
+
+## 11. App Store sürümü (13 Aralık 2026)
+
+| Kontrol | Durum |
+|---|---|
+| Gerçek iPhone'da TestFlight ile deneme: Face ID, titreşim | ✅ |
+| Her ekran × 6 dil × 3 cihaz (iPhone SE, iPhone 15 Pro Max, iPad yatay): sayfa hatası, yana taşma | ✅ Hata yok |
+| axe erişilebilirlik, koyu ve açık tema, iOS sürümü | ✅ Yalnızca bilerek kapalı bırakılan yakınlaştırma |
+| Dokunma alanları en az 44 piksel | 🔧 Tümü/Hesap/Kart gibi seçim düğmeleri ve hedef simgeleri 31–37 pikseldi, büyütüldü. |
+| Uzun hedef adında fiyat görünüyor | 🔧 Fiyat ad ile birlikte kesiliyordu. |
+| Uygulamada Safari'ye ve web'e özel metin kalmamış | 🔧 Yedek metni ve Kestirme kartı uygulamaya göre düzenlendi. |
+| Arkadaşa hatırlatma mesajı uygulamada paylaşılabiliyor | 🔧 iOS paylaşım menüsü kullanılıyor. |
+| Bildirim izni reddedilince geri açılabiliyor | 🔧 Düğme iOS Ayarlar'ını açıyor, dönünce hatırlatıcı kendiliğinden kuruluyor. |
+| ⏳ Akşam hatırlatıcısının gerçekten gelmesi, ana ekran kısayolu, puan penceresi | Yalnızca gerçek cihazda görülebilir. Puan penceresi TestFlight'ta görünmez, yalnızca App Store sürümünde çıkar. |
+

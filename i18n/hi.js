@@ -193,6 +193,7 @@ window.FILIZ_I18N = {
 "Filiz · Öğrenci bütçe ve birikim uygulaması": "Filiz · छात्रों के लिए बजट और बचत ऐप",
 "Bankadaki tutar farklı mı? <u>Düzelt</u>": "बैंक में रकम अलग है? <u>ठीक करो</u>",
 "Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da Safari verisi silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.": "तुम्हारा डेटा सिर्फ़ इसी डिवाइस पर रहता है, कोई और नहीं देख सकता। फ़ोन बदलने या Safari डेटा मिटने पर खो न जाए, इसलिए हफ़्ते में एक बार बैकअप लो: <b>बैकअप लो</b> → <b>Save to Files</b> → <b>iCloud Drive</b>। हफ़्ता पूरा होने पर सारांश में याद दिलाऊँगा।",
+"Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da uygulama silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.": "तुम्हारा डेटा सिर्फ़ इसी डिवाइस पर रहता है, कोई और नहीं देख सकता। फ़ोन बदलने या ऐप डिलीट होने पर खो न जाए, इसलिए हफ़्ते में एक बार बैकअप लो: <b>बैकअप लो</b> → <b>Save to Files</b> → <b>iCloud Drive</b>। हफ़्ता पूरा होने पर सारांश में याद दिलाऊँगा।",
 "Face ID ile aç": "Face ID से खोलो",
 "PIN'imi unuttum": "PIN भूल गया",
 "PIN ile aç": "PIN से खोलो",
@@ -325,4 +326,6 @@ window.FILIZ_I18N = {
   "Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.": "आज आपने क्या खर्च किया? 10 सेकंड में लिखें और बजट अपडेट रखें।",
   "Hatırlatıcı açıldı ✓": "रिमाइंडर चालू ✓",
   "Hatırlatıcı ayarlanamadı": "रिमाइंडर सेट नहीं हो सका",
+  "Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?": "कुछ दिनों से कुछ नहीं लिखा। एक मिनट में सब ठीक कर लें?",
+  "İlk kaydın tamam 🎉 Her akşam 21.00'de kısa bir hatırlatma ister misin?": "पहली एंट्री हो गई 🎉 क्या हर शाम 9 बजे छोटा सा रिमाइंडर चाहिए?",
 };

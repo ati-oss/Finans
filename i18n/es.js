@@ -193,6 +193,7 @@ window.FILIZ_I18N = {
 "Filiz · Öğrenci bütçe ve birikim uygulaması": "Filiz · App de presupuesto y ahorro para estudiantes",
 "Bankadaki tutar farklı mı? <u>Düzelt</u>": "¿El banco dice otra cifra? <u>Corregir</u>",
 "Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da Safari verisi silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.": "Tus datos se quedan solo en este dispositivo; nadie más los ve. Haz una copia cada semana para no perderlos si cambias de móvil o borras los datos de Safari: <b>Hacer copia</b> → <b>Guardar en Archivos</b> → <b>iCloud Drive</b>. Te avisaré en Resumen cuando pase una semana.",
+"Verilerin sadece bu cihazda durur, kimse göremez. Telefon değişir ya da uygulama silinirse kaybolmasın diye haftada bir yedek al: <b>Yedek al</b> → <b>Dosyalar'a Kaydet</b> → <b>iCloud Drive</b>. Haftası dolunca Özet'te hatırlatırım.": "Tus datos se quedan solo en este dispositivo; nadie más los ve. Haz una copia cada semana para no perderlos si cambias de móvil o borras la app: <b>Hacer copia</b> → <b>Guardar en Archivos</b> → <b>iCloud Drive</b>. Te avisaré en Resumen cuando pase una semana.",
 "Face ID ile aç": "Abrir con Face ID",
 "PIN'imi unuttum": "Olvidé mi PIN",
 "PIN ile aç": "Abrir con PIN",
@@ -325,4 +326,6 @@ window.FILIZ_I18N = {
   "Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.": "¿Qué gastaste hoy? Anótalo en 10 segundos y mantén tu presupuesto al día.",
   "Hatırlatıcı açıldı ✓": "Recordatorio activado ✓",
   "Hatırlatıcı ayarlanamadı": "No se pudo configurar el recordatorio",
+  "Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?": "Llevas unos días sin anotar. ¿Lo ponemos al día en un minuto?",
+  "İlk kaydın tamam 🎉 Her akşam 21.00'de kısa bir hatırlatma ister misin?": "Primer registro listo 🎉 ¿Quieres un recordatorio rápido cada noche a las 21:00?",
 };

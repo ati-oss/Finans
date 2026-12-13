@@ -1,6 +1,7 @@
 import SwiftUI
 import Capacitor
 import LocalAuthentication
+import StoreKit
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -12,7 +13,9 @@ public struct CapacitorView: UIViewControllerRepresentable {
 
 class FilizViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
-        bridge?.registerPluginInstance(FilizPlugin())
+        let p = FilizPlugin()
+        FilizPlugin.current = p
+        bridge?.registerPluginInstance(p)
     }
 }
 
@@ -27,8 +30,43 @@ public class FilizPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "verify", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "settings", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "settings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "review", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shortcut", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "takeAdd", returnType: CAPPluginReturnPromise)
     ]
+
+    // Ana ekran kısayolu: uygulama kapalıyken basıldıysa sayfa açılınca takeAdd ile alınır, açıksa doğrudan JS çağrılır
+    static weak var current: FilizPlugin?
+    static var pendingAdd = false
+    static func requestAdd() {
+        DispatchQueue.main.async {
+            if let w = current?.bridge?.webView { w.evaluateJavaScript("window.filizAdd && filizAdd()") } else { pendingAdd = true }
+        }
+    }
+
+    @objc func takeAdd(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            call.resolve(["add": FilizPlugin.pendingAdd])
+            FilizPlugin.pendingAdd = false
+        }
+    }
+
+    @objc func shortcut(_ call: CAPPluginCall) {
+        let title = call.getString("title") ?? "+"
+        DispatchQueue.main.async {
+            UIApplication.shared.shortcutItems = [UIApplicationShortcutItem(type: "add", localizedTitle: title, localizedSubtitle: nil, icon: UIApplicationShortcutIcon(systemImageName: "plus.circle"), userInfo: nil)]
+            call.resolve()
+        }
+    }
+
+    // App Store puan penceresi; ne zaman ve kaç kez gösterileceğine iOS karar verir
+    @objc func review(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            if let scene = self.bridge?.viewController?.view.window?.windowScene { AppStore.requestReview(in: scene) }
+            call.resolve()
+        }
+    }
 
     // Referansı tutuyoruz: yerel değişken hemen yok olursa iOS titreşimi çalmadan bırakabiliyor
     private var fb: UINotificationFeedbackGenerator?
@@ -63,16 +101,22 @@ public class FilizPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    // name varsa metni dosya olarak (yedek), yoksa düz metin olarak (arkadaşa hatırlatma) paylaşır
     @objc func share(_ call: CAPPluginCall) {
+        guard call.getString("name") != nil else { present(call, [call.getString("text") ?? ""], nil); return }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(call.getString("name") ?? "filiz.json")
         do { try (call.getString("text") ?? "").write(to: url, atomically: true, encoding: .utf8) } catch { call.reject("write"); return }
+        present(call, [url], url)
+    }
+
+    private func present(_ call: CAPPluginCall, _ items: [Any], _ url: URL?) {
         DispatchQueue.main.async {
             guard let vc = self.bridge?.viewController else { call.reject("novc"); return }
-            let sheet = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
             sheet.popoverPresentationController?.sourceView = vc.view
             sheet.popoverPresentationController?.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.maxY - 80, width: 0, height: 0)
             sheet.completionWithItemsHandler = { _, done, _, _ in
-                try? FileManager.default.removeItem(at: url)
+                if let url { try? FileManager.default.removeItem(at: url) }
                 if done { call.resolve() } else { call.reject("cancel", "AbortError") }
             }
             vc.present(sheet, animated: true)
