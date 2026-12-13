@@ -25,8 +25,28 @@ public class FilizPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "available", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "verify", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "share", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "haptic", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "settings", returnType: CAPPluginReturnPromise)
     ]
+
+    // Hafif "impact" çoğu telefonda hissedilmiyordu; "success" belirgin bir çift tık verir
+    @objc func haptic(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let g = UINotificationFeedbackGenerator()
+            g.prepare()
+            g.notificationOccurred(.success)
+            call.resolve()
+        }
+    }
+
+    // iOS izni ikinci kez sormaz; reddedildiyse uygulamanın bildirim ayarını doğrudan açarız
+    @objc func settings(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let url = URL(string: UIApplication.openNotificationSettingsURLString) else { call.reject("url"); return }
+            UIApplication.shared.open(url) { ok in ok ? call.resolve() : call.reject("open") }
+        }
+    }
 
     @objc func available(_ call: CAPPluginCall) {
         var err: NSError?
