@@ -1386,12 +1386,13 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
   $('#txSave').onclick = () => {
     const amount = parseAmt($('#txAmt').value);
     if (isNaN(amount) || amount <= 0) { toast(T('Tutarı yaz')); $('#txAmt').focus(); return; }
+    NAT?.('Filiz', 'haptic').catch(() => {}); // klavye kapanmadan, dokunuş anında
     const rec = { kind: txKind, amount, source: txKind === 'gelir' ? 'hesap' : txSource, cat: txKind === 'gelir' ? 'gelir' : txCat, date: $('#txDate').value || todayStr(), note: $('#txNote').value.trim() };
     if (txEdit) Object.assign(txEdit, rec); else db.tx.push({ id: uid(), created: Date.now(), ...rec });
     save(); hide();
     const [yy, mm] = periodOf(rec.date); cur = { y: yy, m: mm };
     if (!txEdit) $('#hSearch').value = ''; // eklenen kayıt aramada gizli kalmasın
-    render(); toast(T(txEdit ? 'Güncellendi' : 'Eklendi ✓')); NAT?.('Filiz', 'haptic').catch(() => {}); if (!txEdit) setTimeout(celebrate, 250);
+    render(); toast(T(txEdit ? 'Güncellendi' : 'Eklendi ✓')); if (!txEdit) setTimeout(celebrate, 250);
   };
   $('#txDel').onclick = () => { const what = sysNote(txEdit.note) || (txEdit.kind === 'gelir' ? T('Gelir') : (CAT[txEdit.cat]?.n || T('Harcama')));
     if (!confirm(T('{w} · {a} kaydı silinsin mi?', { w: what, a: tl(txEdit.amount) }))) return; db.tx = db.tx.filter(x => x !== txEdit); save(); hide(); render(); toast(T('Silindi')); };
