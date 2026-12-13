@@ -1,0 +1,16 @@
+{
+  "name": "filiz",
+  "private": true,
+  "scripts": {
+    "www": "rm -rf www && mkdir www && cp -r index.html ekstre.js sw.js manifest.webmanifest gizlilik.html privacy.html lib icons i18n www/"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/ios": "9.2.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/local-notifications": "9.0.0"
+  }
+}
