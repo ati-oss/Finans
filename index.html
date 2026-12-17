@@ -1996,6 +1996,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     $('#remindBtn').textContent = T(on ? 'Hatırlatıcıyı kapat' : 'Hatırlatıcıyı aç');
   }
   // Önümüzdeki 14 akşam için tek tek kurulur: bugün kayıt girildiyse bu akşamki atlanır, uygulama 3 günden uzun açılmazsa metin değişir.
+  // Yıl verilmez: iOS'ta yıl içeren tekrarlı takvim tetikleyicisi hiç çalmayabiliyor (eklenti on'u hep repeats:true kurar).
   // id 1, eski sürümün her gün tekrar eden hatırlatıcısıydı; o da iptal edilir.
   const RIDS = Array.from({ length: 16 }, (_, i) => ({ id: i + 1 }));
   async function remindNote() {
@@ -2006,7 +2007,7 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
       const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, 21);
       if (i === 0 && (logged || now >= d)) continue;
       list.push({ id: i + 2, title: 'Filiz 🌱', body: T(i > 3 ? 'Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?' : 'Bugün ne harcadın? 10 saniyede yaz, bütçen güncel kalsın.'),
-        schedule: { on: { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate(), hour: 21, minute: 0 }, allowWhileIdle: true } });
+        schedule: { on: { month: d.getMonth() + 1, day: d.getDate(), hour: 21, minute: 0 }, allowWhileIdle: true } });
     }
     return NAT('LocalNotifications', 'schedule', { notifications: list });
   }
