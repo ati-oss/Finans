@@ -1981,7 +1981,8 @@ html[data-theme="light"] .scrim { background: rgba(0,0,0,.35); }
     try { await fidCheck(cfg.cred); lk.busy = false; lockPass(); }
     catch { lk.busy = false; $('#lockMsg').textContent = T(auto ? 'Açmak için dokun' : "Face ID olmadı. Tekrar dene ya da PIN'ini gir."); }
   }
-  function lockPass() { lk.fails = 0; const done = lk.done; lk.mode = null; lockHide(); done && done(true); }
+  // Kilit açılınca Özet'teki sayım baştan başlar; yoksa kilidin arkasında biter
+  function lockPass() { lk.fails = 0; const done = lk.done; lk.mode = null; lockHide(); if (view === 'ozet') { recount(); render(); } done && done(true); }
   async function lockKey(k) {
     if (!lk.mode) return;
     if (k === 'del') {
