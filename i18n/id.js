@@ -328,4 +328,7 @@ window.FILIZ_I18N = {
   "Hatırlatıcı ayarlanamadı": "Pengingat gagal diatur",
   "Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?": "Sudah beberapa hari kamu tidak mencatat. Kita rapikan dalam semenit?",
   "İlk kaydın tamam 🎉 Her akşam 21.00'de kısa bir hatırlatma ister misin?": "Catatan pertama selesai 🎉 Mau pengingat singkat setiap malam jam 21.00?",
+  "Günlük harcama": "Pengeluaran harian",
+  "Günde ort. {a}": "Rata-rata {a} sehari",
+  "Bu dönem günlük harcama": "Pengeluaran harian periode ini",
 };

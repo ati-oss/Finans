@@ -328,4 +328,7 @@ window.FILIZ_I18N = {
   "Hatırlatıcı ayarlanamadı": "रिमाइंडर सेट नहीं हो सका",
   "Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?": "कुछ दिनों से कुछ नहीं लिखा। एक मिनट में सब ठीक कर लें?",
   "İlk kaydın tamam 🎉 Her akşam 21.00'de kısa bir hatırlatma ister misin?": "पहली एंट्री हो गई 🎉 क्या हर शाम 9 बजे छोटा सा रिमाइंडर चाहिए?",
+  "Günlük harcama": "रोज़ का ख़र्च",
+  "Günde ort. {a}": "औसतन {a} रोज़",
+  "Bu dönem günlük harcama": "इस अवधि का रोज़ का ख़र्च",
 };
