@@ -11,9 +11,10 @@ on:
 concurrency: { group: ios-testflight }
 jobs:
   testflight:
-    runs-on: macos-26
+    runs-on: macos-15-intel # arm64 Mac'lerde (macos-26) sıra saatlerce boşalmıyor
     timeout-minutes: 45
     env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer # bu makinede varsayılan 16.4, mağaza 26 istiyor
       BUNDLE_ID: io.github.atioss.filiz
       KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ISSUER: ${{ secrets.ASC_ISSUER_ID }}
