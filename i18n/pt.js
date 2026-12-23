@@ -328,4 +328,7 @@ window.FILIZ_I18N = {
   "Hatırlatıcı ayarlanamadı": "Não foi possível ativar o lembrete",
   "Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?": "Faz uns dias que você não anota. Vamos pôr em dia em um minuto?",
   "İlk kaydın tamam 🎉 Her akşam 21.00'de kısa bir hatırlatma ister misin?": "Primeiro registro feito 🎉 Quer um lembrete rápido toda noite às 21h?",
+  "Günlük harcama": "Gasto diário",
+  "Günde ort. {a}": "Média de {a} por dia",
+  "Bu dönem günlük harcama": "Gasto diário deste período",
 };

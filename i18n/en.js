@@ -328,4 +328,7 @@ window.FILIZ_I18N = {
   "Hatırlatıcı ayarlanamadı": "Couldn't set the reminder",
   "Birkaç gündür yazmadın. Bir dakikada toparlayalım mı?": "You haven't logged anything for a few days. Catch up in a minute?",
   "İlk kaydın tamam 🎉 Her akşam 21.00'de kısa bir hatırlatma ister misin?": "First entry done 🎉 Want a quick reminder every evening at 9 PM?",
+  "Günlük harcama": "Daily spending",
+  "Günde ort. {a}": "Avg. {a} a day",
+  "Bu dönem günlük harcama": "Daily spending this period",
 };
