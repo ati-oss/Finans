@@ -11,7 +11,7 @@ on:
 concurrency: { group: ios-testflight }
 jobs:
   testflight:
-    runs-on: macos-26
+    runs-on: macos-26-intel # arm64 (macos-26) günlerce makine vermedi
     timeout-minutes: 45
     env:
       BUNDLE_ID: io.github.atioss.filiz
